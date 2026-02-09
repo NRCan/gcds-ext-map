@@ -1,10 +1,94 @@
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 /* global M */
 
 import { bounds, latLngBounds, point, latLng } from 'leaflet';
 
-import proj4 from 'proj4';
 
 export const Util = {
+  /**
+   * Leaflet's `maxHeight` popup option constrains the scrollable content div
+   * only. The surrounding popup chrome -- the "Zoom to here" link, the
+   * separator and the 44px navigation button row -- is added on top of it, so
+   * budgeting purely on content lets the rendered popup exceed the space
+   * available above the click point. When that happens the popup is laid out
+   * off the top of the map and its close button becomes unreachable.
+   *
+   * Subtract the chrome so the *rendered* popup honours the height budget.
+   */
+  popupChromeHeight: 85,
+
+  popupContentMaxHeight: function (map) {
+    const budget = map.getSize().y * 0.5 - 50;
+    return Math.max(budget - this.popupChromeHeight, 100);
+  },
+
+  /**
+   * Build a `<style>` string for the query-result popup `<iframe srcdoc>`.
+   *
+   * The iframe is a separate document, so the component's shadow-DOM CSS
+   * and the GCDS `:root` custom properties do not reach it. Resolve the
+   * relevant GCDS token values off the map element (they inherit across
+   * the shadow boundary onto the host) and inject them as literal values
+   * so the property table matches the map controls. Falls back to the
+   * same defaults used elsewhere in the component when a token is absent.
+   */
+  queryPopupIframeStyle: function (mapEl) {
+    var cs = mapEl ? getComputedStyle(mapEl) : null;
+    var read = function (name, fallback) {
+      var v = cs ? cs.getPropertyValue(name).trim() : '';
+      return v || fallback;
+    };
+    var fontFamily = read('--gcds-font-families-body', "'Noto Sans', sans-serif");
+    var fontSize = read('--gcds-font-sizes-text-small-mobile', '0.75rem');
+    var color = read('--gcds-text-primary', '#333333');
+    return (
+      '<style>html{font-family:' +
+      fontFamily +
+      ';font-size:' +
+      fontSize +
+      ';color:' +
+      color +
+      ';}</style>'
+    );
+  },
+  /**
+   * Sanitize an author-supplied URL that will be used as an `href`
+   * attribute on an anchor rendered into the DOM.
+   *
+   * Returns the resolved URL string if the scheme is `http:` or
+   * `https:` (or if the input is a relative reference that resolves
+   * to one of those). Returns `''` for every other scheme
+   * (`javascript:`, `data:`, `blob:`, `file:`, `mailto:`, unknown
+   * vendor schemes, …) and for malformed URLs.
+   *
+   * MapML documents fetched via `<map-layer src>` are treated as
+   * untrusted: a malicious feed can otherwise smuggle a
+   * `javascript:` URL into a `<map-link rel="legend|license">` and
+   * turn a click on the layer control or attribution control into
+   * arbitrary script execution in the embedding page's origin.
+   */
+  sanitizeUrl: function (raw) {
+    if (typeof raw !== 'string' || raw === '') return '';
+    try {
+      var u = new URL(raw, document.baseURI);
+      if (u.protocol === 'http:' || u.protocol === 'https:') return u.href;
+    } catch (e) {
+      // malformed URL — fall through to empty return
+    }
+    return '';
+  },
   // _convertAndFormatPCRS returns the converted CRS and formatted pcrsBounds in gcrs, pcrs, tcrs, and tilematrix. Used for setting extent for the map and layer (map.extent, layer.extent).
   // _convertAndFormatPCRS: Bounds, _map, projection -> {...}
   _convertAndFormatPCRS: function (pcrsBounds, crs, projection) {
@@ -41,7 +125,10 @@ export const Util = {
       });
     }
 
-    //converts the gcrs, I believe it can take any number values from -inf to +inf
+    // gcrs: the longitude and latitude of the bottom-left and top-right
+    // corners, which outside OSMTILE and WGS84 aren't a box's (the top-right
+    // can be south of the bottom-left); a gcrs map-meta extent is read back
+    // the same way (getBoundsFromMeta)
     let unprojectedMin = crs.unproject(pcrsBounds.min),
       unprojectedMax = crs.unproject(pcrsBounds.max);
 
@@ -55,6 +142,21 @@ export const Util = {
         vertical: unprojectedMin.lat
       }
     };
+    // WGS84's pcrs goes on past the earth, where its gcrs ends: an extent's
+    // gcrs is the part of its box on the earth, or NaN if none of it is.
+    if (crs.code === 'EPSG:4326') {
+      const onEarth =
+          pcrsBounds.max.x > -180 &&
+          pcrsBounds.min.x < 180 &&
+          pcrsBounds.max.y > -90 &&
+          pcrsBounds.min.y < 90,
+        clamp = (v, limit) =>
+          onEarth ? Math.max(-limit, Math.min(limit, v)) : NaN;
+      for (const corner of [gcrs.topLeft, gcrs.bottomRight]) {
+        corner.horizontal = clamp(corner.horizontal, 180);
+        corner.vertical = clamp(corner.vertical, 90);
+      }
+    }
 
     //formats known pcrs bounds to correct format
     let pcrs = {
@@ -87,6 +189,80 @@ export const Util = {
       extent.projection = projection;
     }
     return extent;
+  },
+  // The longitude/latitude box covering a pcrs box, for location inputs whose
+  // axis is longitude or latitude. In OSMTILE and WGS84 it is the box's
+  // corners, not limited to the earth; elsewhere the box round its edges,
+  // which in a conic or azimuthal projection peak in latitude nearest a pole,
+  // taken right round when it holds a pole or crosses the antimeridian.
+  // pcrsBoundsToGcrsBounds: Bounds, crs -> Bounds (x longitude, y latitude)
+  pcrsBoundsToGcrsBounds: function (pcrsBounds, crs) {
+    const { min, max } = pcrsBounds;
+    if (crs.code === 'EPSG:3857' || crs.code === 'EPSG:4326') {
+      const sw = crs.unproject(min),
+        ne = crs.unproject(max);
+      return bounds(point(sw.lng, sw.lat), point(ne.lng, ne.lat));
+    }
+    let west = Infinity,
+      south = Infinity,
+      east = -Infinity,
+      north = -Infinity;
+    let roundTheWorld = false;
+    const add = (x, y) => {
+      const ll = crs.unproject(point(x, y));
+      west = Math.min(west, ll.lng);
+      east = Math.max(east, ll.lng);
+      south = Math.min(south, ll.lat);
+      north = Math.max(north, ll.lat);
+      return ll.lng;
+    };
+    const poles = [90, -90]
+      .map((lat) => crs.project(latLng(lat, 0)))
+      .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+    const edges = [
+      [min.x, min.y, max.x, min.y],
+      [max.x, min.y, max.x, max.y],
+      [max.x, max.y, min.x, max.y],
+      [min.x, max.y, min.x, min.y]
+    ];
+    const SAMPLES = 16;
+    for (const [x0, y0, x1, y1] of edges) {
+      let previous;
+      for (let i = 0; i <= SAMPLES; i++) {
+        const t = i / SAMPLES,
+          lng = add(x0 + t * (x1 - x0), y0 + t * (y1 - y0));
+        // a jump of more than half the world is the antimeridian
+        if (previous !== undefined && Math.abs(lng - previous) > 180) {
+          roundTheWorld = true;
+        }
+        previous = lng;
+      }
+      const dx = x1 - x0,
+        dy = y1 - y0,
+        length2 = dx * dx + dy * dy;
+      for (const p of poles) {
+        const t = length2
+          ? Math.max(
+              0,
+              Math.min(1, ((p.x - x0) * dx + (p.y - y0) * dy) / length2)
+            )
+          : 0;
+        add(x0 + t * dx, y0 + t * dy);
+      }
+    }
+    for (const p of poles) {
+      if (p.x >= min.x && p.x <= max.x && p.y >= min.y && p.y <= max.y) {
+        const lat = crs.unproject(p).lat;
+        if (lat > 0) north = 90;
+        else south = -90;
+        roundTheWorld = true;
+      }
+    }
+    if (roundTheWorld) {
+      west = -180;
+      east = 180;
+    }
+    return bounds(point(west, south), point(east, north));
   },
   // extentToBounds: returns bounds in gcrs, pcrs. Used for setting bounds for the map (map.totalLayerBounds).
   // extentToBounds: {...}, crs -> Bounds / LatlngBounds
@@ -363,6 +539,26 @@ export const Util = {
 
   // _handleLink handles map-a links, when clicked on a map-a link
   _handleLink: function (link, leafletLayer) {
+    // A <map-a href> is author-untrusted content (it can arrive via a
+    // pasted/loaded <map-feature>, which is inserted verbatim). Every
+    // branch below eventually navigates with link.url —
+    // window.location.href, window.open, or a <map-layer src> — so a
+    // href like "javascript:alert(1)" would execute on click. Resolve
+    // the href against the document base (relative and #hash links
+    // resolve to http(s) and pass) and reject anything that isn't
+    // http/https before doing any navigation.
+    let resolvedProtocol;
+    try {
+      resolvedProtocol = new URL(link.url, document.baseURI).protocol;
+    } catch (e) {
+      resolvedProtocol = null;
+    }
+    if (resolvedProtocol !== 'http:' && resolvedProtocol !== 'https:') {
+      console.warn(
+        'MapML: ignoring map-a link with unsupported/unsafe URL: ' + link.url
+      );
+      return;
+    }
     let zoomTo,
       justPan = false,
       layer,
@@ -428,35 +624,40 @@ export const Util = {
       // link traversal, e.g. BC link here https://maps4html.org/experiments/linking/features/
       if (!link.inPlace && zoomTo) updateMapZoomTo(zoomTo);
       
-      // Wait for projection change to complete before calling layer.zoomTo()
-      // This ensures zoom constraints are set properly in projectionChanged (gcds-map.tsx)
-      // NOTE: We cannot determine in advance whether projection will change because:
-      // 1. Would need to fetch/parse the MapML document first
-      // 2. Would need to check if result leaves single layer (triggers projection change)
-      // 3. This adds complexity and delays that offset the timeout benefit
-      // So we always wait with 5000ms fallback. Tests must account for this delay.
-      // See: gcds-map.tsx projectionChanged() and test files for related code.
-      const projectionChangePromise = new Promise(resolve => {
-        const timeout = setTimeout(resolve, 5000); // Fallback if no projection change
-        map.options.mapEl.addEventListener('map-projectionchange', () => {
+      // The map's projection changes when the new layer is left alone on it
+      // in another projection (selectAlternateOrChangeProjection): after a
+      // _parent link, or a _self link from the map's only layer. Listen from
+      // now on, so the event can't be missed, and once the layer is ready wait
+      // for it if the projection has changed, so that the zoom below comes
+      // after the change has restored the view instead of being undone by it.
+      const mapEl = map.options.mapEl,
+        projection = mapEl.projection;
+      let onProjectionChange;
+      const projectionChanged = new Promise((resolve) => {
+        const timeout = setTimeout(resolve, 5000);
+        onProjectionChange = () => {
           clearTimeout(timeout);
           resolve();
-        }, { once: true });
+        };
+        mapEl.addEventListener('map-projectionchange', onProjectionChange, {
+          once: true
+        });
       });
-      
-      // the layer is newly created, so have to wait until it's fully init'd
-      // before setting properties.
-      Promise.all([layer.whenReady(), projectionChangePromise]).then(() => {
-        // if the map projection isnt' changed by link traversal, it's necessary
-        // to perform pan/zoom operations after the layer is ready
-        if (!link.inPlace && zoomTo)
-          layer.parentElement.zoomTo(+zoomTo.lat, +zoomTo.lng, +zoomTo.z);
-        else if (!link.inPlace) layer.zoomTo();
-        // not sure if this is necessary
-        if (opacity) layer.opacity = opacity;
-        // this is necessary to display the FeatureIndexOverlay, I believe
-        map.getContainer().focus();
-      });
+
+      layer
+        .whenReady()
+        .then(() => {
+          if (mapEl.projection !== projection) return projectionChanged;
+          mapEl.removeEventListener('map-projectionchange', onProjectionChange);
+          onProjectionChange();
+        })
+        .then(() => {
+          if (!link.inPlace && zoomTo)
+            layer.parentElement.zoomTo(+zoomTo.lat, +zoomTo.lng, +zoomTo.z);
+          else if (!link.inPlace) layer.zoomTo();
+          if (opacity) layer.opacity = opacity;
+          map.getContainer().focus();
+        });
     }
 
     function updateMapZoomTo(zoomTo) {
@@ -466,7 +667,10 @@ export const Util = {
       map.options.mapEl.zoom = +zoomTo.z;
     }
   },
-  getBoundsFromMeta: function (mapml) {
+  // fallbackProjection: the projection of the element whose map-meta this is
+  // (a map-extent's units, a layer's projection), for when there's no
+  // map-meta[name=projection] beside it
+  getBoundsFromMeta: function (mapml, fallbackProjection) {
     if (!mapml) return null;
     let cs,
       pseudo = mapml instanceof ShadowRoot ? ':host' : ':scope',
@@ -477,6 +681,7 @@ export const Util = {
               .querySelector(pseudo + ' > map-meta[name=projection]')
               .getAttribute('content')
           ).content.toUpperCase()) ||
+        fallbackProjection ||
         M.FALLBACK_PROJECTION;
     try {
       let meta =
@@ -510,14 +715,19 @@ export const Util = {
           'map-meta[name=extent] zoom= parameter not provided for tcrs,tile or tilematrix bounds'
         );
       let axes = Util.csToAxes(cs);
+      // its bottom-left and top-right corners as given, not sorted into a
+      // box: in gcrs they needn't be one (see _convertAndFormatPCRS)
       return Util.boundsToPCRSBounds(
-        bounds(
-          point(+meta[`top-left-${axes[0]}`], +meta[`top-left-${axes[1]}`]),
-          point(
-            +meta[`bottom-right-${axes[0]}`],
+        {
+          min: point(
+            +meta[`top-left-${axes[0]}`],
             +meta[`bottom-right-${axes[1]}`]
+          ),
+          max: point(
+            +meta[`bottom-right-${axes[0]}`],
+            +meta[`top-left-${axes[1]}`]
           )
-        ),
+        },
         zoom,
         projection,
         cs
@@ -671,9 +881,10 @@ export const Util = {
     try {
       // try to process text as a link
       new URL(text);
-      // get the content type of the link
+      // get the content type of the link; its parameters (e.g. charset)
+      // follow the media type
       const response = await fetch(text);
-      const contentType = response.headers.get('Content-Type');
+      const contentType = response.headers.get('Content-Type') || '';
       // get the file extension by removing any query strings that may exist
       let ext = response.url
         .split('?')[0]
@@ -682,8 +893,8 @@ export const Util = {
         .pop()
         .toLowerCase();
       if (
-        contentType === 'application/json' ||
-        contentType === 'application/geo+json' ||
+        contentType.startsWith('application/json') ||
+        contentType.startsWith('application/geo+json') ||
         ext === 'geojson' ||
         ext === 'json'
       ) {
@@ -696,18 +907,27 @@ export const Util = {
         }
       } else {
         // try to process as a mapml file
-        // create a new <map-layer> child of the <mapml-viewer> element
-        let l =
-          '<map-layer src="' +
-          text +
-          '" label="' +
-          mapEl.locale.dfLayer +
-          '" checked=""></map-layer>';
-        mapEl.insertAdjacentHTML('beforeend', l);
-        mapEl.lastElementChild.whenReady().catch(() => {
-          if (mapEl) {
+        // create a new <map-layer> child of the <mapml-viewer> element.
+        // The pasted `text` is author-untrusted: even though it parsed
+        // as a URL above, string-concatenating it into an HTML `src="…"`
+        // attribute lets a payload such as
+        // `http://x/"><img src=y onerror=…>` break out of the attribute
+        // and inject markup. Scheme-allowlist the URL and build the
+        // element with DOM APIs (which escape attribute values) instead.
+        const safeSrc = Util.sanitizeUrl(text);
+        if (!safeSrc) {
+          console.log('Ignoring paste of URL with disallowed scheme: ' + text);
+          return;
+        }
+        const layerEl = document.createElement('map-layer');
+        layerEl.setAttribute('src', safeSrc);
+        layerEl.setAttribute('label', mapEl.locale.dfLayer);
+        layerEl.setAttribute('checked', '');
+        mapEl.appendChild(layerEl);
+        layerEl.whenReady().catch(() => {
+          if (mapEl && layerEl.parentNode === mapEl) {
             // should invoke lifecyle callbacks automatically by removing it from DOM
-            mapEl.removeChild(mapEl.lastChild);
+            mapEl.removeChild(layerEl);
           }
         });
       }
@@ -970,7 +1190,11 @@ export const Util = {
         // when no caption option available try setting id as featurecaption
         featureCaption = json.id;
       }
-      curr_feature.querySelector('map-featurecaption').innerHTML =
+      // textContent (not innerHTML) so that an author-untrusted
+      // featurecaption — e.g. a pasted GeoJSON feature whose `id` or
+      // caption property is `<img src=x onerror=…>` — cannot inject
+      // markup into the feature/popup.
+      curr_feature.querySelector('map-featurecaption').textContent =
         featureCaption;
 
       // Setting Properties
@@ -1247,8 +1471,9 @@ export const Util = {
 
   // Converts a geometry element (el) to geojson, helper function
   //    for mapml2geojson, NOTE - el can not be a map-geometrycollection
-  // _geometry2geojson: (child of <map-geometry>), Proj4, Proj4, Bool -> geojson
-  _geometry2geojson: function (el, source, dest, transform) {
+  //    toGcrs converts each coordinate pair, or is null to keep them as written
+  // _geometry2geojson: (child of <map-geometry>), Function|null -> geojson
+  _geometry2geojson: function (el, toGcrs) {
     // remove map-a, map-span elements if the geometry is wrapped in them
     while (
       el.nodeName.toUpperCase() === 'MAP-SPAN' ||
@@ -1263,29 +1488,19 @@ export const Util = {
     switch (elem.toUpperCase()) {
       case 'MAP-POINT':
         j.type = 'Point';
-        if (transform) {
-          let pointConv = proj4.transform(
-            source,
-            dest,
-            el
-              .querySelector('map-coordinates')
-              .innerHTML.split(/[<>\ ]/g)
-              .map(Number)
-          );
-          j.coordinates = [pointConv.x, pointConv.y];
-        } else {
-          j.coordinates = el
-            .querySelector('map-coordinates')
-            .innerHTML.split(/[<>\ ]/g)
-            .map(Number);
+        j.coordinates = Util._breakArray(
+          el.querySelector('map-coordinates').innerHTML.split(/[<>\s]/g)
+        )[0];
+        if (toGcrs) {
+          j.coordinates = toGcrs(j.coordinates);
         }
         break;
       case 'MAP-LINESTRING':
         j.type = 'LineString';
-        coord = el.querySelector('map-coordinates').innerHTML.split(/[<>\ ]/g);
+        coord = el.querySelector('map-coordinates').innerHTML.split(/[<>\s]/g);
         coord = Util._breakArray(coord);
-        if (transform) {
-          coord = Util._pcrsToGcrs(coord, source, dest);
+        if (toGcrs) {
+          coord = coord.map(toGcrs);
         }
         j.coordinates = coord;
         break;
@@ -1294,10 +1509,10 @@ export const Util = {
         j.coordinates = [];
         let x = 0;
         el.querySelectorAll('map-coordinates').forEach((coord) => {
-          coord = coord.innerHTML.split(/[<>\ ]/g);
+          coord = coord.innerHTML.split(/[<>\s]/g);
           coord = Util._breakArray(coord);
-          if (transform) {
-            coord = Util._pcrsToGcrs(coord, source, dest);
+          if (toGcrs) {
+            coord = coord.map(toGcrs);
           }
           j.coordinates[x] = coord;
           x++;
@@ -1306,10 +1521,10 @@ export const Util = {
       case 'MAP-MULTIPOINT':
         j.type = 'MultiPoint';
         coord = Util._breakArray(
-          el.querySelector('map-coordinates').innerHTML.split(/[<>\ ]/g)
+          el.querySelector('map-coordinates').innerHTML.split(/[<>\s]/g)
         );
-        if (transform) {
-          coord = Util._pcrsToGcrs(coord, source, dest);
+        if (toGcrs) {
+          coord = coord.map(toGcrs);
         }
         j.coordinates = coord;
         break;
@@ -1318,10 +1533,10 @@ export const Util = {
         j.coordinates = [];
         let i = 0;
         el.querySelectorAll('map-coordinates').forEach((coord) => {
-          coord = coord.innerHTML.split(/[<>\ ]/g);
+          coord = coord.innerHTML.split(/[<>\s]/g);
           coord = Util._breakArray(coord);
-          if (transform) {
-            coord = Util._pcrsToGcrs(coord, source, dest);
+          if (toGcrs) {
+            coord = coord.map(toGcrs);
           }
           j.coordinates[i] = coord;
           i++;
@@ -1335,10 +1550,10 @@ export const Util = {
           let y = 0;
           j.coordinates.push([]);
           poly.querySelectorAll('map-coordinates').forEach((coord) => {
-            coord = coord.innerHTML.split(/[<>\ ]/g);
+            coord = coord.innerHTML.split(/[<>\s]/g);
             coord = Util._breakArray(coord);
-            if (transform) {
-              coord = Util._pcrsToGcrs(coord, source, dest);
+            if (toGcrs) {
+              coord = coord.map(toGcrs);
             }
             j.coordinates[p].push([]);
             j.coordinates[p][y] = coord;
@@ -1351,15 +1566,25 @@ export const Util = {
     return j;
   },
 
-  // _pcrsToGcrs: arrof([x,y]) Proj4, Proj4 -> arrof[x,y]
-  _pcrsToGcrs: function (arr, source, dest) {
-    let newArr = [];
-    for (let i = 0; i < arr.length; i++) {
-      let conv = proj4.transform(source, dest, arr[i]);
-      conv = [conv.x, conv.y];
-      newArr.push(conv);
-    }
-    return newArr;
+  // A function converting a feature's coordinates from its cs (at its native
+  //    zoom, for tcrs and tilematrix) to gcrs, helper function for
+  //    mapml2geojson; null for a gcrs feature, whose coordinates are gcrs
+  // _toGcrsFunction: <map-feature>, Leaflet map -> Function|null
+  _toGcrsFunction: function (feature, map) {
+    let cs = (
+      feature.querySelector('map-geometry')?.getAttribute('cs') ||
+      feature._getFallbackCS()
+    ).toUpperCase();
+    if (cs === 'GCRS') return null;
+    let zoom = feature.zoom,
+      projection = map.options.projection,
+      crs = map.options.crs;
+    return ([x, y]) => {
+      let ll = crs.unproject(
+        Util.pointToPCRSPoint(point(x, y), zoom, projection, cs)
+      );
+      return [ll.lng, ll.lat];
+    };
   },
 
   // Takes an <map-layer> element and returns a geojson feature collection object
@@ -1380,19 +1605,7 @@ export const Util = {
     json.title = element.getAttribute('label');
     json.features = [];
 
-    // Transforming Coordinates to gcrs if transformation = true and coordinate is not (EPSG:3857 or EPSG:4326)
-    let source = null;
-    let dest = null;
-    if (options.transform) {
-      source = new proj4.Proj(element.parentElement._map.options.crs.code);
-      dest = new proj4.Proj('EPSG:4326');
-      if (
-        element.parentElement._map.options.crs.code === 'EPSG:3857' ||
-        element.parentElement._map.options.crs.code === 'EPSG:4326'
-      ) {
-        options.transform = false;
-      }
-    }
+    let map = element.parentElement._map;
 
     // Setting all meta settings, if any
     let metas = element.querySelectorAll('map-meta');
@@ -1466,33 +1679,36 @@ export const Util = {
         geom = geom.firstElementChild;
       }
 
-      // Adding Geometry
+      // Adding Geometry, its coordinates transformed from the feature's cs
+      let toGcrs = options.transform
+        ? Util._toGcrsFunction(feature, map)
+        : null;
       if (geom.nodeName.toUpperCase() !== 'MAP-GEOMETRYCOLLECTION') {
-        json.features[num].geometry = Util._geometry2geojson(
-          geom,
-          source,
-          dest,
-          options.transform
-        );
+        json.features[num].geometry = Util._geometry2geojson(geom, toGcrs);
       } else {
         json.features[num].geometry.type = 'GeometryCollection';
         json.features[num].geometry.geometries = [];
 
         let geoms = geom.children;
+        // Collect geometry elements from within map-a/map-span wrappers
+        // without using cloneNode (Stencil components don't clone properly)
+        const collectGeometries = (parent) => {
+          Array.from(parent.children).forEach((child) => {
+            let cn = child.nodeName.toUpperCase();
+            if (cn === 'MAP-SPAN' || cn === 'MAP-A') {
+              collectGeometries(child);
+            } else {
+              let geojson = Util._geometry2geojson(child, toGcrs);
+              json.features[num].geometry.geometries.push(geojson);
+            }
+          });
+        };
         Array.from(geoms).forEach((g) => {
-          // omit all map-span, map-a that may be present in geometry-collection
           let n = g.nodeName.toUpperCase();
           if (n === 'MAP-SPAN' || n === 'MAP-A') {
-            g = g.cloneNode(true);
-            [...g.querySelectorAll('map-a, map-span')].forEach((e) =>
-              e.replaceWith(...e.children)
-            );
-            Array.from(g.children).forEach((i) => {
-              i = Util._geometry2geojson(i, source, dest, options.transform);
-              json.features[num].geometry.geometries.push(i);
-            });
+            collectGeometries(g);
           } else {
-            g = Util._geometry2geojson(g, source, dest, options.transform);
+            g = Util._geometry2geojson(g, toGcrs);
             json.features[num].geometry.geometries.push(g);
           }
         });
@@ -1504,6 +1720,33 @@ export const Util = {
     return json;
   },
 
+  // The zoom level of `toCrs` whose scale is nearest that of `fromCrs` at
+  // `zoom`, so that a projection change keeps the scale rather than the zoom
+  // number (which means a different scale in each CRS). Nearest is by ratio
+  // of the resolutions in metres per pixel (scale is multiplicative), the
+  // coarser level on a tie; a degree of a geographic CRS counts as
+  // 2π·6378137/360 m, as OpenLayers' EPSG:4326 does.
+  nearestScaleZoom: function (fromCrs, zoom, toCrs) {
+    const metresPerUnit = (crs) =>
+      ['longlat', 'latlong', 'lonlat', 'latlon'].includes(
+        crs.projection?._proj?.oProj?.projName
+      )
+        ? (2 * Math.PI * 6378137) / 360
+        : 1;
+    const from = fromCrs?.options?.resolutions,
+      to = toCrs?.options?.resolutions;
+    if (!from || !to) return zoom;
+    const target =
+      from[Math.max(0, Math.min(from.length - 1, Math.round(zoom)))] *
+      metresPerUnit(fromCrs);
+    const distance = (i) =>
+      Math.abs(Math.log((to[i] * metresPerUnit(toCrs)) / target));
+    let best = 0;
+    for (let i = 1; i < to.length; i++) {
+      if (distance(i) < distance(best)) best = i;
+    }
+    return best;
+  },
   // Takes leaflet bound, leaflet map and min and max zoom limit,
   // return the maximum zoom level that can show the bound completely
   // getMaxZoom: Bound, Map, Number, Number -> Number

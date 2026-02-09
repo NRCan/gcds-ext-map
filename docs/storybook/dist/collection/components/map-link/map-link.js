@@ -1,14 +1,17 @@
 import { bounds, point, DomEvent, stamp, Util as LeafletUtil } from "leaflet";
 import { Util } from "../utils/mapml/Util";
+import { MAP_ELEMENT_SELECTOR } from "../utils/mapml/mapElement.js";
 import { templatedImageLayer } from "../utils/mapml/layers/TemplatedImageLayer";
 import { templatedTileLayer } from "../utils/mapml/layers/TemplatedTileLayer";
 import { templatedFeaturesOrTilesLayer } from "../utils/mapml/layers/TemplatedFeaturesOrTilesLayer";
 import { templatedPMTilesLayer } from "../utils/mapml/layers/TemplatedPMTilesLayer";
 export class MapLink {
     el;
-    // Core attributes - using getters/setters pattern from MapML
-    type;
-    // Getter that provides default value without reflecting it to the DOM attribute
+    // type is defined on the element class in mapml-globals.js (as MapML.js:
+    // the type attribute, else image/*), so an unconnected link has it too.
+    get type() {
+        return this.el.getAttribute('type');
+    }
     get typeValue() {
         return this.type || 'image/*';
     }
@@ -42,11 +45,6 @@ export class MapLink {
     zoomInput;
     zIndex;
     link;
-    typeChanged(newValue, oldValue) {
-        if (oldValue !== newValue) {
-            // Handle side effects if needed
-        }
-    }
     relChanged(newValue, oldValue) {
         if (oldValue !== newValue) {
             // Handle side effects
@@ -82,7 +80,11 @@ export class MapLink {
             // Handle side effects
         }
     }
-    disabledChanged(newValue) {
+    disabledChanged(newValue, oldValue) {
+        // Only a change of state: the prop starts undefined, and a media query
+        // that matches sets it to false, which would render a stylesheet twice.
+        if (!!newValue === !!oldValue)
+            return;
         if (newValue) {
             this._disableLink();
         }
@@ -96,7 +98,7 @@ export class MapLink {
             : null;
     }
     getMapEl() {
-        return Util.getClosest(this.el, 'gcds-map');
+        return Util.getClosest(this.el, MAP_ELEMENT_SELECTOR);
     }
     getLayerEl() {
         return Util.getClosest(this.el, 'map-layer,layer-');
@@ -168,6 +170,10 @@ export class MapLink {
                 this._createAlternateLink();
                 break;
             case 'license':
+                break;
+            case 'search':
+            case 'suggestions':
+                // no-op: discoverable via DOM query from SearchButton
                 break;
         }
         await this._registerMediaQuery(this.media);
@@ -448,6 +454,9 @@ export class MapLink {
                 queryVarNames.query.height = name;
             }
             else if (type === 'location') {
+                // the axis names the coordinate system: a map or tile box's longitude
+                // and latitude corners are filled from its gcrs box
+                const cs = axis === 'longitude' || axis === 'latitude' ? 'gcrs' : '';
                 switch (axis) {
                     case 'x':
                     case 'y':
@@ -463,10 +472,10 @@ export class MapLink {
                                     queryVarNames.query.pixelleft = name;
                                 }
                                 else if (rel === 'tile') {
-                                    queryVarNames.query.tileleft = name;
+                                    queryVarNames.query[cs + 'tileleft'] = name;
                                 }
                                 else {
-                                    queryVarNames.query.mapleft = name;
+                                    queryVarNames.query[cs + 'mapleft'] = name;
                                 }
                             }
                             else if (position.match(/.*?-right/i)) {
@@ -474,10 +483,10 @@ export class MapLink {
                                     queryVarNames.query.pixelright = name;
                                 }
                                 else if (rel === 'tile') {
-                                    queryVarNames.query.tileright = name;
+                                    queryVarNames.query[cs + 'tileright'] = name;
                                 }
                                 else {
-                                    queryVarNames.query.mapright = name;
+                                    queryVarNames.query[cs + 'mapright'] = name;
                                 }
                             }
                         }
@@ -493,10 +502,10 @@ export class MapLink {
                                     queryVarNames.query.pixeltop = name;
                                 }
                                 else if (rel === 'tile') {
-                                    queryVarNames.query.tiletop = name;
+                                    queryVarNames.query[cs + 'tiletop'] = name;
                                 }
                                 else {
-                                    queryVarNames.query.maptop = name;
+                                    queryVarNames.query[cs + 'maptop'] = name;
                                 }
                             }
                             else if (position.match(/bottom-.*?/i)) {
@@ -504,10 +513,10 @@ export class MapLink {
                                     queryVarNames.query.pixelbottom = name;
                                 }
                                 else if (rel === 'tile') {
-                                    queryVarNames.query.tilebottom = name;
+                                    queryVarNames.query[cs + 'tilebottom'] = name;
                                 }
                                 else {
-                                    queryVarNames.query.mapbottom = name;
+                                    queryVarNames.query[cs + 'mapbottom'] = name;
                                 }
                             }
                         }
@@ -730,7 +739,12 @@ export class MapLink {
                 }
             }
             const axes = Util.csToAxes(cs);
-            bnds = Util.boundsToPCRSBounds(bounds(point(+content[`top-left-${axes[0]}`], +content[`top-left-${axes[1]}`]), point(+content[`bottom-right-${axes[0]}`], +content[`bottom-right-${axes[1]}`])), zoom, projection, cs);
+            // its bottom-left and top-right corners as given (see
+            // Util.getBoundsFromMeta)
+            bnds = Util.boundsToPCRSBounds({
+                min: point(+content[`top-left-${axes[0]}`], +content[`bottom-right-${axes[1]}`]),
+                max: point(+content[`bottom-right-${axes[0]}`], +content[`top-left-${axes[1]}`])
+            }, zoom, projection, cs);
         }
         else {
             const crs = M[projection];
@@ -873,6 +887,8 @@ export class MapLink {
                 case 'zoomout':
                 case 'legend':
                 case 'license':
+                case 'search':
+                case 'suggestions':
                     resolve();
                     return;
                 default:
@@ -911,25 +927,6 @@ export class MapLink {
     static get encapsulation() { return "shadow"; }
     static get properties() {
         return {
-            "type": {
-                "type": "string",
-                "mutable": false,
-                "complexType": {
-                    "original": "string",
-                    "resolved": "string",
-                    "references": {}
-                },
-                "required": false,
-                "optional": true,
-                "docs": {
-                    "tags": [],
-                    "text": ""
-                },
-                "getter": false,
-                "setter": false,
-                "reflect": true,
-                "attribute": "type"
-            },
             "rel": {
                 "type": "string",
                 "mutable": false,
@@ -1112,9 +1109,6 @@ export class MapLink {
     static get elementRef() { return "el"; }
     static get watchers() {
         return [{
-                "propName": "type",
-                "methodName": "typeChanged"
-            }, {
                 "propName": "rel",
                 "methodName": "relChanged"
             }, {
@@ -1141,4 +1135,3 @@ export class MapLink {
             }];
     }
 }
-//# sourceMappingURL=map-link.js.map

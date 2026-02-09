@@ -1,5 +1,31 @@
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 import { Handler } from 'leaflet';
 import { Util } from '../Util.js';
+// Stops nearer the map's centre first; stops as near, in the order they're
+// drawn (features are drawn in DOM order). MapML.js indexes features in DOM
+// order, as its elements render synchronously, and keeps ties in the order
+// indexed; gcds-ext-map's lazily loaded elements are indexed in the order
+// they happen to render.
+function byDistance(a, b) {
+  if (a.dist !== b.dist) return a.dist - b.dist;
+  const position = a.path.compareDocumentPosition(b.path);
+  if (position & Node.DOCUMENT_POSITION_FOLLOWING) return -1;
+  if (position & Node.DOCUMENT_POSITION_PRECEDING) return 1;
+  return 0;
+}
+
 export var FeatureIndex = Handler.extend({
   initialize: function (map) {
     Handler.prototype.initialize.call(this, map);
@@ -28,8 +54,10 @@ export var FeatureIndex = Handler.extend({
    * @param layer - the layer object the feature is associated with
    * @param lc - the layer center
    * @param path - the svg element that needs to be focused, can be a path or g
+   * @param bnds - the PCRS bounds of a stop whose layer has none of its own
+   *   (an area); the feature index overlay tests them against its reticle
    */
-  addToIndex: function (layer, lc, path) {
+  addToIndex: function (layer, lc, path, bnds) {
     let mc = this._mapPCRSBounds.getCenter();
     let dist = Math.sqrt(Math.pow(lc.x - mc.x, 2) + Math.pow(lc.y - mc.y, 2));
     let index = this._mapPCRSBounds.contains(lc)
@@ -37,6 +65,7 @@ export var FeatureIndex = Handler.extend({
       : this.outBoundFeatures;
 
     let elem = { path: path, layer: layer, center: lc, dist: dist };
+    if (bnds) elem.bounds = bnds;
     path.setAttribute('tabindex', -1);
 
     index.push(elem);
@@ -44,7 +73,7 @@ export var FeatureIndex = Handler.extend({
     // TODO: this insertion loop has potential to be improved slightly
     for (
       let i = index.length - 1;
-      i > 0 && index[i].dist < index[i - 1].dist;
+      i > 0 && byDistance(index[i], index[i - 1]) < 0;
       i--
     ) {
       let tmp = index[i];
@@ -95,7 +124,7 @@ export var FeatureIndex = Handler.extend({
       let bc = b.center;
       a.dist = Math.sqrt(Math.pow(ac.x - mc.x, 2) + Math.pow(ac.y - mc.y, 2));
       b.dist = Math.sqrt(Math.pow(bc.x - mc.x, 2) + Math.pow(bc.y - mc.y, 2));
-      return a.dist - b.dist;
+      return byDistance(a, b);
     });
     this.inBoundFeatures[0].path.setAttribute('tabindex', 0);
   },

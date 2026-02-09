@@ -1,3 +1,16 @@
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 import { Control, DomUtil, DomEvent } from 'leaflet';
 
 export var ReloadButton = Control.extend({
@@ -12,13 +25,14 @@ export var ReloadButton = Control.extend({
   onAdd: function (map) {
     let locale = this._getLocale(map);
     let container = DomUtil.create('div', 'mapml-reload-button leaflet-bar');
+    container.dataset.testid = 'reload-control';
 
     let link = DomUtil.create('button', 'mapml-reload-button', container);
     link.innerHTML = "<span aria-hidden='true'>&#x021BA</span>";
     link.title = locale.cmReload;
     link.setAttribute('type', 'button');
     link.classList.add('mapml-button');
-    link.setAttribute('aria-label', 'Reload');
+    link.setAttribute('aria-label', locale.cmReload);
 
     DomEvent.disableClickPropagation(link);
     DomEvent.on(link, 'click', DomEvent.stop);

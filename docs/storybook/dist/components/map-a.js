@@ -1,42 +1,20 @@
-import { p as proxyCustomElement, H } from './index.js';
-
-const MapA$1 = /*@__PURE__*/ proxyCustomElement(class MapA extends H {
-    constructor(registerHost) {
-        super();
-        if (registerHost !== false) {
-            this.__registerHost();
-        }
-    }
-    get el() { return this; }
-    href;
-    target;
-    type;
-    inplace;
-}, [0, "map-a", {
-        "href": [513],
-        "target": [513],
-        "type": [513],
-        "inplace": [516]
-    }]);
-function defineCustomElement$1() {
-    if (typeof customElements === "undefined") {
-        return;
-    }
-    const components = ["map-a"];
-    components.forEach(tagName => { switch (tagName) {
-        case "map-a":
-            if (!customElements.get(tagName)) {
-                customElements.define(tagName, MapA$1);
-            }
-            break;
-    } });
-}
-defineCustomElement$1();
-
-const MapA = MapA$1;
-const defineCustomElement = defineCustomElement$1;
-
-export { MapA, defineCustomElement };
-//# sourceMappingURL=map-a.js.map
-
-//# sourceMappingURL=map-a.js.map
+/*!
+ * @gcds-extensions/map -- the <gcds-ext-map> component suite.
+ * Copyright (c) 2026 Natural Resources Canada.
+ * @license MIT AND W3C-20150513
+ *
+ * Includes material copied from or derived from MapML.js
+ * (https://github.com/Maps4HTML/MapML.js), copyright 2015-2024 Canada Centre
+ * for Mapping and Earth Observation, Natural Resources Canada, and the
+ * MapML.js contributors, licensed under the W3C Software and Document License
+ * (http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document),
+ * and modified by Natural Resources Canada.
+ *
+ * Bundles Leaflet (BSD-2-Clause), proj4 (MIT), Proj4Leaflet (BSD-2-Clause),
+ * Leaflet.Locate (MIT), protomaps-leaflet and PMTiles (BSD-3-Clause), and
+ * media-query-parser/-solver (MIT).
+ *
+ * Full notices, which must be retained on redistribution:
+ * https://github.com/gcds-extensions/map/blob/main/NOTICE
+ */
+import{t,p as e,H as s}from"./p-fTwID8c6.js";const a=e(class extends s{get el(){return this}static get is(){return"map-a"}},[0,"map-a"]);"undefined"!=typeof customElements&&["map-a"].forEach((e=>{"map-a"===e&&(customElements.get(t(e))||customElements.define(t(e),a))}));export{a as MapA}

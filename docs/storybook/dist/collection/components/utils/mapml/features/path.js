@@ -1,3 +1,16 @@
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 import {
   Path as LeafletPath,
   setOptions,
@@ -76,6 +89,21 @@ export var Path = LeafletPath.extend({
     container.appendChild(p);
     elem.classList.add('map-a');
     if (link.visited) elem.classList.add('map-a-visited');
+    // A feature's link is followed from its group by the keyboard, and from
+    // the path under the pointer by a click: either way, the paths drawing
+    // the link are marked visited (a linked sub-part's path has a role, and
+    // its own link)
+    const markVisited = () => {
+      link.visited = true;
+      const paths =
+        elem.tagName.toLowerCase() === 'g'
+          ? elem.querySelectorAll('path.map-a:not([role])')
+          : [];
+      for (const el of [elem, ...paths]) {
+        el.setAttribute('stroke', 'var(--gcds-link-visited, #4b248f)');
+        el.classList.add('map-a-visited');
+      }
+    };
     elem.mousedown = (e) => (dragStart = { x: e.clientX, y: e.clientY });
     DomEvent.on(elem, 'mousedown', elem.mousedown, this);
     elem.mouseup = (e) => {
@@ -101,9 +129,7 @@ export var Path = LeafletPath.extend({
             Math.pow(dragStart.y - e.clientY, 2)
         );
         if (dist <= 5) {
-          link.visited = true;
-          elem.setAttribute('stroke', '#6c00a2');
-          elem.classList.add('map-a-visited');
+          markVisited();
           Util._handleLink(link, leafletLayer);
         }
       }
@@ -115,9 +141,7 @@ export var Path = LeafletPath.extend({
       (e) => {
         DomEvent.stop(e);
         if (e.keyCode === 13 || e.keyCode === 32) {
-          link.visited = true;
-          elem.setAttribute('stroke', '#6c00a2');
-          elem.classList.add('map-a-visited');
+          markVisited();
           Util._handleLink(link, leafletLayer);
         }
       },
@@ -155,6 +179,10 @@ export var Path = LeafletPath.extend({
     function handleMouse(e) {
       //adds a lot of event handlers
       if (!container.parentElement) return;
+      // the pointer entering the map and the link at once shows the preview:
+      // that event, bubbling to the map, doesn't take it away again
+      if (e.type !== 'click' && (e.target === elem || elem.contains(e.target)))
+        return;
       hovered = false;
       this._map.getContainer().removeChild(container);
     }

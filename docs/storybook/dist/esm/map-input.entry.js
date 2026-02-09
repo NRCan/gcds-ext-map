@@ -1,5 +1,38 @@
-import { U as Util, l as leafletSrcExports, r as registerInstance, a as getElement } from './index-PZrWUcjo.js';
+/*!
+ * @gcds-extensions/map -- the <gcds-ext-map> component suite.
+ * Copyright (c) 2026 Natural Resources Canada.
+ * @license MIT AND W3C-20150513
+ *
+ * Includes material copied from or derived from MapML.js
+ * (https://github.com/Maps4HTML/MapML.js), copyright 2015-2024 Canada Centre
+ * for Mapping and Earth Observation, Natural Resources Canada, and the
+ * MapML.js contributors, licensed under the W3C Software and Document License
+ * (http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document),
+ * and modified by Natural Resources Canada.
+ *
+ * Bundles Leaflet (BSD-2-Clause), proj4 (MIT), Proj4Leaflet (BSD-2-Clause),
+ * Leaflet.Locate (MIT), protomaps-leaflet and PMTiles (BSD-3-Clause), and
+ * media-query-parser/-solver (MIT).
+ *
+ * Full notices, which must be retained on redistribution:
+ * https://github.com/gcds-extensions/map/blob/main/NOTICE
+ */
+import { U as Util, l as leafletSrcExports, r as registerInstance, g as getElement } from './index-Bau9JtuW.js';
+import { M as MAP_ELEMENT_SELECTOR } from './mapElement-CwkPfEr9.js';
 
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 class ZoomInput {
     name;
     min;
@@ -31,6 +64,19 @@ class ZoomInput {
     }
 }
 
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 class HiddenInput {
     name;
     value;
@@ -51,6 +97,19 @@ class HiddenInput {
     }
 }
 
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 class WidthInput {
     name;
     layer;
@@ -70,6 +129,19 @@ class WidthInput {
     }
 }
 
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 class HeightInput {
     name;
     layer;
@@ -89,6 +161,19 @@ class HeightInput {
     }
 }
 
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 class LocationInput {
     name;
     position;
@@ -224,15 +309,49 @@ const MapInput = class {
     units;
     position;
     rel;
-    min;
-    max;
+    // As MapML.js's map-input.js: a zoom input's min and max are its
+    // attributes, else those of the zoom <map-meta> beside it, else its
+    // layer's extent's zoom range; another input's aren't given. Setting one
+    // sets the attribute.
+    get min() {
+        return this._zoomLimit('min');
+    }
+    set min(val) {
+        // (an unchanged attribute isn't written again: for a location input the
+        // getter is undefined, so its attribute change comes back here)
+        if (val && this.el.getAttribute('min') !== String(val)) {
+            this.el.setAttribute('min', String(val));
+        }
+    }
+    get max() {
+        return this._zoomLimit('max');
+    }
+    set max(val) {
+        // (an unchanged attribute isn't written again: for a location input the
+        // getter is undefined, so its attribute change comes back here)
+        if (val && this.el.getAttribute('max') !== String(val)) {
+            this.el.setAttribute('max', String(val));
+        }
+    }
+    _zoomLimit(which) {
+        if (this.type !== 'zoom')
+            return undefined;
+        if (this.el.hasAttribute(which))
+            return this.el.getAttribute(which);
+        const meta = this.el.parentElement?.querySelector('map-meta[name=zoom]');
+        if (meta) {
+            return Util._metaContentToObject(meta.getAttribute('content'))[which];
+        }
+        const zoom = this.getLayerEl()?.extent?.zoom;
+        return zoom?.[which === 'min' ? 'minZoom' : 'maxZoom']?.toString();
+    }
     step;
     // Internal state
     input; // Stores the input class instance (ZoomInput, LocationInput, etc.)
     _layer;
     initialValue;
     getMapEl() {
-        return Util.getClosest(this.el, 'gcds-map');
+        return Util.getClosest(this.el, MAP_ELEMENT_SELECTOR);
     }
     getLayerEl() {
         return Util.getClosest(this.el, 'map-layer,layer-');
@@ -249,14 +368,14 @@ const MapInput = class {
             // }
             switch (this.type) {
                 case 'zoom':
-                    // this could be a bug, but it's the same bug as the mapml-source zoom input
+                    // this could be a bug, but it's the same bug as the MapML.js zoom input
                     this.initialValue = +this.el.getAttribute('value');
                     // Publish for MapML compatibility
                     this.el.initialValue = this.initialValue;
                     this.input = new ZoomInput(this.name, this.min, this.max, this.initialValue, this.step, this._layer);
                     break;
                 case 'location':
-                    this.input = new LocationInput(this.name, this.position, this.axis, this.units, this.min, this.max, this.rel, this._layer);
+                    this.input = new LocationInput(this.name, this.position, this.axis, this.units, this.el.getAttribute('min'), this.el.getAttribute('max'), this.rel, this._layer);
                     break;
                 case 'width':
                     this.input = new WidthInput(this.name, this._layer);
@@ -344,4 +463,3 @@ const MapInput = class {
 };
 
 export { MapInput as map_input };
-//# sourceMappingURL=map-input.entry.js.map

@@ -1,3 +1,16 @@
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 import { h } from "@stencil/core";
 export class MapGeometry {
     el;
@@ -21,7 +34,7 @@ export class MapGeometry {
         });
     }
     render() {
-        return h("slot", { key: '419b5956ada9cc1d59880ed9168b1d539301ff85' });
+        return h("slot", { key: '0292142f016aa45fde558fb3f7ef8cf884661390' });
     }
     static get is() { return "map-geometry"; }
     static get properties() {
@@ -55,4 +68,3 @@ export class MapGeometry {
             }];
     }
 }
-//# sourceMappingURL=map-geometry.js.map

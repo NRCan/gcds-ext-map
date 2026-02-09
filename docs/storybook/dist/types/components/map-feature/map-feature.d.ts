@@ -8,6 +8,7 @@ export declare class MapFeature {
     _groupEl: any;
     _observer: MutationObserver;
     _parentEl: any;
+    _renderedInto: any;
     _initialZoom: number;
     _getFeatureExtent: any;
     zoomChanged(newValue: number, oldValue: number): void;

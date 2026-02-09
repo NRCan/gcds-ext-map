@@ -1,8 +1,22 @@
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 import {
   LayerGroup,
   DomUtil,
   extend,
   setOptions,
+  bounds as pcrsBounds,
   Util as LeafletUtil
 } from 'leaflet';
 import { Util } from '../Util.js';
@@ -158,12 +172,33 @@ export var TemplatedFeaturesOrTilesLayer = LayerGroup.extend({
       if (this.options.param.right) {
         obj[this.options.param.right] = _TCRSToPCRS(bounds.max, zoom).x;
       }
+      const gcrs = Util.pcrsBoundsToGcrsBounds(
+        pcrsBounds(
+          _TCRSToPCRS(bounds.min, zoom),
+          _TCRSToPCRS(bounds.max, zoom)
+        ),
+        this._map.options.crs
+      );
+      obj[this.options.param.gcrsleft] = gcrs.min.x;
+      obj[this.options.param.gcrsright] = gcrs.max.x;
+      obj[this.options.param.gcrstop] = gcrs.max.y;
+      obj[this.options.param.gcrsbottom] = gcrs.min.y;
       // hidden and other variables that may be associated
       for (var v in this.options.param) {
         if (
-          ['width', 'height', 'left', 'right', 'top', 'bottom', 'zoom'].indexOf(
-            v
-          ) < 0
+          [
+            'width',
+            'height',
+            'left',
+            'right',
+            'top',
+            'bottom',
+            'gcrsleft',
+            'gcrsright',
+            'gcrstop',
+            'gcrsbottom',
+            'zoom'
+          ].indexOf(v) < 0
         ) {
           obj[v] = this.options.param[v];
         }
@@ -172,6 +207,21 @@ export var TemplatedFeaturesOrTilesLayer = LayerGroup.extend({
     }).bind(this);
     var url = getUrl(steppedZoom, scaleBounds);
     this._url = url;
+
+    // A feature's popup stays open while the response it is from is
+    // replaced (Leaflet closes the popup of a layer it removes). The popup is
+    // bound to the feature's group, or a path of it, and its _source is the
+    // path.
+    let popup = this._map._popup,
+      source = popup?.isOpen() ? popup._source : null,
+      featureEl = source?._featureEl ?? source?._groupLayer?._featureEl;
+    if (featureEl?._parentEl === this._linkEl) {
+      for (let layer of [source, source._groupLayer]) {
+        if (layer?._popup === popup) {
+          layer.off('remove', layer.closePopup, layer);
+        }
+      }
+    }
 
     // do cleaning up for new request
     this.clearLayers();
@@ -199,8 +249,10 @@ export var TemplatedFeaturesOrTilesLayer = LayerGroup.extend({
       }),
       linkEl = this._linkEl,
       getMapML = (url) => {
+        let responseURL;
         return fetch(url, { redirect: 'follow', headers: headers })
           .then(function (response) {
+            responseURL = response.url;
             return response.text();
           })
           .then(function (text) {
@@ -219,6 +271,10 @@ export var TemplatedFeaturesOrTilesLayer = LayerGroup.extend({
             `.trim(); // excludes map-extent
             let elements = mapml.querySelectorAll(legalContentQuery);
             for (let i = 0; i < elements.length; i++) {
+              // a tile's src is relative to the response it came in
+              if (elements[i].localName === 'map-tile') {
+                elements[i]._responseURL = responseURL;
+              }
               frag.appendChild(elements[i]);
             }
             linkEl.shadowRoot.appendChild(frag);
@@ -227,7 +283,7 @@ export var TemplatedFeaturesOrTilesLayer = LayerGroup.extend({
     const map = this._map;
     getMapML(this._url)
       .then(() => {
-        // ATTENTION: different approach needed wrt mapml-source due to stencil
+        // ATTENTION: different approach needed wrt MapML.js due to stencil
         // slowness - templated features are not found by the FeatureIndexOverlay 
         // unless you wait for them to be ready before firing templatedfeatureslayeradd event
         // Wait for all map-feature elements to complete their async setup
@@ -297,15 +353,19 @@ export var TemplatedFeaturesOrTilesLayer = LayerGroup.extend({
         (units === 'pcrs' || units === 'gcrs')
       ) {
         //<input name="..." units="pcrs" type="location" position="top|bottom-left|right" axis="northing|easting">
+        // the axis names the coordinate system: longitude and latitude are
+        // filled from the gcrs box of the view, easting and northing from its
+        // pcrs box
+        const cs = axis === 'longitude' || axis === 'latitude' ? 'gcrs' : '';
         switch (axis) {
           case 'x':
           case 'longitude':
           case 'easting':
             if (position) {
               if (position.match(/.*?-left/i)) {
-                templateVarNames.param.left = name;
+                templateVarNames.param[cs + 'left'] = name;
               } else if (position.match(/.*?-right/i)) {
-                templateVarNames.param.right = name;
+                templateVarNames.param[cs + 'right'] = name;
               }
             }
             break;
@@ -314,9 +374,9 @@ export var TemplatedFeaturesOrTilesLayer = LayerGroup.extend({
           case 'northing':
             if (position) {
               if (position.match(/top-.*?/i)) {
-                templateVarNames.param.top = name;
+                templateVarNames.param[cs + 'top'] = name;
               } else if (position.match(/bottom-.*?/i)) {
-                templateVarNames.param.bottom = name;
+                templateVarNames.param[cs + 'bottom'] = name;
               }
             }
             break;

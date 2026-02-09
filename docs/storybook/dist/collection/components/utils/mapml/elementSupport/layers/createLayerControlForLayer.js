@@ -1,4 +1,18 @@
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 import { DomUtil, SVG, DomEvent, stamp } from 'leaflet';
+import { isMapElement } from '../../mapElement.js';
 export var createLayerControlHTML = async function () {
   var fieldset = DomUtil.create('fieldset', 'mapml-layer-item'),
     input = DomUtil.create('input'),
@@ -73,7 +87,7 @@ export var createLayerControlHTML = async function () {
         elem,
         root;
       root =
-        mapEl.tagName === 'GCDS-MAP'
+        isMapElement(mapEl)
           ? mapEl.shadowRoot
           : mapEl.querySelector('.mapml-web-map').shadowRoot;
       if (
@@ -141,14 +155,52 @@ export var createLayerControlHTML = async function () {
   };
   input.addEventListener('change', changeCheck.bind(this));
   if (this._layer._legendUrl) {
-    var legendLink = document.createElement('a');
-    legendLink.text = ' ' + this._layer._title;
+    // `_legendUrl` is already scheme-allowlisted in
+    // MapLayer.parseLicenseAndLegend (via Util.sanitizeUrl) before
+    // being stored on the layer, so it is safe to assign directly
+    // to `.href` here. `rel="noopener noreferrer"` closes the
+    // reverse-tabnabbing and referrer-leak side channels for the
+    // author-supplied cross-origin destination.
+    layerItemName.innerText = this._layer._title;
+
+    let legendControl = DomUtil.create(
+        'details',
+        'mapml-layer-item-legend mapml-control-layers',
+        layerItemSettings
+      ),
+      legendSummary = DomUtil.create('summary'),
+      legendLink = document.createElement('a'),
+      legendImage = document.createElement('img');
+
+    legendSummary.innerText = mapEl.locale.lmLegend;
+    legendControl.appendChild(legendSummary);
+
     legendLink.href = this._layer._legendUrl;
     legendLink.target = '_blank';
+    legendLink.rel = 'noopener noreferrer';
     legendLink.draggable = false;
-    layerItemName.appendChild(legendLink);
+    legendLink.className = 'mapml-layer-item-legend-link';
+
+    legendImage.alt = `${this._layer._title} ${mapEl.locale.lmLegend}`;
+    // as the link's `noreferrer`: loading the image doesn't tell the
+    // author-supplied host which page it is shown on
+    legendImage.referrerPolicy = 'no-referrer';
+    legendImage.loading = 'lazy';
+    legendImage.decoding = 'async';
+    legendImage.className = 'mapml-layer-item-legend-image';
+    // last, once the policy and lazy loading are in place
+    legendImage.src = this._layer._legendUrl;
+    legendImage.addEventListener('error', () => {
+      legendLink.textContent = mapEl.locale.lmOpenInNewTab;
+      legendImage.remove();
+    });
+
+    legendLink.appendChild(legendImage);
+    legendControl.appendChild(legendLink);
   } else {
-    layerItemName.innerHTML = this._layer._title;
+    // textContent (not innerHTML) so that a malicious layer title
+    // cannot inject markup into the layer control.
+    layerItemName.textContent = this._layer._title;
   }
   layerItemName.id = 'mapml-layer-item-name-{' + stamp(layerItemName) + '}';
   opacityControlSummary.innerText = mapEl.locale.lcOpacity;
@@ -219,7 +271,7 @@ export var createLayerControlHTML = async function () {
         let x = moveEvent.clientX,
           y = moveEvent.clientY,
           root =
-            mapEl.tagName === 'GCDS-MAP'
+            isMapElement(mapEl)
               ? mapEl.shadowRoot
               : mapEl.querySelector('.mapml-web-map').shadowRoot,
           elementAt = root.elementFromPoint(x, y),
@@ -308,7 +360,7 @@ export var createLayerControlHTML = async function () {
   this._layerItemSettingsHTML = layerItemSettings;
   this._propertiesGroupAnatomy = extentsFieldset;
   this._styles = styles;
-  extentsFieldset.setAttribute('aria-label', 'Sublayers');
+  extentsFieldset.setAttribute('aria-label', mapEl.locale.lcSublayers);
   extentsFieldset.setAttribute('hidden', '');
   let mapExtents = mapml.querySelectorAll('map-extent:not([hidden])');
   let mapExtentLayerControls = [];

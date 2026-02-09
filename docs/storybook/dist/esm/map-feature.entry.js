@@ -1,5 +1,25 @@
-import { r as registerInstance, a as getElement, U as Util, M as MapFeatureLayer, f as featureRenderer, l as leafletSrcExports, p as proj4 } from './index-PZrWUcjo.js';
-import { c as calculatePosition } from './calculatePosition-B4YLD_Og.js';
+/*!
+ * @gcds-extensions/map -- the <gcds-ext-map> component suite.
+ * Copyright (c) 2026 Natural Resources Canada.
+ * @license MIT AND W3C-20150513
+ *
+ * Includes material copied from or derived from MapML.js
+ * (https://github.com/Maps4HTML/MapML.js), copyright 2015-2024 Canada Centre
+ * for Mapping and Earth Observation, Natural Resources Canada, and the
+ * MapML.js contributors, licensed under the W3C Software and Document License
+ * (http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document),
+ * and modified by Natural Resources Canada.
+ *
+ * Bundles Leaflet (BSD-2-Clause), proj4 (MIT), Proj4Leaflet (BSD-2-Clause),
+ * Leaflet.Locate (MIT), protomaps-leaflet and PMTiles (BSD-3-Clause), and
+ * media-query-parser/-solver (MIT).
+ *
+ * Full notices, which must be retained on redistribution:
+ * https://github.com/gcds-extensions/map/blob/main/NOTICE
+ */
+import { r as registerInstance, g as getElement, U as Util, M as MapFeatureLayer, f as featureRenderer, l as leafletSrcExports } from './index-Bau9JtuW.js';
+import { M as MAP_ELEMENT_SELECTOR } from './mapElement-CwkPfEr9.js';
+import { c as calculatePosition, r as repositionContent } from './calculatePosition-uV30pQKk.js';
 
 const MapFeature = class {
     constructor(hostRef) {
@@ -14,6 +34,7 @@ const MapFeature = class {
     _groupEl;
     _observer;
     _parentEl;
+    _renderedInto;
     _initialZoom;
     _getFeatureExtent;
     zoomChanged(newValue, oldValue) {
@@ -115,7 +136,7 @@ const MapFeature = class {
         return calculatePosition(this.el);
     }
     getMapEl() {
-        return Util.getClosest(this.el, 'gcds-map');
+        return Util.getClosest(this.el, MAP_ELEMENT_SELECTOR);
     }
     getLayerEl() {
         return Util.getClosest(this.el, 'map-layer,layer-');
@@ -145,6 +166,13 @@ const MapFeature = class {
         this.el.addFeature = this.addFeature.bind(this);
         this.el.removeFeature = this.removeFeature.bind(this);
         this.el.reRender = this.reRender.bind(this);
+        this.el._getFallbackCS = this._getFallbackCS.bind(this);
+        this.el._createOrGetFeatureLayer =
+            this._createOrGetFeatureLayer.bind(this);
+        Object.defineProperty(this.el, '_parentEl', {
+            get: () => this._parentEl,
+            configurable: true
+        });
         Object.defineProperty(this.el, 'zoom', {
             get: () => this.zoomValue,
             configurable: true,
@@ -170,6 +198,18 @@ const MapFeature = class {
         // Expose properties on DOM element for MapML compatibility
         Object.defineProperty(this.el, '_featureLayer', {
             get: () => this._featureLayer,
+            // calculatePosition.js repositionContent() moves a feature between runs
+            set: (layer) => {
+                this._featureLayer = layer;
+            },
+            configurable: true,
+            enumerable: true
+        });
+        Object.defineProperty(this.el, '_renderedInto', {
+            get: () => this._renderedInto,
+            set: (layer) => {
+                this._renderedInto = layer;
+            },
             configurable: true,
             enumerable: true
         });
@@ -202,10 +242,15 @@ const MapFeature = class {
             this._parentEl?.parentElement?.hasAttribute('data-moving'))
             return;
         this._observer?.disconnect();
+        delete this._renderedInto;
         if (this._featureLayer) {
             this.removeFeature(this._featureLayer);
-            // If this was the last feature in the layer, clean up the layer
-            if (this._featureLayer.getLayers().length === 0) {
+            // If this was the last feature in the layer, clean up the layer; but
+            // not a query's, which QueryHandler owns: paging replaces the result
+            // shown in it, and showPaginationFeature (async here, as it waits for
+            // the next result to be ready) goes on drawing into it
+            if (this._featureLayer.getLayers().length === 0 &&
+                !this._featureLayer.options.query) {
                 if (this._featureLayer.options.renderer) {
                     // manually remove the shared renderer
                     this._featureLayer.options.renderer.remove();
@@ -223,6 +268,7 @@ const MapFeature = class {
                 this._parentEl._layerRegistry.delete(this.position);
             }
         }
+        repositionContent(this._parentEl);
     }
     reRender(layerToRenderOn) {
         if (this._groupEl?.isConnected) {
@@ -288,6 +334,11 @@ const MapFeature = class {
             const parentLayer = isMapLink
                 ? this._parentEl._templatedLayer
                 : this._parentEl._layer;
+            // already rendered into it: the parent layer asks again whenever it
+            // is (re)built (see map-layer.tsx _onAdd)
+            if (parentLayer && this._renderedInto === parentLayer)
+                return;
+            this._renderedInto = parentLayer;
             const parentElement = this._parentEl;
             if (this.isFirst() && parentLayer) {
                 let map = parentElement.getMapEl()._map;
@@ -307,7 +358,7 @@ const MapFeature = class {
                             const popupOptions = {
                                 autoClose: false,
                                 autoPan: true,
-                                maxHeight: map.getSize().y * 0.5 - 50,
+                                maxHeight: Util.popupContentMaxHeight(map),
                                 maxWidth: map.getSize().x * 0.7,
                                 minWidth: 165
                             };
@@ -340,6 +391,7 @@ const MapFeature = class {
                     this.addFeature(this._featureLayer);
                 }
             }
+            repositionContent(this._parentEl);
         })
             .catch((error) => {
             console.log('Error waiting for parent layer to be ready:', error);
@@ -517,27 +569,23 @@ const MapFeature = class {
                 prop0: el.innerHTML.replace(/(<([^>]+)>)/gi, '').replace(/\s/g, '')
             };
         }
-        let source = null, dest = null, map = this.getMapEl()._map;
-        if (options.transform) {
-            source = new proj4.Proj(map.options.crs.code);
-            dest = new proj4.Proj('EPSG:4326');
-            if (map.options.crs.code === 'EPSG:3857' ||
-                map.options.crs.code === 'EPSG:4326') {
-                options.transform = false;
-            }
-        }
+        // transform to gcrs from the feature's cs if options.transform = true
+        // (default)
+        let toGcrs = options.transform
+            ? Util._toGcrsFunction(this.el, this.getMapEl()._map)
+            : null;
         let collection = this.el.querySelector('map-geometry')?.querySelector('map-geometrycollection'), shapes = this.el.querySelector('map-geometry')?.querySelectorAll('map-point, map-polygon, map-linestring, map-multipoint, map-multipolygon, map-multilinestring');
         if (collection) {
             json.geometry.type = 'GeometryCollection';
             json.geometry.geometries = [];
             if (shapes) {
                 for (let shape of Array.from(shapes)) {
-                    json.geometry.geometries.push(Util._geometry2geojson(shape, source, dest, options.transform));
+                    json.geometry.geometries.push(Util._geometry2geojson(shape, toGcrs));
                 }
             }
         }
         else if (shapes && shapes.length > 0) {
-            json.geometry = Util._geometry2geojson(shapes[0], source, dest, options.transform);
+            json.geometry = Util._geometry2geojson(shapes[0], toGcrs);
         }
         return json;
     }
@@ -619,11 +667,16 @@ const MapFeature = class {
         return null;
     }
     static get watchers() { return {
-        "zoom": ["zoomChanged"],
-        "min": ["minChanged"],
-        "max": ["maxChanged"]
+        "zoom": [{
+                "zoomChanged": 0
+            }],
+        "min": [{
+                "minChanged": 0
+            }],
+        "max": [{
+                "maxChanged": 0
+            }]
     }; }
 };
 
 export { MapFeature as map_feature };
-//# sourceMappingURL=map-feature.entry.js.map

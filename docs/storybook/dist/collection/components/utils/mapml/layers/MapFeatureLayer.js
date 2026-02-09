@@ -1,3 +1,16 @@
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 import {
   FeatureGroup,
   DomUtil,
@@ -9,6 +22,14 @@ import {
 import { Util } from '../Util.js';
 import { path } from '../features/path.js';
 import { geometry } from '../features/geometry.js';
+
+// The HTML a query result's popup shows: its properties, kept in a
+// <template> by QueryHandler.
+export function queryResultContent(feature) {
+  let properties = feature.querySelector('map-properties');
+  let template = properties?.querySelector('template');
+  return template ? template.innerHTML : properties?.innerHTML ?? '';
+}
 
 /**
  * The equivalent of MapTileLayer and MapExtentLayer, for features.
@@ -70,18 +91,26 @@ export var MapFeatureLayer = FeatureGroup.extend({
       return;
     }
 
-    if (this._context === 'query' || this._context === 'static') {
-      // Query and static contexts create their own container
+    if (
+      this._context === 'query' ||
+      this._context === 'static' ||
+      this._context === 'templated'
+    ) {
+      // Each run of features creates its own container, so its zIndex (its
+      // DOM position, calculatePosition.js) orders it among its parent's
+      // other runs. A templated run's pane is its <map-link>'s container.
       this._container = DomUtil.create(
         'div',
         'leaflet-layer',
         this.options.pane
       );
       DomUtil.addClass(this._container, 'leaflet-pane mapml-vector-container');
-    } else {
-      // Templated context uses provided container directly
-      this._container = this.options.pane;
-      DomUtil.addClass(this._container, 'leaflet-pane mapml-vector-container');
+      if (this._context === 'templated') {
+        DomUtil.addClass(
+          this.options.pane,
+          'leaflet-pane mapml-vector-container'
+        );
+      }
     }
     if (this.options.zIndex) {
       this._container.style.zIndex = this.options.zIndex;
@@ -227,7 +256,7 @@ export var MapFeatureLayer = FeatureGroup.extend({
       delete this._queryFeatures;
       DomUtil.remove(this._container);
     }
-    if (this._context === 'static') {
+    if (this._context === 'static' || this._context === 'templated') {
       DomUtil.remove(this._container);
     }
     FeatureGroup.prototype.onRemove.call(this, map);
@@ -307,8 +336,7 @@ export var MapFeatureLayer = FeatureGroup.extend({
   _removeFromFeaturesList: function (feature) {
     for (let zoom in this._features)
       for (let i = 0; i < this._features[zoom].length; ++i) {
-        let feature = this._features[zoom][i];
-        if (feature._leaflet_id === feature._leaflet_id) {
+        if (this._features[zoom][i]._leaflet_id === feature._leaflet_id) {
           this._features[zoom].splice(i, 1);
           break;
         }
@@ -347,7 +375,8 @@ export var MapFeatureLayer = FeatureGroup.extend({
         .querySelector('iframe')
         .setAttribute('sandbox', 'allow-same-origin allow-forms');
       e.popup._content.querySelector('iframe').srcdoc =
-        feature.querySelector('map-properties').innerHTML;
+        Util.queryPopupIframeStyle(this.options.mapEl) +
+        queryResultContent(feature);
       // "zoom to here" link need to be re-set for every pagination
       this._map.fire('attachZoomLink', { i: e.i, currFeature: feature });
       this._map.once(

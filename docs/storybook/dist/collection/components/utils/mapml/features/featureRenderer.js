@@ -1,3 +1,16 @@
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 import { SVG, DomUtil, stamp } from 'leaflet';
 
 import { Util } from '../Util.js';
@@ -127,12 +140,17 @@ export var FeatureRenderer = SVG.extend({
     for (let p of layer._parts) {
       if (p.path) layer.group.appendChild(p.path);
       if (interactive) {
-        if (layer.options.link)
+        if (layer.options.link) {
           layer.attachLinkHandler(
             p.path,
             layer.options.link,
             layer.options._leafletLayer
           );
+          // a linked sub-part (a <map-geometrycollection> member in its own
+          // <map-a>) is a focus stop of its own: expose it as a link
+          if (layer.featureAttributes && layer.featureAttributes.tabindex)
+            p.path.setAttribute('role', 'link');
+        }
         layer.addInteractiveTarget(p.path);
       }
 
@@ -149,13 +167,36 @@ export var FeatureRenderer = SVG.extend({
               subP.link,
               layer.options._leafletLayer
             );
+            subP.path.setAttribute('role', 'link');
             layer.addInteractiveTarget(subP.path);
           }
           layer.group.appendChild(subP.path);
         }
       }
     }
-    c.appendChild(layer.group);
+    // Draw in DOM order. A lazily loaded <map-feature> may render after the
+    // ones that follow it, so its group goes before the first of theirs
+    // drawn here (features rendering in order are simply appended).
+    if (layer.group.parentNode !== c) {
+      const featureEl = layer._groupLayer && layer._groupLayer._featureEl;
+      const last = c.lastElementChild && c.lastElementChild._mapmlFeature;
+      let before = null;
+      if (
+        featureEl &&
+        last &&
+        featureEl.compareDocumentPosition(last) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ) {
+        for (let s = featureEl.nextElementSibling; s; s = s.nextElementSibling) {
+          if (s._groupEl && s._groupEl.parentNode === c) {
+            before = s._groupEl;
+            break;
+          }
+        }
+      }
+      layer.group._mapmlFeature = featureEl;
+      c.insertBefore(layer.group, before);
+    }
   },
 
   /**
@@ -269,7 +310,9 @@ export var FeatureRenderer = SVG.extend({
       if (options.link) {
         path.setAttribute(
           'stroke',
-          options.link.visited ? '#6c00a2' : '#0000EE'
+          options.link.visited
+            ? 'var(--gcds-link-visited, #4b248f)'
+            : 'var(--gcds-link-default, #1f497a)'
         );
         path.setAttribute('stroke-opacity', '1');
         path.setAttribute('stroke-width', '1px');

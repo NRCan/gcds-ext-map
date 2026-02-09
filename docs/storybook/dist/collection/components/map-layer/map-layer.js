@@ -1,5 +1,6 @@
 import { setOptions, DomUtil, bounds, point } from "leaflet";
 import { Util } from "../utils/mapml/Util.js";
+import { MAP_ELEMENT_SELECTOR } from "../utils/mapml/mapElement.js";
 import * as MapLayerModule from "../utils/mapml/layers/MapLayer.js";
 import { MapTileLayer } from "../utils/mapml/layers/MapTileLayer.js";
 import { MapFeatureLayer } from "../utils/mapml/layers/MapFeatureLayer.js";
@@ -19,10 +20,68 @@ export class GcdsMapLayer {
     // Core properties matching BaseLayerElement observedAttributes
     src;
     checked;
-    hidden = false;
-    opacity = 1;
     _opacity;
-    media;
+    // opacity and hidden read and write their attributes at once, as MapML.js's
+    // layer.js (see map-extent.tsx); a change of either attribute comes back
+    // through the setter. Values Stencil replays from before the component
+    // loaded are ignored: the attributes are read when the layer connects.
+    _willLoad = false;
+    get opacity() {
+        // ?? since 0 is falsy
+        return +(this._opacity ?? this.el.getAttribute('opacity') ?? 1);
+    }
+    set opacity(val) {
+        if (!this._willLoad)
+            return;
+        if (val === null || val === undefined || +val > 1 || +val < 0)
+            return;
+        if (this.el.getAttribute('opacity') !== String(val)) {
+            this.el.setAttribute('opacity', String(val));
+            return;
+        }
+        this._opacity = +val;
+    }
+    // The getters return what was recorded, not the attributes: Stencil only
+    // calls the setter for a changed attribute that differs from the getter.
+    _hiddenState;
+    get hidden() {
+        return this._hiddenState ?? this.el.hasAttribute('hidden');
+    }
+    set hidden(val) {
+        if (!this._willLoad)
+            return;
+        if (!!val !== this.el.hasAttribute('hidden')) {
+            if (val)
+                this.el.setAttribute('hidden', '');
+            else
+                this.el.removeAttribute('hidden');
+            return;
+        }
+        this._hiddenState = !!val;
+    }
+    // media sets its attribute at once too. As a reflected prop it was written
+    // on the next render, so a removeAttribute('media') before then removed
+    // nothing and the render put the query back.
+    _mediaState = null;
+    get media() {
+        return this._willLoad ? this._mediaState : this.el.getAttribute('media');
+    }
+    set media(val) {
+        if (!this._willLoad)
+            return;
+        val = val ?? null;
+        if (val !== this.el.getAttribute('media')) {
+            if (val === null)
+                this.el.removeAttribute('media');
+            else
+                this.el.setAttribute('media', val);
+            return;
+        }
+        if (val !== this._mediaState) {
+            this._mediaState = val;
+            this._registerMediaQuery(val);
+        }
+    }
     get opacityValue() {
         return this._opacity ?? this.opacity ?? 1.0;
     }
@@ -81,11 +140,6 @@ export class GcdsMapLayer {
             }
         }
     }
-    mediaChanged(newValue, oldValue) {
-        if (oldValue !== newValue) {
-            this._registerMediaQuery(newValue);
-        }
-    }
     hiddenChanged(newValue, oldValue) {
         // Only process hidden changes after the layer is fully initialized
         // During initial load, this will be handled in _attachedToMap()
@@ -108,6 +162,7 @@ export class GcdsMapLayer {
     }
     loggedMessages;
     _observer;
+    _contentGeneration;
     _mql;
     _changeHandler;
     _boundCreateLayerControlHTML;
@@ -176,10 +231,14 @@ export class GcdsMapLayer {
         }
     }
     getMapEl() {
-        return Util.getClosest(this.el, 'gcds-map');
+        return Util.getClosest(this.el, MAP_ELEMENT_SELECTOR);
     }
     // Note: Stencil handles constructor automatically, but we can use componentWillLoad for initialization
     componentWillLoad() {
+        this._willLoad = true;
+        this._hiddenState = this.el.hasAttribute('hidden');
+        this._mediaState = this.el.getAttribute('media');
+        this._opacity ??= this.opacity;
         // Mirror the original constructor logic
         // by keeping track of console.log, we can avoid overwhelming the console
         this.loggedMessages = new Set();
@@ -205,11 +264,17 @@ export class GcdsMapLayer {
         }
     }
     _onRemove() {
+        // A load still in flight belongs to the layer as it was: _onAdd drops it
+        // (see stale there).
+        this._contentGeneration = (this._contentGeneration ?? 0) + 1;
         if (this._observer) {
             this._observer.disconnect();
         }
         let l = this._layer, lc = this._layerControl;
         if (l) {
+            // a query popup is bound to the layer, closed by the 'remove' listener
+            // that bindPopup adds, which off() takes away
+            l.closePopup();
             l.off();
         }
         // if this layer has never been connected, it will not have a _layer
@@ -269,20 +334,6 @@ export class GcdsMapLayer {
             configurable: true,
             enumerable: true
         });
-        // Expose opacity getter/setter on DOM element using the component's opacityValue
-        Object.defineProperty(this.el, 'opacity', {
-            get: () => {
-                return this.opacityValue;
-            },
-            set: (val) => {
-                if (+val > 1 || +val < 0)
-                    return;
-                this._opacity = val;
-                this._layer?.changeOpacity(val);
-            },
-            configurable: true,
-            enumerable: true
-        });
         Object.defineProperty(this.el, 'whenElemsReady', {
             value: () => this.whenElemsReady(),
             writable: true,
@@ -323,28 +374,7 @@ export class GcdsMapLayer {
             writable: true,
             configurable: true
         });
-        // Expose label property on DOM element for MapML compatibility
-        Object.defineProperty(this.el, 'label', {
-            get: () => this.label,
-            set: (val) => this.label = val,
-            configurable: true,
-            enumerable: true
-        });
-        // Expose hidden property on DOM element for MapML compatibility
-        // The @Watch('hidden') decorator handles the side effects
-        Object.defineProperty(this.el, 'hidden', {
-            get: () => this.el.hasAttribute('hidden'),
-            set: (val) => {
-                if (val) {
-                    this.el.setAttribute('hidden', '');
-                }
-                else {
-                    this.el.removeAttribute('hidden');
-                }
-            },
-            configurable: true,
-            enumerable: true
-        });
+        // label is defined on the element class in mapml-globals.js.
         // Expose extent property on DOM element for MapML compatibility
         Object.defineProperty(this.el, 'extent', {
             get: () => this.extent,
@@ -368,10 +398,23 @@ export class GcdsMapLayer {
             }
         })
             .catch((error) => {
-            throw new Error('Map never became ready: ' + error);
+            // A map placed in a container that is not yet laid out (e.g. a
+            // collapsed <details>, an inactive tab) may not become ready within
+            // the timeout. Warn instead of throwing so the host page does not
+            // crash with an unhandled promise rejection.
+            console.warn('map-layer: map did not become ready: ' + error);
         });
     }
     _onAdd() {
+        // The layer can be removed and added again while its content loads, e.g.
+        // by a projection change, which re-attaches every layer. The first load
+        // must then stop, or both would graft the layer's document.
+        const generation = this._contentGeneration;
+        const STALE = 'stale layer content';
+        const stale = () => {
+            if (generation !== this._contentGeneration)
+                throw new Error(STALE);
+        };
         new Promise((resolve, reject) => {
             this.el.addEventListener('changestyle', (e) => {
                 e.stopPropagation();
@@ -409,8 +452,8 @@ export class GcdsMapLayer {
                     return content;
                 })
                     .then((content) => {
+                    stale();
                     this._copyRemoteContentToShadowRoot(content.querySelector('mapml-'), content._sourceUrl);
-                    this._copyRemoteContentToShadowRoot(content.querySelector('mapml-'));
                     let elements = this.el.shadowRoot.querySelectorAll('*');
                     let elementsReady = [];
                     for (let i = 0; i < elements.length; i++) {
@@ -424,6 +467,7 @@ export class GcdsMapLayer {
                     return Promise.allSettled(elementsReady);
                 })
                     .then(() => {
+                    stale();
                     // may throw:
                     this._selectAlternateOrChangeProjection();
                 })
@@ -457,11 +501,16 @@ export class GcdsMapLayer {
                 let elements = this.el.querySelectorAll('*');
                 let elementsReady = [];
                 for (let i = 0; i < elements.length; i++) {
-                    if (elements[i].whenReady)
-                        elementsReady.push(elements[i].whenReady());
+                    if (elements[i].whenReady) {
+                        elementsReady.push(elements[i].whenReady().catch(error => {
+                            console.warn(`Element ${elements[i].tagName} failed to become ready:`, error);
+                            return null; // Convert rejection to resolution so layer can still proceed
+                        }));
+                    }
                 }
                 Promise.allSettled(elementsReady)
                     .then(() => {
+                    stale();
                     // may throw:
                     this._selectAlternateOrChangeProjection();
                 })
@@ -475,6 +524,20 @@ export class GcdsMapLayer {
                     this._createLayerControlHTML();
                     this._setLocalizedDefaultLabel();
                     this._attachedToMap();
+                    // Inline <map-feature>s and <map-tile>s render themselves into
+                    // this._layer when they connect, but a media query that stops
+                    // and starts matching replaces this._layer without reconnecting
+                    // them, and one that doesn't match when they connect leaves them
+                    // nothing to render into. Rendering is idempotent, so it is safe
+                    // to ask here as well.
+                    for (const el of Array.from(this.el.querySelectorAll(':scope > map-feature, :scope > map-tile'))) {
+                        if (el.nodeName === 'MAP-FEATURE') {
+                            el._createOrGetFeatureLayer?.();
+                        }
+                        else {
+                            el._createOrGetTileLayer?.();
+                        }
+                    }
                     // Process any elements that were created before layer was ready
                     this._runMutationObserver(this.el.children);
                     this._bindMutationObserver();
@@ -492,6 +555,8 @@ export class GcdsMapLayer {
                 });
             }
         }).catch((e) => {
+            if (e.message === STALE)
+                return;
             if (e.message === 'changeprojection') {
                 if (e.cause.href) {
                     console.log('Changing layer src to: ' + e.cause.href);
@@ -684,15 +749,20 @@ export class GcdsMapLayer {
         }
     }
     _runMutationObserver(elementsGroup) {
+        // A map placed in a container that is not yet laid out (e.g. a collapsed
+        // <details>, an inactive tab) may never become ready, causing whenReady()
+        // to time out and reject. Swallow those rejections so they don't surface
+        // as unhandled promise rejections that break host pages and tests.
+        const onNotReady = (error) => console.warn('map-layer: element not ready, skipping update: ' + error);
         const _addStylesheetLink = (mapLink) => {
             this.whenReady().then(() => {
                 this._layer.renderStyles(mapLink);
-            });
+            }).catch(onNotReady);
         };
         const _addStyleElement = (mapStyle) => {
             this.whenReady().then(() => {
                 this._layer.renderStyles(mapStyle);
-            });
+            }).catch(onNotReady);
         };
         const _addExtentElement = (mapExtent) => {
             this.whenReady().then(() => {
@@ -703,22 +773,28 @@ export class GcdsMapLayer {
                         delete this._layer.bounds;
                         this._layer._calculateBounds();
                         this._validateDisabled();
-                    });
+                    }).catch(onNotReady);
                 }
                 else {
                     delete this._layer.bounds;
                     this._layer._calculateBounds();
                     this._validateDisabled();
                 }
-            });
+            }).catch(onNotReady);
         };
         const root = this.src ? this.el.shadowRoot : this.el;
         const pseudo = root instanceof ShadowRoot ? ':host' : ':scope';
         const _addMetaElement = (_mapMeta) => {
             this.whenReady().then(() => {
+                // a layer's map-meta is the fallback for its map-extents' links, so
+                // their cached bounds are stale too, and the layer unions them
+                root.querySelectorAll(`${pseudo} > map-extent`).forEach((extent) => {
+                    if (extent._extentLayer)
+                        extent._calculateBounds();
+                });
                 this._layer._calculateBounds();
                 this._validateDisabled();
-            });
+            }).catch(onNotReady);
         };
         for (let i = 0; i < elementsGroup.length; ++i) {
             const element = elementsGroup[i];
@@ -1101,46 +1177,6 @@ export class GcdsMapLayer {
                 "reflect": true,
                 "attribute": "checked"
             },
-            "hidden": {
-                "type": "boolean",
-                "mutable": true,
-                "complexType": {
-                    "original": "boolean",
-                    "resolved": "boolean",
-                    "references": {}
-                },
-                "required": false,
-                "optional": false,
-                "docs": {
-                    "tags": [],
-                    "text": ""
-                },
-                "getter": false,
-                "setter": false,
-                "reflect": true,
-                "attribute": "hidden",
-                "defaultValue": "false"
-            },
-            "opacity": {
-                "type": "number",
-                "mutable": true,
-                "complexType": {
-                    "original": "number",
-                    "resolved": "number",
-                    "references": {}
-                },
-                "required": false,
-                "optional": true,
-                "docs": {
-                    "tags": [],
-                    "text": ""
-                },
-                "getter": false,
-                "setter": false,
-                "reflect": false,
-                "attribute": "opacity",
-                "defaultValue": "1"
-            },
             "_opacity": {
                 "type": "number",
                 "mutable": true,
@@ -1160,6 +1196,44 @@ export class GcdsMapLayer {
                 "reflect": false,
                 "attribute": "_opacity"
             },
+            "opacity": {
+                "type": "number",
+                "mutable": true,
+                "complexType": {
+                    "original": "number",
+                    "resolved": "number",
+                    "references": {}
+                },
+                "required": false,
+                "optional": false,
+                "docs": {
+                    "tags": [],
+                    "text": ""
+                },
+                "getter": true,
+                "setter": true,
+                "reflect": false,
+                "attribute": "opacity"
+            },
+            "hidden": {
+                "type": "boolean",
+                "mutable": true,
+                "complexType": {
+                    "original": "boolean",
+                    "resolved": "boolean",
+                    "references": {}
+                },
+                "required": false,
+                "optional": false,
+                "docs": {
+                    "tags": [],
+                    "text": ""
+                },
+                "getter": true,
+                "setter": true,
+                "reflect": false,
+                "attribute": "hidden"
+            },
             "media": {
                 "type": "string",
                 "mutable": true,
@@ -1169,14 +1243,14 @@ export class GcdsMapLayer {
                     "references": {}
                 },
                 "required": false,
-                "optional": true,
+                "optional": false,
                 "docs": {
                     "tags": [],
                     "text": ""
                 },
-                "getter": false,
-                "setter": false,
-                "reflect": true,
+                "getter": true,
+                "setter": true,
+                "reflect": false,
                 "attribute": "media"
             }
         };
@@ -1235,12 +1309,8 @@ export class GcdsMapLayer {
                 "propName": "_opacity",
                 "methodName": "opacityChanged"
             }, {
-                "propName": "media",
-                "methodName": "mediaChanged"
-            }, {
                 "propName": "hidden",
                 "methodName": "hiddenChanged"
             }];
     }
 }
-//# sourceMappingURL=map-layer.js.map

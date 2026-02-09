@@ -1,9 +1,22 @@
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 import { Layer, DomUtil, point, bounds } from 'leaflet';
 import { Util } from '../Util.js';
 
 export var FeatureIndexOverlay = Layer.extend({
   onAdd: function (map) {
-    let svgInnerHTML = `<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 100 100"><path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M0 0h100v100H0z" color="#000" overflow="visible"/></svg>`;
+    let svgInnerHTML = `<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 100 100"><path fill="none" stroke="var(--gcds-color-black, #000000)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M0 0h100v100H0z" color="var(--gcds-color-black, #000000)" overflow="visible"/></svg>`;
 
     this._container = DomUtil.create(
       'div',
@@ -27,10 +40,52 @@ export var FeatureIndexOverlay = Layer.extend({
     );
     this._body.index = 0;
     this._output.initialFocus = false;
+    this._addOrRemoveFeatureIndex();
+  },
+
+  onRemove: function (map) {
+    this.disable();
+    DomUtil.remove(this._container);
+    DomUtil.remove(this._output);
+  },
+
+  // The overlay stays on the map, hidden, while disabled, so that it can be
+  // switched on and off (the viewer's featureIndex property / featureindex
+  // attribute, and its feature index control) without being rebuilt.
+  enable: function () {
+    if (this._enabled) return this;
+    this._enabled = true;
+    let map = this._map;
     map.on('focus blur popupclose', this._addOrRemoveFeatureIndex, this);
     map.on('moveend focus templatedfeatureslayeradd', this._checkOverlap, this);
     map.on('keydown', this._onKeyDown, this);
+    // Switched on while the map has focus (e.g. by the feature index control,
+    // which hands focus back to the map): show the overlay now.
+    if (map.getContainer().matches(':focus')) {
+      this._checkOverlap({ type: 'focus' });
+      this._addOrRemoveFeatureIndex({ type: 'focus' });
+    }
+    return this;
+  },
+
+  disable: function () {
+    if (!this._enabled) return this;
+    this._enabled = false;
+    let map = this._map;
+    map.off('focus blur popupclose', this._addOrRemoveFeatureIndex, this);
+    map.off(
+      'moveend focus templatedfeatureslayeradd',
+      this._checkOverlap,
+      this
+    );
+    map.off('keydown', this._onKeyDown, this);
+    this._output.initialFocus = false;
+    this._output.popupClosed = false;
+    this._body.innerHTML = '';
+    this._body.index = 0;
+    this._body.allFeatures = [];
     this._addOrRemoveFeatureIndex();
+    return this;
   },
 
   _calculateReticleBounds: function () {
@@ -89,7 +144,9 @@ export var FeatureIndexOverlay = Layer.extend({
       let layers = features[i].layer._layers;
       let b = bounds();
 
-      if (layers) {
+      if (features[i].bounds) {
+        b = features[i].bounds;
+      } else if (layers) {
         let keys = Object.keys(layers);
         keys.forEach((j) => {
           if (!b)
@@ -116,7 +173,8 @@ export var FeatureIndexOverlay = Layer.extend({
         body.allFeatures[Math.floor((index - 1) / 7)].push({
           label,
           index,
-          layer
+          layer,
+          path: features[i].path
         });
         if (body.allFeatures[1] && body.allFeatures[1].length === 1) {
           body.appendChild(this._updateOutput('More results', 0, 9));
@@ -168,7 +226,13 @@ export var FeatureIndexOverlay = Layer.extend({
         if (layer._popup) {
           this._map.closePopup();
           layer.openPopup();
-        } else layer.options.group.focus();
+        } else {
+          // a feature without a popup (a linked one) is focused: the open
+          // popup, another feature's, closes
+          this._map.closePopup();
+          // an area has no group: its stop is its path
+          (layer.options.group ?? feature.path).focus();
+        }
       }
     } else if (key === 56) {
       this._newContent(body, -1);
@@ -233,6 +297,18 @@ export var FeatureIndexOverlay = Layer.extend({
     }
   }
 });
+
+// The user's (or user agent's) feature index preference, from
+// M.options.featureIndexOverlayOption: 'on' or 'off' force the overlay's state,
+// which the map can't then change; undefined (the default, false) leaves it to
+// the viewer's featureindex attribute and featureIndex property. The
+// mapml-extension sets the legacy boolean true, which means 'on'.
+export function featureIndexPreference() {
+  const option = M.options.featureIndexOverlayOption;
+  if (option === true || option === 'on') return 'on';
+  if (option === 'off') return 'off';
+  return undefined;
+}
 
 export var featureIndexOverlay = function (options) {
   return new FeatureIndexOverlay(options);

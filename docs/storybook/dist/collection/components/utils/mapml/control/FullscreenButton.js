@@ -1,5 +1,19 @@
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 import { Control, DomUtil, DomEvent, Map, Util as LeafletUtil } from 'leaflet';
 import { Util } from '../Util.js';
+import { MAP_ELEMENT_SELECTOR } from '../mapElement.js';
 
 export var FullscreenButton = Control.extend({
   options: {
@@ -24,6 +38,7 @@ export var FullscreenButton = Control.extend({
       'div',
       'leaflet-control-fullscreen leaflet-bar leaflet-control'
     );
+    container.dataset.testid = 'fullscreen-control';
 
     this.link = DomUtil.create(
       'a',
@@ -63,10 +78,10 @@ Map.include({
   },
 
   toggleFullscreen: function (options) {
-    // <gcds-map> can contain a shadow root, so return it directly
+    // <gcds-ext-map> can contain a shadow root, so return it directly
     var mapEl = Util.getClosest(
       this.getContainer(),
-      'gcds-map'
+      MAP_ELEMENT_SELECTOR
     );
     if (this.isFullscreen()) {
       if (options && options.pseudoFullscreen) {
@@ -116,7 +131,7 @@ Map.include({
     this._isFullscreen = fullscreen;
     var container = Util.getClosest(
       this.getContainer(),
-      'gcds-map'
+      MAP_ELEMENT_SELECTOR
     );
     if (fullscreen) {
       DomUtil.addClass(container, 'mapml-fullscreen-on');
@@ -128,7 +143,7 @@ Map.include({
 
   _onFullscreenChange: function (e) {
     var fullscreenElement = Util.getClosest(this.getContainer(), ':fullscreen'),
-      mapEl = Util.getClosest(this.getContainer(), 'gcds-map');
+      mapEl = Util.getClosest(this.getContainer(), MAP_ELEMENT_SELECTOR);
     if (fullscreenElement === mapEl && !this._isFullscreen) {
       this._setFullscreen(true);
       this.fire('fullscreenchange');

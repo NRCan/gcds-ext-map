@@ -1,6 +1,6 @@
 export declare class MapLink {
     el: HTMLElement;
-    type?: string;
+    get type(): string;
     get typeValue(): string;
     rel?: string;
     href?: string;
@@ -28,7 +28,6 @@ export declare class MapLink {
     zoomInput: any;
     zIndex: number;
     link: any;
-    typeChanged(newValue: string, oldValue: string): void;
     relChanged(newValue: string, oldValue: string): void;
     hrefChanged(newValue: string, oldValue: string): void;
     hreflangChanged(newValue: string, oldValue: string): void;
@@ -36,7 +35,7 @@ export declare class MapLink {
     mediaChanged(newValue: string, oldValue: string): void;
     tmsChanged(newValue: boolean, oldValue: boolean): void;
     projectionChanged(newValue: string, oldValue: string): void;
-    disabledChanged(newValue: boolean): void;
+    disabledChanged(newValue: boolean, oldValue: boolean): void;
     get extent(): any;
     getMapEl(): any;
     getLayerEl(): any;

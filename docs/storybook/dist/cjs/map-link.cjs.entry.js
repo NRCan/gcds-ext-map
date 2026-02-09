@@ -1,29 +1,66 @@
+/*!
+ * @gcds-extensions/map -- the <gcds-ext-map> component suite.
+ * Copyright (c) 2026 Natural Resources Canada.
+ * @license MIT AND W3C-20150513
+ *
+ * Includes material copied from or derived from MapML.js
+ * (https://github.com/Maps4HTML/MapML.js), copyright 2015-2024 Canada Centre
+ * for Mapping and Earth Observation, Natural Resources Canada, and the
+ * MapML.js contributors, licensed under the W3C Software and Document License
+ * (http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document),
+ * and modified by Natural Resources Canada.
+ *
+ * Bundles Leaflet (BSD-2-Clause), proj4 (MIT), Proj4Leaflet (BSD-2-Clause),
+ * Leaflet.Locate (MIT), protomaps-leaflet and PMTiles (BSD-3-Clause), and
+ * media-query-parser/-solver (MIT).
+ *
+ * Full notices, which must be retained on redistribution:
+ * https://github.com/gcds-extensions/map/blob/main/NOTICE
+ */
 'use strict';
 
-var ContextMenu = require('./index-CvEoZNXZ.js');
-require('./MapTileLayer-3Sz42yQ4.js');
-var renderStyles = require('./renderStyles-yOMXvf12.js');
-var _commonjsHelpers = require('./_commonjsHelpers-CFO10eej.js');
+var index = require('./index-Ce0UgXpt.js');
+var mapElement = require('./mapElement-D5p9PCwO.js');
+require('./MapTileLayer-Ke0fdQu2.js');
+var renderStyles = require('./renderStyles-M-7DpHHo.js');
 
 function _interopNamespace(e) {
-  if (e && e.__esModule) return e;
-  var n = Object.create(null);
-  if (e) {
-    Object.keys(e).forEach(function (k) {
-      if (k !== 'default') {
-        var d = Object.getOwnPropertyDescriptor(e, k);
-        Object.defineProperty(n, k, d.get ? d : {
-          enumerable: true,
-          get: function () { return e[k]; }
-        });
-      }
-    });
-  }
-  n.default = e;
-  return Object.freeze(n);
+	if (e && e.__esModule) return e;
+	var n = Object.create(null);
+	if (e) {
+		Object.keys(e).forEach(function (k) {
+			if (k !== 'default') {
+				var d = Object.getOwnPropertyDescriptor(e, k);
+				Object.defineProperty(n, k, d.get ? d : {
+					enumerable: true,
+					get: function () { return e[k]; }
+				});
+			}
+		});
+	}
+	n.default = e;
+	return Object.freeze(n);
 }
 
-var ImageLayer = ContextMenu.leafletSrcExports.ImageOverlay.extend({
+function getDefaultExportFromCjs (x) {
+	return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, 'default') ? x['default'] : x;
+}
+
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
+
+var ImageLayer = index.leafletSrcExports.ImageOverlay.extend({
   initialize: function (url, location, size, angle, container, options) {
     // (String, Point, Point, Number, Element, Object)
     this._container = container;
@@ -34,10 +71,10 @@ var ImageLayer = ContextMenu.leafletSrcExports.ImageOverlay.extend({
     // corner of the map.  When the map is initialized, that is 0,0,
     // but as the user pans, of course the
     this._location = location;
-    this._size = ContextMenu.leafletSrcExports.point(size);
+    this._size = index.leafletSrcExports.point(size);
     this._angle = angle;
 
-    ContextMenu.leafletSrcExports.setOptions(this, options);
+    index.leafletSrcExports.setOptions(this, options);
   },
   getEvents: function () {
     var events = {
@@ -60,7 +97,7 @@ var ImageLayer = ContextMenu.leafletSrcExports.ImageOverlay.extend({
     }
 
     if (this.options.interactive) {
-      ContextMenu.leafletSrcExports.DomUtil.addClass(this._image, 'leaflet-interactive');
+      index.leafletSrcExports.DomUtil.addClass(this._image, 'leaflet-interactive');
       this.addInteractiveTarget(this._image);
     }
 
@@ -68,7 +105,7 @@ var ImageLayer = ContextMenu.leafletSrcExports.ImageOverlay.extend({
     this._reset();
   },
   onRemove: function () {
-    ContextMenu.leafletSrcExports.DomUtil.remove(this._image);
+    index.leafletSrcExports.DomUtil.remove(this._image);
     if (this.options.interactive) {
       this.removeInteractiveTarget(this._image);
     }
@@ -89,10 +126,10 @@ var ImageLayer = ContextMenu.leafletSrcExports.ImageOverlay.extend({
         .subtract(this._map._getNewPixelOrigin(e.center, e.zoom))
         .round();
 
-    if (ContextMenu.leafletSrcExports.Browser.any3d) {
-      ContextMenu.leafletSrcExports.DomUtil.setTransform(this._image, translate, scale);
+    if (index.leafletSrcExports.Browser.any3d) {
+      index.leafletSrcExports.DomUtil.setTransform(this._image, translate, scale);
     } else {
-      ContextMenu.leafletSrcExports.DomUtil.setPosition(this._image, translate);
+      index.leafletSrcExports.DomUtil.setPosition(this._image, translate);
     }
   },
   _reset: function (e) {
@@ -109,7 +146,7 @@ var ImageLayer = ContextMenu.leafletSrcExports.ImageOverlay.extend({
     ) {
       return;
     }
-    ContextMenu.leafletSrcExports.DomUtil.setPosition(image, location);
+    index.leafletSrcExports.DomUtil.setPosition(image, location);
 
     image.style.width = size.x + 'px';
     image.style.height = size.y + 'px';
@@ -128,15 +165,15 @@ var ImageLayer = ContextMenu.leafletSrcExports.ImageOverlay.extend({
 
     var fade = Math.min(1, (now - image.loaded) / 200);
 
-    ContextMenu.leafletSrcExports.DomUtil.setOpacity(image, fade);
+    index.leafletSrcExports.DomUtil.setOpacity(image, fade);
     if (fade < 1) {
       nextFrame = true;
     }
     if (nextFrame) {
-      ContextMenu.leafletSrcExports.Util.cancelAnimFrame(this._fadeFrame);
-      this._fadeFrame = ContextMenu.leafletSrcExports.Util.requestAnimFrame(this._updateOpacity, this);
+      index.leafletSrcExports.Util.cancelAnimFrame(this._fadeFrame);
+      this._fadeFrame = index.leafletSrcExports.Util.requestAnimFrame(this._updateOpacity, this);
     }
-    ContextMenu.leafletSrcExports.DomUtil.addClass(image, 'leaflet-image-loaded');
+    index.leafletSrcExports.DomUtil.addClass(image, 'leaflet-image-loaded');
   }
 });
 var imageLayer = function (
@@ -150,18 +187,32 @@ var imageLayer = function (
   return new ImageLayer(url, location, size, angle, container, options);
 };
 
-var TemplatedImageLayer = ContextMenu.leafletSrcExports.Layer.extend({
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
+
+var TemplatedImageLayer = index.leafletSrcExports.Layer.extend({
   initialize: function (template, options) {
     this._template = template;
-    this._container = ContextMenu.leafletSrcExports.DomUtil.create('div', 'leaflet-layer');
-    ContextMenu.leafletSrcExports.DomUtil.addClass(this._container, 'mapml-image-container');
+    this._container = index.leafletSrcExports.DomUtil.create('div', 'leaflet-layer');
+    index.leafletSrcExports.DomUtil.addClass(this._container, 'mapml-image-container');
     this._linkEl = options.linkEl;
     this.zoomBounds = options.zoomBounds;
     this.extentBounds = options.extentBounds;
     // get rid of unused duplicate information that can be confusing
     delete options.zoomBounds;
     delete options.extentBounds;
-    ContextMenu.leafletSrcExports.setOptions(this, ContextMenu.leafletSrcExports.extend(options, this._setUpExtentTemplateVars(template)));
+    index.leafletSrcExports.setOptions(this, index.leafletSrcExports.extend(options, this._setUpExtentTemplateVars(template)));
   },
   getEvents: function () {
     var events = {
@@ -183,7 +234,7 @@ var TemplatedImageLayer = ContextMenu.leafletSrcExports.Layer.extend({
   isVisible: function () {
     let map = this._linkEl.getMapEl()._map;
     let mapZoom = map.getZoom();
-    let mapBounds = ContextMenu.Util.pixelToPCRSBounds(
+    let mapBounds = index.Util.pixelToPCRSBounds(
       map.getPixelBounds(),
       mapZoom,
       map.options.projection
@@ -228,7 +279,7 @@ var TemplatedImageLayer = ContextMenu.leafletSrcExports.Layer.extend({
         .multiplyBy(scale)
         .subtract(obj._map._getNewPixelOrigin(obj._map.getCenter(), zoom))
         .round();
-      ContextMenu.leafletSrcExports.DomUtil.setTransform(obj._imageOverlay._image, translate, scale);
+      index.leafletSrcExports.DomUtil.setTransform(obj._imageOverlay._image, translate, scale);
     });
   },
 
@@ -267,14 +318,14 @@ var TemplatedImageLayer = ContextMenu.leafletSrcExports.Layer.extend({
       (mapZoom + 1) % step === 0 &&
       current.zoom === previous.zoom - 1
     ) {
-      this._addImage(bounds, steppedZoom, ContextMenu.leafletSrcExports.point(0, 0));
+      this._addImage(bounds, steppedZoom, index.leafletSrcExports.point(0, 0));
       this._scaleImage(bounds, mapZoom);
       //Zooming or panning within a step increment
     } else if (e && mapZoom % step !== 0) {
       this._imageOverlay._overlayToRemove = this._imageOverlay._url;
       if (current.zoom !== previous.zoom) {
         //Zoomed from within one step increment into another
-        this._addImage(bounds, steppedZoom, ContextMenu.leafletSrcExports.point(0, 0));
+        this._addImage(bounds, steppedZoom, index.leafletSrcExports.point(0, 0));
         this._pixelOrigins[steppedZoom] = bounds.min;
         this._scaleImage(bounds, mapZoom);
       } else {
@@ -315,7 +366,7 @@ var TemplatedImageLayer = ContextMenu.leafletSrcExports.Layer.extend({
     }
   },
   onRemove: function (map) {
-    ContextMenu.leafletSrcExports.DomUtil.remove(this._container);
+    index.leafletSrcExports.DomUtil.remove(this._container);
     this._clearLayer();
   },
   getImageUrl: function (pixelBounds, zoom) {
@@ -326,15 +377,37 @@ var TemplatedImageLayer = ContextMenu.leafletSrcExports.Layer.extend({
     obj[this.options.extent.left] = this._TCRSToPCRS(pixelBounds.min, zoom).x;
     obj[this.options.extent.top] = this._TCRSToPCRS(pixelBounds.min, zoom).y;
     obj[this.options.extent.right] = this._TCRSToPCRS(pixelBounds.max, zoom).x;
+    const gcrs = index.Util.pcrsBoundsToGcrsBounds(
+      index.leafletSrcExports.bounds(
+        this._TCRSToPCRS(pixelBounds.min, zoom),
+        this._TCRSToPCRS(pixelBounds.max, zoom)
+      ),
+      this._map.options.crs
+    );
+    obj[this.options.extent.gcrsleft] = gcrs.min.x;
+    obj[this.options.extent.gcrsright] = gcrs.max.x;
+    obj[this.options.extent.gcrstop] = gcrs.max.y;
+    obj[this.options.extent.gcrsbottom] = gcrs.min.y;
     // hidden and other variables that may be associated
     for (var v in this.options.extent) {
       if (
-        ['width', 'height', 'left', 'right', 'top', 'bottom'].indexOf(v) < 0
+        [
+          'width',
+          'height',
+          'left',
+          'right',
+          'top',
+          'bottom',
+          'gcrsleft',
+          'gcrsright',
+          'gcrstop',
+          'gcrsbottom'
+        ].indexOf(v) < 0
       ) {
         obj[v] = this.options.extent[v];
       }
     }
-    return ContextMenu.leafletSrcExports.Util.template(this._template.template, obj);
+    return index.leafletSrcExports.Util.template(this._template.template, obj);
   },
   _TCRSToPCRS: function (coords, zoom) {
     // TCRS pixel point to Projected CRS point (in meters, presumably)
@@ -372,14 +445,18 @@ var TemplatedImageLayer = ContextMenu.leafletSrcExports.Layer.extend({
         (units === 'pcrs' || units === 'gcrs')
       ) {
         //<input name="..." units="pcrs" type="location" position="top|bottom-left|right" axis="northing|easting|latitude|longitude">
+        // the axis names the coordinate system: longitude and latitude are
+        // filled from the gcrs box of the view, easting and northing from its
+        // pcrs box
+        const cs = axis === 'longitude' || axis === 'latitude' ? 'gcrs' : '';
         switch (axis) {
           case 'longitude':
           case 'easting':
             if (position) {
               if (position.match(/.*?-left/i)) {
-                extentVarNames.extent.left = name;
+                extentVarNames.extent[cs + 'left'] = name;
               } else if (position.match(/.*?-right/i)) {
-                extentVarNames.extent.right = name;
+                extentVarNames.extent[cs + 'right'] = name;
               }
             }
             break;
@@ -387,9 +464,9 @@ var TemplatedImageLayer = ContextMenu.leafletSrcExports.Layer.extend({
           case 'northing':
             if (position) {
               if (position.match(/top-.*?/i)) {
-                extentVarNames.extent.top = name;
+                extentVarNames.extent[cs + 'top'] = name;
               } else if (position.match(/bottom-.*?/i)) {
-                extentVarNames.extent.bottom = name;
+                extentVarNames.extent[cs + 'bottom'] = name;
               }
             }
             break;
@@ -415,7 +492,21 @@ var templatedImageLayer = function (template, options) {
   return new TemplatedImageLayer(template, options);
 };
 
-var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
+
+var TemplatedTileLayer = index.leafletSrcExports.TileLayer.extend({
   // a TemplateTileLayer is similar to a TileLayer except its templates are
   // defined by the <map-extent><template/></map-extent>
   // content found in the MapML document.  As such, the client map does not
@@ -434,8 +525,8 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
     this.zoomBounds = Object.assign({}, options.zoomBounds);
     // unpack object to this.options.minZ... etc where minZ... are the props
     // of the this.zoomBounds object:
-    ContextMenu.leafletSrcExports.extend(options, this.zoomBounds);
-    ContextMenu.leafletSrcExports.setOptions(this, options);
+    index.leafletSrcExports.extend(options, this.zoomBounds);
+    index.leafletSrcExports.setOptions(this, options);
     // _setup call here relies on this.options.minZ.. etc
     this._setUpTileTemplateVars(template);
     this._linkEl = options.linkEl;
@@ -448,28 +539,28 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
     this._initContainer();
     // call the parent constructor with the template tref value, per the
     // Leaflet tutorial: http://leafletjs.com/examples/extending/extending-1-classes.html#methods-of-the-parent-class
-    ContextMenu.leafletSrcExports.TileLayer.prototype.initialize.call(
+    index.leafletSrcExports.TileLayer.prototype.initialize.call(
       this,
       template.template,
-      ContextMenu.leafletSrcExports.extend(options, { pane: this.options.pane })
+      index.leafletSrcExports.extend(options, { pane: this.options.pane })
     );
   },
   onAdd: function (map) {
     this.options.pane.appendChild(this._container);
-    ContextMenu.leafletSrcExports.TileLayer.prototype.onAdd.call(this, map);
+    index.leafletSrcExports.TileLayer.prototype.onAdd.call(this, map);
     this._handleMoveEnd();
   },
 
   onRemove: function () {
-    ContextMenu.leafletSrcExports.DomUtil.remove(this._container);
+    index.leafletSrcExports.DomUtil.remove(this._container);
     // should clean up the container
     for (let child of this._container.children) {
-      ContextMenu.leafletSrcExports.DomUtil.remove(child);
+      index.leafletSrcExports.DomUtil.remove(child);
     }
   },
 
   getEvents: function () {
-    let events = ContextMenu.leafletSrcExports.TileLayer.prototype.getEvents.call(this, this._map);
+    let events = index.leafletSrcExports.TileLayer.prototype.getEvents.call(this, this._map);
     this._parentOnMoveEnd = events.moveend;
     events.moveend = this._handleMoveEnd;
     return events;
@@ -478,7 +569,7 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
   isVisible: function () {
     let map = this._linkEl.getMapEl()._map;
     let mapZoom = map.getZoom();
-    let mapBounds = ContextMenu.Util.pixelToPCRSBounds(
+    let mapBounds = index.Util.pixelToPCRSBounds(
       map.getPixelBounds(),
       mapZoom,
       map.options.projection
@@ -495,8 +586,8 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
       return;
     }
 
-    this._container = ContextMenu.leafletSrcExports.DomUtil.create('div', 'leaflet-layer', this.options.pane);
-    ContextMenu.leafletSrcExports.DomUtil.addClass(this._container, 'mapml-templated-tile-container');
+    this._container = index.leafletSrcExports.DomUtil.create('div', 'leaflet-layer', this.options.pane);
+    index.leafletSrcExports.DomUtil.addClass(this._container, 'mapml-templated-tile-container');
     this._updateZIndex();
   },
 
@@ -507,8 +598,8 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
   createTile: function (coords) {
     let tileGroup = document.createElement('DIV'),
       tileSize = this.getTileSize();
-    ContextMenu.leafletSrcExports.DomUtil.addClass(tileGroup, 'mapml-tile-group');
-    ContextMenu.leafletSrcExports.DomUtil.addClass(tileGroup, 'leaflet-tile');
+    index.leafletSrcExports.DomUtil.addClass(tileGroup, 'mapml-tile-group');
+    index.leafletSrcExports.DomUtil.addClass(tileGroup, 'leaflet-tile');
 
     this._template.linkEl.dispatchEvent(
       new CustomEvent('tileloadstart', {
@@ -524,7 +615,7 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
     );
 
     if (this._template.type.startsWith('image/')) {
-      let tile = ContextMenu.leafletSrcExports.TileLayer.prototype.createTile.call(
+      let tile = index.leafletSrcExports.TileLayer.prototype.createTile.call(
         this,
         coords,
         function () {}
@@ -542,7 +633,7 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
     return tileGroup;
   },
   _mapmlTileReady: function (tile) {
-    ContextMenu.leafletSrcExports.DomUtil.addClass(tile, 'leaflet-tile-loaded');
+    index.leafletSrcExports.DomUtil.addClass(tile, 'leaflet-tile-loaded');
   },
   // instead of being child of a pane, the TemplatedTileLayers are 'owned' by the group,
   // and so are DOM children of the group, not the pane element (the MapLayer is
@@ -553,9 +644,11 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
   _fetchTile: function (coords, tile) {
     let url = this.getTileUrl(coords);
     if (url) {
+      let responseURL;
       fetch(url, { redirect: 'follow' })
         .then(function (response) {
           if (response.status >= 200 && response.status < 300) {
+            responseURL = response.url;
             return Promise.resolve(response);
           } else {
             console.log(
@@ -572,7 +665,7 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
           return parser.parseFromString(text, 'application/xml');
         })
         .then((mapml) => {
-          this._createFeatures(mapml, coords, tile);
+          this._createFeatures(mapml, coords, tile, responseURL);
           this._mapmlTileReady(tile);
         })
         .catch((err) => {
@@ -640,7 +733,7 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
     }
   },
 
-  _createFeatures: function (markup, coords, tile) {
+  _createFeatures: function (markup, coords, tile, responseURL) {
     // TO DO: create a shadow root for the <map-link> that hosts this layer,
     // populate it with map-tile, map-link and map-style elements that are
     // fetched.
@@ -656,13 +749,13 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
       this._parseStylesheetAsHTML(markup, base, tile);
     }
 
-    let svg = ContextMenu.leafletSrcExports.SVG.create('svg'),
-      g = ContextMenu.leafletSrcExports.SVG.create('g'),
+    let svg = index.leafletSrcExports.SVG.create('svg'),
+      g = index.leafletSrcExports.SVG.create('g'),
       tileSize = this._map.options.crs.options.crs.tile.bounds.max.x,
       xOffset = coords.x * tileSize,
       yOffset = coords.y * tileSize;
 
-    let tileFeatures = new ContextMenu.MapFeatureLayer(null, {
+    let tileFeatures = new index.MapFeatureLayer(null, {
       projection: this._map.options.projection,
       tiles: true,
       layerBounds: this.extentBounds,
@@ -670,7 +763,7 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
       interactive: false,
       mapEl: this._linkEl.getMapEl()
     });
-    let fallback = ContextMenu.Util.getNativeVariables(markup);
+    let fallback = index.Util.getNativeVariables(markup);
     // log the tiles in case there's more than one - was a dev issue with geoserver
     //    let tiles = markup.querySelectorAll('map-tile');
     //    for (let i = 0; i < tiles.length; i++) {
@@ -711,13 +804,13 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
         for (let featureID in feature._layers) {
           // layer is an M.Path instance
           let layer = feature._layers[featureID];
-          ContextMenu.FeatureRenderer.prototype._initPath(layer, false);
+          index.FeatureRenderer.prototype._initPath(layer, false);
           // does something to layer
-          layer._project(this._map, ContextMenu.leafletSrcExports.point([xOffset, yOffset]), coords.z);
+          layer._project(this._map, index.leafletSrcExports.point([xOffset, yOffset]), coords.z);
           // appends the guts of layer to g
-          ContextMenu.FeatureRenderer.prototype._addPath(layer, g, false);
+          index.FeatureRenderer.prototype._addPath(layer, g, false);
           // updates the guts of layer that have already been appended to g
-          ContextMenu.FeatureRenderer.prototype._updateFeature(layer);
+          index.FeatureRenderer.prototype._updateFeature(layer);
         }
       } else {
         // render tile as an svg image element
@@ -725,8 +818,9 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
         // No need to append to DOM, the browser will cache it
         // observed to be a bit faster than waiting until img is appended to DOM
         const imgObj = new Image();
-        imgObj.src = tile.getAttribute('src');
-        let img = ContextMenu.leafletSrcExports.SVG.create('image');
+        // relative to the tile's document
+        imgObj.src = new URL(tile.getAttribute('src'), responseURL).href;
+        let img = index.leafletSrcExports.SVG.create('image');
         img.setAttribute('href', imgObj.src);
         g.appendChild(img);
       }
@@ -774,6 +868,19 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
       coords,
       'bottom-left'
     ).y;
+    if (this._template.gcrs) {
+      const gcrs = index.Util.pcrsBoundsToGcrsBounds(
+        index.leafletSrcExports.bounds(
+          this._tileMatrixToPCRSPosition(coords, 'bottom-left'),
+          this._tileMatrixToPCRSPosition(coords, 'top-right')
+        ),
+        this._map.options.crs
+      );
+      obj[this._template.gcrs.longitude.left] = gcrs.min.x;
+      obj[this._template.gcrs.longitude.right] = gcrs.max.x;
+      obj[this._template.gcrs.latitude.top] = gcrs.max.y;
+      obj[this._template.gcrs.latitude.bottom] = gcrs.min.y;
+    }
     for (var v in this._template.tile) {
       if (
         ['row', 'col', 'zoom', 'left', 'right', 'top', 'bottom'].indexOf(v) < 0
@@ -789,10 +896,10 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
       //obj[`-${this._template.tilematrix.row.name}`] = invertedY; //leaflet has this but I dont see a use in storing row and -row as it doesnt follow that pattern
     }
     obj.r =
-      this.options.detectRetina && ContextMenu.leafletSrcExports.Browser.retina && this.options.maxZoom > 0
+      this.options.detectRetina && index.leafletSrcExports.Browser.retina && this.options.maxZoom > 0
         ? '@2x'
         : '';
-    return ContextMenu.leafletSrcExports.Util.template(this._url, obj);
+    return index.leafletSrcExports.Util.template(this._url, obj);
   },
   _tileMatrixToPCRSPosition: function (coords, pos) {
     // this is a tile:
@@ -832,25 +939,25 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
         result = nw;
         break;
       case 'bottom-left':
-        result = new ContextMenu.leafletSrcExports.Point(nw.x, se.y);
+        result = new index.leafletSrcExports.Point(nw.x, se.y);
         break;
       case 'center-left':
-        result = new ContextMenu.leafletSrcExports.Point(nw.x, cen.y);
+        result = new index.leafletSrcExports.Point(nw.x, cen.y);
         break;
       case 'top-right':
-        result = new ContextMenu.leafletSrcExports.Point(se.x, nw.y);
+        result = new index.leafletSrcExports.Point(se.x, nw.y);
         break;
       case 'bottom-right':
         result = se;
         break;
       case 'center-right':
-        result = new ContextMenu.leafletSrcExports.Point(se.x, cen.y);
+        result = new index.leafletSrcExports.Point(se.x, cen.y);
         break;
       case 'top-center':
-        result = new ContextMenu.leafletSrcExports.Point(cen.x, nw.y);
+        result = new index.leafletSrcExports.Point(cen.x, nw.y);
         break;
       case 'bottom-center':
-        result = new ContextMenu.leafletSrcExports.Point(cen.x, se.y);
+        result = new index.leafletSrcExports.Point(cen.x, se.y);
         break;
       case 'center':
         result = cen;
@@ -872,6 +979,8 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
       crs = this.options.crs.options,
       east,
       north,
+      lon,
+      lat,
       row,
       col;
 
@@ -914,6 +1023,23 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
             }
             break;
           case 'longitude':
+            // an axis names its coordinate system: a tile's corner and the
+            // min and max of a longitude or latitude input are in degrees
+            lon = lon || {};
+            if (!isNaN(Number.parseFloat(min))) {
+              lon.min = Number.parseFloat(min);
+            }
+            if (!isNaN(Number.parseFloat(max))) {
+              lon.max = Number.parseFloat(max);
+            }
+            if (position) {
+              if (position.match(/.*?-left/i)) {
+                lon.left = name;
+              } else if (position.match(/.*?-right/i)) {
+                lon.right = name;
+              }
+            }
+            break;
           case 'easting':
             if (!east) {
               east = {
@@ -936,6 +1062,21 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
             }
             break;
           case 'latitude':
+            lat = lat || {};
+            if (!isNaN(Number.parseFloat(min))) {
+              lat.min = Number.parseFloat(min);
+            }
+            if (!isNaN(Number.parseFloat(max))) {
+              lat.max = Number.parseFloat(max);
+            }
+            if (position) {
+              if (position.match(/top-.*?/i)) {
+                lat.top = name;
+              } else if (position.match(/bottom-.*?/i)) {
+                lat.bottom = name;
+              }
+            }
+            break;
           case 'northing':
             if (!north) {
               north = {
@@ -976,7 +1117,7 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
     }
     var transformation = this.options.crs.transformation,
       tileSize = this.options.crs.options.crs.tile.bounds.max.x,
-      scale = ContextMenu.leafletSrcExports.bind(this.options.crs.scale, this.options.crs),
+      scale = index.leafletSrcExports.bind(this.options.crs.scale, this.options.crs),
       pcrs2tilematrix = function (c, zoom) {
         return transformation
           .transform(c, scale(zoom))
@@ -985,12 +1126,29 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
       };
     if (east && north) {
       template.pcrs = {};
-      template.pcrs.bounds = ContextMenu.leafletSrcExports.bounds(
+      template.pcrs.bounds = index.leafletSrcExports.bounds(
         [east.min, north.min],
         [east.max, north.max]
       );
       template.pcrs.easting = east;
       template.pcrs.northing = north;
+    } else if (lon && lat) {
+      template.pcrs = {};
+      template.pcrs.bounds = [lon.min, lon.max, lat.min, lat.max].every(
+        Number.isFinite
+      )
+        ? index.Util.boundsToPCRSBounds(
+            index.leafletSrcExports.bounds(index.leafletSrcExports.point(lon.min, lat.min), index.leafletSrcExports.point(lon.max, lat.max)),
+            0,
+            this.options.crs,
+            'gcrs'
+          )
+        : index.leafletSrcExports.bounds(
+            [crs.crs.pcrs.horizontal.min, crs.crs.pcrs.vertical.min],
+            [crs.crs.pcrs.horizontal.max, crs.crs.pcrs.vertical.max]
+          );
+      template.pcrs.easting = '';
+      template.pcrs.northing = '';
     } else if (col && row && !isNaN(template.zoom.initialValue)) {
       // convert the tile bounds at this zoom to a pcrs bounds, then
       // go through the zoom min/max and create a tile-based bounds
@@ -1002,11 +1160,11 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
         template.pcrs.northing = '';
       }
 
-      template.pcrs.bounds = ContextMenu.Util.boundsToPCRSBounds(
-        ContextMenu.leafletSrcExports.bounds(ContextMenu.leafletSrcExports.point([col.min, row.min]), ContextMenu.leafletSrcExports.point([col.max, row.max])),
+      template.pcrs.bounds = index.Util.boundsToPCRSBounds(
+        index.leafletSrcExports.bounds(index.leafletSrcExports.point([col.min, row.min]), index.leafletSrcExports.point([col.max, row.max])),
         template.zoom.initialValue,
         this.options.crs,
-        ContextMenu.Util.axisToCS('column')
+        index.Util.axisToCS('column')
       );
 
       template.tilematrix = {};
@@ -1014,6 +1172,9 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
       template.tilematrix.row = row;
     }
 
+    if (lon || lat) {
+      template.gcrs = { longitude: lon || {}, latitude: lat || {} };
+    }
     if (!template.tilematrix) {
       template.tilematrix = {};
       template.tilematrix.col = {};
@@ -1030,15 +1191,15 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
     for (var z = 0; z <= zmax; z++) {
       template.tilematrix.bounds[z] =
         z >= zmin
-          ? ContextMenu.leafletSrcExports.bounds(
+          ? index.leafletSrcExports.bounds(
               pcrs2tilematrix(pcrsBounds.min, z),
               pcrs2tilematrix(pcrsBounds.max, z)
             )
-          : ContextMenu.leafletSrcExports.bounds(ContextMenu.leafletSrcExports.point([-1, -1]), ContextMenu.leafletSrcExports.point([-1, -1]));
+          : index.leafletSrcExports.bounds(index.leafletSrcExports.point([-1, -1]), index.leafletSrcExports.point([-1, -1]));
     }
   },
   _clampZoom: function (zoom) {
-    let clamp = ContextMenu.leafletSrcExports.GridLayer.prototype._clampZoom.call(this, zoom);
+    let clamp = index.leafletSrcExports.GridLayer.prototype._clampZoom.call(this, zoom);
     if (this._template.step > this.options.maxNativeZoom)
       this._template.step = this.options.maxNativeZoom;
 
@@ -1055,6 +1216,20 @@ var TemplatedTileLayer = ContextMenu.leafletSrcExports.TileLayer.extend({
 var templatedTileLayer = function (template, options) {
   return new TemplatedTileLayer(template, options);
 };
+
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 
 /**
  * LayerGroup for managing map-tile and map-feature elements retrieved via
@@ -1077,12 +1252,12 @@ var templatedTileLayer = function (template, options) {
  *
  * Extends LayerGroup
  */
-var TemplatedFeaturesOrTilesLayer = ContextMenu.leafletSrcExports.LayerGroup.extend({
+var TemplatedFeaturesOrTilesLayer = index.leafletSrcExports.LayerGroup.extend({
   initialize: function (template, options) {
-    ContextMenu.leafletSrcExports.LayerGroup.prototype.initialize.call(this, []);
+    index.leafletSrcExports.LayerGroup.prototype.initialize.call(this, []);
     this._template = template;
-    this._container = ContextMenu.leafletSrcExports.DomUtil.create('div', 'leaflet-layer');
-    ContextMenu.leafletSrcExports.DomUtil.addClass(this._container, 'mapml-features-tiles-container');
+    this._container = index.leafletSrcExports.DomUtil.create('div', 'leaflet-layer');
+    index.leafletSrcExports.DomUtil.addClass(this._container, 'mapml-features-tiles-container');
     this.zoomBounds = options.zoomBounds;
     this.extentBounds = options.extentBounds;
     // get rid of duplicate info, it can be confusing
@@ -1090,7 +1265,7 @@ var TemplatedFeaturesOrTilesLayer = ContextMenu.leafletSrcExports.LayerGroup.ext
     delete options.extentBounds;
 
     this._linkEl = options.linkEl;
-    ContextMenu.leafletSrcExports.setOptions(this, ContextMenu.leafletSrcExports.extend(options, this._setUpTemplateVars(template)));
+    index.leafletSrcExports.setOptions(this, index.leafletSrcExports.extend(options, this._setUpTemplateVars(template)));
   },
   /**
    * @override
@@ -1107,19 +1282,19 @@ var TemplatedFeaturesOrTilesLayer = ContextMenu.leafletSrcExports.LayerGroup.ext
     this._onMoveEnd(); // load content
 
     // The parent method adds constituent layers to the map
-    ContextMenu.leafletSrcExports.LayerGroup.prototype.onAdd.call(this, map);
+    index.leafletSrcExports.LayerGroup.prototype.onAdd.call(this, map);
   },
 
   onRemove: function (map) {
     // Remove container from DOM, but don't delete it
-    ContextMenu.leafletSrcExports.DomUtil.remove(this._container);
+    index.leafletSrcExports.DomUtil.remove(this._container);
     // clean up the container
     for (let child of this._container.children) {
-      ContextMenu.leafletSrcExports.DomUtil.remove(child);
+      index.leafletSrcExports.DomUtil.remove(child);
     }
 
     // Remove each layer from the map, but does not clearLayers
-    ContextMenu.leafletSrcExports.LayerGroup.prototype.onRemove.call(this, map);
+    index.leafletSrcExports.LayerGroup.prototype.onRemove.call(this, map);
   },
   getContainer: function () {
     return this._container;
@@ -1133,7 +1308,7 @@ var TemplatedFeaturesOrTilesLayer = ContextMenu.leafletSrcExports.LayerGroup.ext
   isVisible: function () {
     let map = this._linkEl.getMapEl()._map;
     let mapZoom = map.getZoom();
-    let mapBounds = ContextMenu.Util.pixelToPCRSBounds(
+    let mapBounds = index.Util.pixelToPCRSBounds(
       map.getPixelBounds(),
       mapZoom,
       map.options.projection
@@ -1205,20 +1380,56 @@ var TemplatedFeaturesOrTilesLayer = ContextMenu.leafletSrcExports.LayerGroup.ext
       if (this.options.param.right) {
         obj[this.options.param.right] = _TCRSToPCRS(bounds.max, zoom).x;
       }
+      const gcrs = index.Util.pcrsBoundsToGcrsBounds(
+        index.leafletSrcExports.bounds(
+          _TCRSToPCRS(bounds.min, zoom),
+          _TCRSToPCRS(bounds.max, zoom)
+        ),
+        this._map.options.crs
+      );
+      obj[this.options.param.gcrsleft] = gcrs.min.x;
+      obj[this.options.param.gcrsright] = gcrs.max.x;
+      obj[this.options.param.gcrstop] = gcrs.max.y;
+      obj[this.options.param.gcrsbottom] = gcrs.min.y;
       // hidden and other variables that may be associated
       for (var v in this.options.param) {
         if (
-          ['width', 'height', 'left', 'right', 'top', 'bottom', 'zoom'].indexOf(
-            v
-          ) < 0
+          [
+            'width',
+            'height',
+            'left',
+            'right',
+            'top',
+            'bottom',
+            'gcrsleft',
+            'gcrsright',
+            'gcrstop',
+            'gcrsbottom',
+            'zoom'
+          ].indexOf(v) < 0
         ) {
           obj[v] = this.options.param[v];
         }
       }
-      return ContextMenu.leafletSrcExports.Util.template(this._template.template, obj);
+      return index.leafletSrcExports.Util.template(this._template.template, obj);
     }).bind(this);
     var url = getUrl(steppedZoom, scaleBounds);
     this._url = url;
+
+    // A feature's popup stays open while the response it is from is
+    // replaced (Leaflet closes the popup of a layer it removes). The popup is
+    // bound to the feature's group, or a path of it, and its _source is the
+    // path.
+    let popup = this._map._popup,
+      source = popup?.isOpen() ? popup._source : null,
+      featureEl = source?._featureEl ?? source?._groupLayer?._featureEl;
+    if (featureEl?._parentEl === this._linkEl) {
+      for (let layer of [source, source._groupLayer]) {
+        if (layer?._popup === popup) {
+          layer.off('remove', layer.closePopup, layer);
+        }
+      }
+    }
 
     // do cleaning up for new request
     this.clearLayers();
@@ -1246,8 +1457,10 @@ var TemplatedFeaturesOrTilesLayer = ContextMenu.leafletSrcExports.LayerGroup.ext
       }),
       linkEl = this._linkEl,
       getMapML = (url) => {
+        let responseURL;
         return fetch(url, { redirect: 'follow', headers: headers })
           .then(function (response) {
+            responseURL = response.url;
             return response.text();
           })
           .then(function (text) {
@@ -1266,6 +1479,10 @@ var TemplatedFeaturesOrTilesLayer = ContextMenu.leafletSrcExports.LayerGroup.ext
             `.trim(); // excludes map-extent
             let elements = mapml.querySelectorAll(legalContentQuery);
             for (let i = 0; i < elements.length; i++) {
+              // a tile's src is relative to the response it came in
+              if (elements[i].localName === 'map-tile') {
+                elements[i]._responseURL = responseURL;
+              }
               frag.appendChild(elements[i]);
             }
             linkEl.shadowRoot.appendChild(frag);
@@ -1274,7 +1491,7 @@ var TemplatedFeaturesOrTilesLayer = ContextMenu.leafletSrcExports.LayerGroup.ext
     const map = this._map;
     getMapML(this._url)
       .then(() => {
-        // ATTENTION: different approach needed wrt mapml-source due to stencil
+        // ATTENTION: different approach needed wrt MapML.js due to stencil
         // slowness - templated features are not found by the FeatureIndexOverlay 
         // unless you wait for them to be ready before firing templatedfeatureslayeradd event
         // Wait for all map-feature elements to complete their async setup
@@ -1344,15 +1561,19 @@ var TemplatedFeaturesOrTilesLayer = ContextMenu.leafletSrcExports.LayerGroup.ext
         (units === 'pcrs' || units === 'gcrs')
       ) {
         //<input name="..." units="pcrs" type="location" position="top|bottom-left|right" axis="northing|easting">
+        // the axis names the coordinate system: longitude and latitude are
+        // filled from the gcrs box of the view, easting and northing from its
+        // pcrs box
+        const cs = axis === 'longitude' || axis === 'latitude' ? 'gcrs' : '';
         switch (axis) {
           case 'x':
           case 'longitude':
           case 'easting':
             if (position) {
               if (position.match(/.*?-left/i)) {
-                templateVarNames.param.left = name;
+                templateVarNames.param[cs + 'left'] = name;
               } else if (position.match(/.*?-right/i)) {
-                templateVarNames.param.right = name;
+                templateVarNames.param[cs + 'right'] = name;
               }
             }
             break;
@@ -1361,9 +1582,9 @@ var TemplatedFeaturesOrTilesLayer = ContextMenu.leafletSrcExports.LayerGroup.ext
           case 'northing':
             if (position) {
               if (position.match(/top-.*?/i)) {
-                templateVarNames.param.top = name;
+                templateVarNames.param[cs + 'top'] = name;
               } else if (position.match(/bottom-.*?/i)) {
-                templateVarNames.param.bottom = name;
+                templateVarNames.param[cs + 'bottom'] = name;
               }
             }
             break;
@@ -4852,7 +5073,7 @@ function requireRbush_min () {
 }
 
 var rbush_minExports = requireRbush_min();
-var Et = /*@__PURE__*/_commonjsHelpers.getDefaultExportFromCjs(rbush_minExports);
+var Et = /*@__PURE__*/getDefaultExportFromCjs(rbush_minExports);
 
 function potpack(boxes) {
 
@@ -4948,7 +5169,7 @@ function potpack(boxes) {
     };
 }
 
-var pt=Object.defineProperty;var C=Math.pow;var c=(a,e)=>pt(a,"name",{value:e,configurable:true});var D=(a,e,t)=>new Promise((r,n)=>{var i=o=>{try{l(t.next(o));}catch(f){n(f);}},s=o=>{try{l(t.throw(o));}catch(f){n(f);}},l=o=>o.done?r(o.value):Promise.resolve(o.value).then(i,s);l((t=t.apply(a,e)).next());});var be=class be{constructor(e,t){this.str=e!=null?e:t,this.perFeature=typeof this.str=="function"&&this.str.length===2;}get(e,t){return typeof this.str=="function"?this.str(e,t):this.str}};c(be,"StringAttr");var O=be,he=class he{constructor(e,t=1){this.value=e!=null?e:t,this.perFeature=typeof this.value=="function"&&this.value.length===2;}get(e,t){return typeof this.value=="function"?this.value(e,t):this.value}};c(he,"NumberAttr");var T=he,pe=class pe{constructor(e){var t;this.labelProps=(t=e==null?void 0:e.labelProps)!=null?t:["name"],this.textTransform=e==null?void 0:e.textTransform;}get(e,t){let r,n;typeof this.labelProps=="function"?n=this.labelProps(e,t):n=this.labelProps;for(let s of n)if(Object.prototype.hasOwnProperty.call(t.props,s)&&typeof t.props[s]=="string"){r=t.props[s];break}let i;return typeof this.textTransform=="function"?i=this.textTransform(e,t):i=this.textTransform,r&&i==="uppercase"?r=r.toUpperCase():r&&i==="lowercase"?r=r.toLowerCase():r&&i==="capitalize"&&(r=r.toLowerCase().split(" ").map(o=>o[0].toUpperCase()+o.slice(1)).join(" ")),r}};c(pe,"TextAttr");var E=pe,ge=class ge{constructor(e){var t,r;e!=null&&e.font?this.font=e.font:(this.family=(t=e==null?void 0:e.fontFamily)!=null?t:"sans-serif",this.size=(r=e==null?void 0:e.fontSize)!=null?r:12,this.weight=e==null?void 0:e.fontWeight,this.style=e==null?void 0:e.fontStyle);}get(e,t){if(this.font)return typeof this.font=="function"?this.font(e,t):this.font;let r="";this.style&&(typeof this.style=="function"?r=`${this.style(e,t)} `:r=`${this.style} `);let n="";this.weight&&(typeof this.weight=="function"?n=`${this.weight(e,t)} `:n=`${this.weight} `);let i;typeof this.size=="function"?i=this.size(e,t):i=this.size;let s;return typeof this.family=="function"?s=this.family(e,t):s=this.family,`${r}${n}${i}px ${s}`}};c(ge,"FontAttr");var N=ge,ye=class ye{constructor(e,t=[]){this.value=e!=null?e:t,this.perFeature=typeof this.value=="function"&&this.value.length===2;}get(e,t){return typeof this.value=="function"?this.value(e,t):this.value}};c(ye,"ArrayAttr");var q=ye;var gt=c((a,e,t)=>{let r=[],n,i,s,l=0,o=0,f=0,u=0,m=0,d=0,h=0,g=0,y=0,_=0,k=0,p=0;if(a.length<2)return [];if(a.length===2)return f=Math.sqrt(C(a[1].x-a[0].x,2)+C(a[1].y-a[0].y,2)),[{length:f,beginIndex:0,beginDistance:0,endIndex:2,endDistance:f}];for(u=Math.sqrt(C(a[1].x-a[0].x,2)+C(a[1].y-a[0].y,2)),l=1,o=a.length-1;l<o;l++)n=a[l-1],i=a[l],s=a[l+1],d=i.x-n.x,h=i.y-n.y,g=s.x-i.x,y=s.y-i.y,m=Math.sqrt(g*g+y*y),f+=u,_=Math.acos((d*g+h*y)/(u*m)),(_>e||f-p>t)&&(r.push({length:f-p,beginDistance:p,beginIndex:k,endIndex:l+1,endDistance:f}),k=l,p=f),u=m;return l-k>0&&r.push({length:f-p+m,beginIndex:k,beginDistance:p,endIndex:l+1,endDistance:f+m}),r},"linelabel");function Ue(a,e,t,r){let n=[];for(let i of a){let s=gt(i,Math.PI/45,e);for(let l of s)if(l.length>=e+r){let o=new Point(i[l.beginIndex].x,i[l.beginIndex].y),f=i[l.endIndex-1],u=new Point((f.x-o.x)/l.length,(f.y-o.y)/l.length);for(let m=r;m<l.length-e;m+=t)n.push({start:o.add(u.mult(m)),end:o.add(u.mult(m+e))});}}return n}c(Ue,"simpleLabel");function Ge(a,e,t,r){let n=e.x-a.x,i=e.y-a.y,s=Math.sqrt(C(e.x-a.x,2)+C(e.y-a.y,2)),l=[];for(let o=0;o<t+r;o+=2*r){let f=o*1/s;l.push({x:a.x+f*n,y:a.y+f*i});}return l}c(Ge,"lineCells");function xe(a,e){if(a.length<=e)return [a];let t=e-1,r=a.lastIndexOf(" ",t),n=a.indexOf(" ",t);if(r===-1&&n===-1)return [a];let i,s;return n===-1||r>=0&&t-r<n-t?(i=a.substring(0,r),s=a.substring(r+1,a.length)):(i=a.substring(0,n),s=a.substring(n+1,a.length)),[i,...xe(s,e)]}c(xe,"linebreak");var rt=(r=>(r[r.Point=1]="Point",r[r.Line=2]="Line",r[r.Polygon=3]="Polygon",r))(rt||{});function Y(a){return `${a.x}:${a.y}:${a.z}`}c(Y,"toIndex");var kt=c((a,e,t)=>{a.pos=e;let r=a.readVarint()+a.pos,n=1,i=0,s=0,l=0,o=1/0,f=-1/0,u=1/0,m=-1/0,d=[],h=[];for(;a.pos<r;){if(i<=0){let g=a.readVarint();n=g&7,i=g>>3;}if(i--,n===1||n===2)s+=a.readSVarint()*t,l+=a.readSVarint()*t,s<o&&(o=s),s>f&&(f=s),l<u&&(u=l),l>m&&(m=l),n===1&&(h.length>0&&d.push(h),h=[]),h.push(new Point(s,l));else if(n===7)h&&h.push(h[0].clone());else throw new Error(`unknown command ${n}`)}return h&&d.push(h),{geom:d,bbox:{minX:o,minY:u,maxX:f,maxY:m}}},"loadGeomAndBbox");function nt(a,e){let t=new VectorTile(new Pbf(a)),r=new Map;for(let[n,i]of Object.entries(t.layers)){let s=[],l=i;for(let o=0;o<l.length;o++){let f=kt(l.feature(o)._pbf,l.feature(o)._geometry,e/l.extent),u=0;for(let m of f.geom)u+=m.length;s.push({id:l.feature(o).id,geomType:l.feature(o).type,geom:f.geom,numVertices:u,bbox:f.bbox,props:l.feature(o).properties});}r.set(n,s);}return r}c(nt,"parseTile");var we=class we{constructor(e,t){typeof e=="string"?this.p=new distExports.PMTiles(e):this.p=e,this.zoomaborts=[],this.shouldCancelZooms=t;}get(e,t){return D(this,null,function*(){this.shouldCancelZooms&&(this.zoomaborts=this.zoomaborts.filter(s=>s.z!==e.z?(s.controller.abort(),false):true));let r=new AbortController;this.zoomaborts.push({z:e.z,controller:r});let n=r.signal,i=yield this.p.getZxy(e.z,e.x,e.y,n);return i?nt(i.data,t):new Map})}};c(we,"PmtilesSource");var H=we,ke=class ke{constructor(e,t){this.url=e,this.zoomaborts=[],this.shouldCancelZooms=t;}get(e,t){return D(this,null,function*(){this.shouldCancelZooms&&(this.zoomaborts=this.zoomaborts.filter(s=>s.z!==e.z?(s.controller.abort(),false):true));let r=this.url.replace("{z}",e.z.toString()).replace("{x}",e.x.toString()).replace("{y}",e.y.toString()),n=new AbortController;this.zoomaborts.push({z:e.z,controller:n});let i=n.signal;return new Promise((s,l)=>{fetch(r,{signal:i}).then(o=>o.arrayBuffer()).then(o=>{let f=nt(o,t);s(f);}).catch(o=>{l(o);});})})}};c(ke,"ZxySource");var Q=ke,_e=6378137,Qe=85.0511287798,U=_e*Math.PI,zt=c(a=>{let e=Math.PI/180,t=Math.max(Math.min(Qe,a[0]),-85.0511287798),r=Math.sin(t*e);return new Point(_e*a[1]*e,_e*Math.log((1+r)/(1-r))/2)},"project");function et(a){return a*a}c(et,"sqr");function G(a,e){return et(a.x-e.x)+et(a.y-e.y)}c(G,"dist2");function Tt(a,e,t){let r=G(e,t);if(r===0)return G(a,e);let n=((a.x-e.x)*(t.x-e.x)+(a.y-e.y)*(t.y-e.y))/r;return n=Math.max(0,Math.min(1,n)),G(a,new Point(e.x+n*(t.x-e.x),e.y+n*(t.y-e.y)))}c(Tt,"distToSegmentSquared");function tt(a,e){let t=false;for(let r=0,n=e.length-1;r<e.length;n=r++){let i=e[r].x,s=e[r].y,l=e[n].x,o=e[n].y;s>a.y!=o>a.y&&a.x<(l-i)*(a.y-s)/(o-s)+i&&(t=!t);}return t}c(tt,"isInRing");function Pt(a){let e=0;for(let t=0;t<a.length;t++){let r=(t+1)%a.length;e+=a[t].x*a[r].y,e-=a[r].x*a[t].y;}return e<0}c(Pt,"isCcw");function Lt(a,e){let t=false;for(let r of e)if(Pt(r))tt(a,r)&&(t=false);else {if(t)return  true;tt(a,r)&&(t=true);}return t}c(Lt,"pointInPolygon");function vt(a,e){let t=1/0;for(let r of e){let n=Math.sqrt(G(a,r[0]));n<t&&(t=n);}return t}c(vt,"pointMinDistToPoints");function Ct(a,e){let t=1/0;for(let r of e)for(let n=0;n<r.length-1;n++){let i=Math.sqrt(Tt(a,r[n],r[n+1]));i<t&&(t=i);}return t}c(Ct,"pointMinDistToLines");var ze=class ze{constructor(e,t){this.source=e,this.cache=new Map,this.inflight=new Map,this.tileSize=t;}get(e){return D(this,null,function*(){let t=Y(e);return new Promise((r,n)=>{let i=this.cache.get(t);if(i)i.used=performance.now(),r(i.data);else {let s=this.inflight.get(t);s?s.push({resolve:r,reject:n}):(this.inflight.set(t,[]),this.source.get(e,this.tileSize).then(l=>{this.cache.set(t,{used:performance.now(),data:l});let o=this.inflight.get(t);if(o)for(let f of o)f.resolve(l);if(this.inflight.delete(t),r(l),this.cache.size>=64){let f=1/0,u;this.cache.forEach((m,d)=>{m.used<f&&(f=m.used,u=d);}),u&&this.cache.delete(u);}}).catch(l=>{let o=this.inflight.get(t);if(o)for(let f of o)f.reject(l);this.inflight.delete(t),n(l);}));}})})}queryFeatures(e,t,r,n){let i=zt([t,e]),s=new Point((i.x+U)/(U*2),1-(i.y+U)/(U*2));s.x>1&&(s.x=s.x-Math.floor(s.x));let l=s.mult(1<<r),o=Math.floor(l.x),f=Math.floor(l.y),u=Y({z:r,x:o,y:f}),m=[],d=this.cache.get(u);if(d){let h=new Point((l.x-o)*this.tileSize,(l.y-f)*this.tileSize);for(let[g,y]of d.data.entries())for(let _ of y)_.geomType===1?vt(h,_.geom)<n&&m.push({feature:_,layerName:g}):_.geomType===2?Ct(h,_.geom)<n&&m.push({feature:_,layerName:g}):Lt(h,_.geom)&&m.push({feature:_,layerName:g});}return m}};c(ze,"TileCache");var ee=ze;var St=(r=>(r[r.Left=1]="Left",r[r.Center=2]="Center",r[r.Right=3]="Right",r))(St||{}),At=(o=>(o[o.N=1]="N",o[o.Ne=2]="Ne",o[o.E=3]="E",o[o.Se=4]="Se",o[o.S=5]="S",o[o.Sw=6]="Sw",o[o.W=7]="W",o[o.Nw=8]="Nw",o))(At||{}),zr=c((a,e,t)=>{let r=document.createElement("canvas"),n=r.getContext("2d");return r.width=a,r.height=e,n!==null&&t(r,n),r},"createPattern"),ve=class ve{constructor(e){var t;this.pattern=e.pattern,this.fill=new O(e.fill,"black"),this.opacity=new T(e.opacity,1),this.stroke=new O(e.stroke,"black"),this.width=new T(e.width,0),this.perFeature=(t=this.fill.perFeature||this.opacity.perFeature||this.stroke.perFeature||this.width.perFeature||e.perFeature)!=null?t:false,this.doStroke=false;}before(e,t){if(!this.perFeature){e.globalAlpha=this.opacity.get(t),e.fillStyle=this.fill.get(t),e.strokeStyle=this.stroke.get(t);let r=this.width.get(t);r>0&&(this.doStroke=true),e.lineWidth=r;}if(this.pattern){let r=e.createPattern(this.pattern,"repeat");r&&(e.fillStyle=r);}}draw(e,t,r,n){let i=false;if(this.perFeature){e.globalAlpha=this.opacity.get(r,n),e.fillStyle=this.fill.get(r,n);let l=this.width.get(r,n);l&&(i=true,e.strokeStyle=this.stroke.get(r,n),e.lineWidth=l);}let s=c(()=>{e.fill(),(i||this.doStroke)&&e.stroke();},"drawPath");e.beginPath();for(let l of t)for(let o=0;o<l.length;o++){let f=l[o];o===0?e.moveTo(f.x,f.y):e.lineTo(f.x,f.y);}s();}};c(ve,"PolygonSymbolizer");var P=ve;function Tr(a,e){return t=>{let r=t-a;return r>=0&&r<e.length?e[r]:0}}c(Tr,"arr");function Dt(a,e){let t=0;for(;e[t+1][0]<a;)t++;return t}c(Dt,"getStopIndex");function Ot(a,e,t){return a*(t-e)+e}c(Ot,"interpolate");function Mt(a,e,t,r){let n=r[e+1][0]-r[e][0],i=a-r[e][0];return n===0?0:t===1?i/n:(C(t,i)-1)/(C(t,n)-1)}c(Mt,"computeInterpolationFactor");function F(a,e){return t=>{if(e.length<1)return 0;if(t<=e[0][0])return e[0][1];if(t>=e[e.length-1][0])return e[e.length-1][1];let r=Dt(t,e),n=Mt(t,r,a,e);return Ot(n,e[r][1],e[r+1][1])}}c(F,"exp");function Pr(a,e){return t=>{if(e.length<1)return 0;let r=a;for(let n=0;n<e.length;n++)t>=e[n][0]&&(r=e[n][1]);return r}}c(Pr,"step");function Le(a){return F(1,a)}c(Le,"linear");var Ce=class Ce{constructor(e){var t;this.color=new O(e.color,"black"),this.width=new T(e.width),this.opacity=new T(e.opacity),this.dash=e.dash?new q(e.dash):null,this.dashColor=new O(e.dashColor,"black"),this.dashWidth=new T(e.dashWidth,1),this.lineCap=new O(e.lineCap,"butt"),this.lineJoin=new O(e.lineJoin,"miter"),this.skip=false,this.perFeature=!!((t=this.dash)!=null&&t.perFeature||this.color.perFeature||this.opacity.perFeature||this.width.perFeature||this.lineCap.perFeature||this.lineJoin.perFeature||e.perFeature);}before(e,t){this.perFeature||(e.strokeStyle=this.color.get(t),e.lineWidth=this.width.get(t),e.globalAlpha=this.opacity.get(t),e.lineCap=this.lineCap.get(t),e.lineJoin=this.lineJoin.get(t));}draw(e,t,r,n){if(this.skip)return;let i=c(()=>{this.perFeature&&(e.globalAlpha=this.opacity.get(r,n),e.lineCap=this.lineCap.get(r,n),e.lineJoin=this.lineJoin.get(r,n)),this.dash?(e.save(),this.perFeature?(e.lineWidth=this.dashWidth.get(r,n),e.strokeStyle=this.dashColor.get(r,n),e.setLineDash(this.dash.get(r,n))):e.setLineDash(this.dash.get(r)),e.stroke(),e.restore()):(e.save(),this.perFeature&&(e.lineWidth=this.width.get(r,n),e.strokeStyle=this.color.get(r,n)),e.stroke(),e.restore());},"strokePath");e.beginPath();for(let s of t)for(let l=0;l<s.length;l++){let o=s[l];l===0?e.moveTo(o.x,o.y):e.lineTo(o.x,o.y);}i();}};c(Ce,"LineSymbolizer");var M$1=Ce,Se=class Se{constructor(e){this.name=e.name,this.sheet=e.sheet,this.dpr=window.devicePixelRatio;}place(e,t,r){let i=new Point(t[0][0].x,t[0][0].y),s=this.sheet.get(this.name),l=s.w/this.dpr,o=s.h/this.dpr,f={minX:i.x-l/2,minY:i.y-o/2,maxX:i.x+l/2,maxY:i.y+o/2};return [{anchor:i,bboxes:[f],draw:c(m=>{m.globalAlpha=1,m.drawImage(this.sheet.canvas,s.x,s.y,s.w,s.h,-s.w/2/this.dpr,-s.h/2/this.dpr,s.w/2,s.h/2);},"draw")}]}};c(Se,"IconSymbolizer");var it=Se,Ae=class Ae{constructor(e){this.radius=new T(e.radius,3),this.fill=new O(e.fill,"black"),this.stroke=new O(e.stroke,"white"),this.width=new T(e.width,0),this.opacity=new T(e.opacity);}draw(e,t,r,n){e.globalAlpha=this.opacity.get(r,n);let i=this.radius.get(r,n),s=this.width.get(r,n);s>0&&(e.strokeStyle=this.stroke.get(r,n),e.lineWidth=s,e.beginPath(),e.arc(t[0][0].x,t[0][0].y,i+s/2,0,2*Math.PI),e.stroke()),e.fillStyle=this.fill.get(r,n),e.beginPath(),e.arc(t[0][0].x,t[0][0].y,i,0,2*Math.PI),e.fill();}place(e,t,r){let i=new Point(t[0][0].x,t[0][0].y),s=this.radius.get(e.zoom,r),l={minX:i.x-s,minY:i.y-s,maxX:i.x+s,maxY:i.y+s};return [{anchor:i,bboxes:[l],draw:c(f=>{this.draw(f,[[new Point(0,0)]],e.zoom,r);},"draw")}]}};c(Ae,"CircleSymbolizer");var te=Ae,De=class De{constructor(e){this.font=new N(e),this.text=new E(e),this.fill=new O(e.fill,"black"),this.background=new O(e.background,"white"),this.padding=new T(e.padding,0);}place(e,t,r){let n=this.text.get(e.zoom,r);if(!n)return;let i=this.font.get(e.zoom,r);e.scratch.font=i;let s=e.scratch.measureText(n),l=s.width,o=s.actualBoundingBoxAscent,f=s.actualBoundingBoxDescent,m=new Point(t[0][0].x,t[0][0].y),d=this.padding.get(e.zoom,r),h={minX:m.x-l/2-d,minY:m.y-o-d,maxX:m.x+l/2+d,maxY:m.y+f+d};return [{anchor:m,bboxes:[h],draw:c(y=>{y.globalAlpha=1,y.fillStyle=this.background.get(e.zoom,r),y.fillRect(-l/2-d,-o-d,l+2*d,o+f+2*d),y.fillStyle=this.fill.get(e.zoom,r),y.font=i,y.fillText(n,-l/2,0);},"draw")}]}};c(De,"ShieldSymbolizer");var at=De,Oe=class Oe{constructor(e){this.list=e;}place(e,t,r){let n=this.list[0].place(e,t,r);if(!n)return;let i=n[0],s=i.anchor,l=i.bboxes[0],o=l.maxY-l.minY,f=[{draw:i.draw,translate:{x:0,y:0}}],u=[[new Point(t[0][0].x,t[0][0].y+o)]];for(let d=1;d<this.list.length;d++)n=this.list[d].place(e,u,r),n&&(i=n[0],l=lt(l,i.bboxes[0]),f.push({draw:i.draw,translate:{x:0,y:o}}));return [{anchor:s,bboxes:[l],draw:c(d=>{for(let h of f)d.save(),d.translate(h.translate.x,h.translate.y),h.draw(d),d.restore();},"draw")}]}};c(Oe,"FlexSymbolizer");var st=Oe,lt=c((a,e)=>({minX:Math.min(a.minX,e.minX),minY:Math.min(a.minY,e.minY),maxX:Math.max(a.maxX,e.maxX),maxY:Math.max(a.maxY,e.maxY)}),"mergeBbox"),Me=class Me{constructor(e){this.list=e;}place(e,t,r){let n=this.list[0];if(!n)return;let i=n.place(e,t,r);if(!i)return;let s=i[0],l=s.anchor,o=s.bboxes[0],f=[s.draw];for(let m=1;m<this.list.length;m++){if(i=this.list[m].place(e,t,r),!i)return;s=i[0],o=lt(o,s.bboxes[0]),f.push(s.draw);}return [{anchor:l,bboxes:[o],draw:c(m=>{for(let d of f)d(m);},"draw")}]}};c(Me,"GroupSymbolizer");var re=Me,Re=class Re{constructor(e){this.symbolizer=e;}place(e,t,r){let n=t[0][0],i=this.symbolizer.place(e,[[new Point(0,0)]],r);if(!i||i.length===0)return;let s=i[0],l=s.bboxes[0],o=l.maxX-l.minX,f=l.maxY-l.minY,u={minX:n.x-o/2,maxX:n.x+o/2,minY:n.y-f/2,maxY:n.y+f/2};return [{anchor:n,bboxes:[u],draw:c(d=>{d.translate(-o/2,f/2-l.maxY),s.draw(d,{justify:2});},"draw")}]}};c(Re,"CenteredSymbolizer");var Te=Re,Fe=class Fe{constructor(e,t){this.padding=new T(e,0),this.symbolizer=t;}place(e,t,r){let n=this.symbolizer.place(e,t,r);if(!n||n.length===0)return;let i=this.padding.get(e.zoom,r);for(let s of n)for(let l of s.bboxes)l.minX-=i,l.minY-=i,l.maxX+=i,l.maxY+=i;return n}};c(Fe,"Padding");var ot=Fe,je=class je{constructor(e){this.font=new N(e),this.text=new E(e),this.fill=new O(e.fill,"black"),this.stroke=new O(e.stroke,"black"),this.width=new T(e.width,0),this.lineHeight=new T(e.lineHeight,1),this.letterSpacing=new T(e.letterSpacing,0),this.maxLineCodeUnits=new T(e.maxLineChars,15),this.justify=e.justify;}place(e,t,r){let n=this.text.get(e.zoom,r);if(!n)return;let i=this.font.get(e.zoom,r);e.scratch.font=i;let s=this.letterSpacing.get(e.zoom,r),l=xe(n,this.maxLineCodeUnits.get(e.zoom,r)),o="",f=0;for(let p of l)p.length>f&&(f=p.length,o=p);let u=e.scratch.measureText(o),m=u.width+s*(f-1),d=u.actualBoundingBoxAscent,h=u.actualBoundingBoxDescent,g=(d+h)*this.lineHeight.get(e.zoom,r),y=new Point(t[0][0].x,t[0][0].y),_={minX:y.x,minY:y.y-d,maxX:y.x+m,maxY:y.y+h+(l.length-1)*g};return [{anchor:y,bboxes:[_],draw:c((p,x)=>{p.globalAlpha=1,p.font=i,p.fillStyle=this.fill.get(e.zoom,r);let A=this.width.get(e.zoom,r),b=0;for(let v of l){let z=0;if(this.justify===2||x&&x.justify===2?z=(m-p.measureText(v).width)/2:(this.justify===3||x&&x.justify===3)&&(z=m-p.measureText(v).width),A)if(p.lineWidth=A*2,p.strokeStyle=this.stroke.get(e.zoom,r),s>0){let w=z;for(let S of v)p.strokeText(S,w,b),w+=p.measureText(S).width+s;}else p.strokeText(v,z,b);if(s>0){let w=z;for(let S of v)p.fillText(S,w,b),w+=p.measureText(S).width+s;}else p.fillText(v,z,b);b+=g;}},"draw")}]}};c(je,"TextSymbolizer");var ne=je,Xe=class Xe{constructor(e){this.centered=new Te(new ne(e));}place(e,t,r){return this.centered.place(e,t,r)}};c(Xe,"CenteredTextSymbolizer");var I=Xe,Ye=class Ye{constructor(e,t){var r,n,i;this.symbolizer=e,this.offsetX=new T(t.offsetX,0),this.offsetY=new T(t.offsetY,0),this.justify=(r=t.justify)!=null?r:void 0,this.placements=(n=t.placements)!=null?n:[2,6,8,4,1,3,5,7],this.ddValues=(i=t.ddValues)!=null?i:()=>({});}place(e,t,r){if(r.geomType!==1)return;let n=t[0][0],i=this.symbolizer.place(e,[[new Point(0,0)]],r);if(!i||i.length===0)return;let s=i[0],l=s.bboxes[0],o=this.offsetX,f=this.offsetY,u=this.justify,m=this.placements,{offsetX:d,offsetY:h,justify:g,placements:y}=this.ddValues(e.zoom,r)||{};d&&(o=new T(d,0)),h&&(f=new T(h,0)),g&&(u=g),y&&(m=y);let _=o.get(e.zoom,r),k=f.get(e.zoom,r),p=c((z,w)=>({minX:z.x+w.x+l.minX,minY:z.y+w.y+l.minY,maxX:z.x+w.x+l.maxX,maxY:z.y+w.y+l.maxY}),"getBbox"),x=new Point(_,k),A,b=c(z=>{z.translate(x.x,x.y),s.draw(z,{justify:A});},"draw"),v=c((z,w)=>{let S=p(z,w);if(!e.index.bboxCollides(S,e.order))return [{anchor:n,bboxes:[S],draw:b}]},"placeLabelInPoint");for(let z of m){let w=this.computeXaxisOffset(_,l,z),S=this.computeYaxisOffset(k,l,z);return A=this.computeJustify(u,z),x=new Point(w,S),v(n,x)}}computeXaxisOffset(e,t,r){let n=t.maxX,i=n/2;return [1,5].includes(r)?e-i:[8,7,6].includes(r)?e-n:e}computeYaxisOffset(e,t,r){let n=Math.abs(t.minY),i=t.maxY,s=(t.minY+t.maxY)/2;return [3,7].includes(r)?e-s:[8,2,1].includes(r)?e-i:[6,4,5].includes(r)?e+n:e}computeJustify(e,t){return e||([1,5].includes(t)?2:[2,3,4].includes(t)?1:3)}};c(Ye,"OffsetSymbolizer");var Pe=Ye,Ie=class Ie{constructor(e){this.symbolizer=new Pe(new ne(e),e);}place(e,t,r){return this.symbolizer.place(e,t,r)}};c(Ie,"OffsetTextSymbolizer");var ie=Ie,Rt=(r=>(r[r.Above=1]="Above",r[r.Center=2]="Center",r[r.Below=3]="Below",r))(Rt||{}),Be=class Be{constructor(e){var t;this.font=new N(e),this.text=new E(e),this.fill=new O(e.fill,"black"),this.stroke=new O(e.stroke,"black"),this.width=new T(e.width,0),this.offset=new T(e.offset,0),this.position=(t=e.position)!=null?t:1,this.maxLabelCodeUnits=new T(e.maxLabelChars,40),this.repeatDistance=new T(e.repeatDistance,250);}place(e,t,r){let n=this.text.get(e.zoom,r);if(!n||n.length>this.maxLabelCodeUnits.get(e.zoom,r))return;let i=20,s=r.bbox;if(s.maxY-s.minY<i&&s.maxX-s.minX<i)return;let l=this.font.get(e.zoom,r);e.scratch.font=l;let o=e.scratch.measureText(n),f=o.width,u=o.actualBoundingBoxAscent+o.actualBoundingBoxDescent,m=this.repeatDistance.get(e.zoom,r);e.overzoom>4&&(m*=1<<e.overzoom-4);let d=u*2,h=Ue(t,f,m,d);if(h.length===0)return;let g=[];for(let y of h){let _=y.end.x-y.start.x,k=y.end.y-y.start.y,x=Ge(y.start,y.end,f,d/2).map(b=>({minX:b.x-d/2,minY:b.y-d/2,maxX:b.x+d/2,maxY:b.y+d/2})),A=c(b=>{b.globalAlpha=1,b.rotate(Math.atan2(k,_)),_<0&&(b.scale(-1,-1),b.translate(-f,0));let v=0;this.position===3?v+=u:this.position===2&&(v+=u/2),b.translate(0,v-this.offset.get(e.zoom,r)),b.font=l;let z=this.width.get(e.zoom,r);z&&(b.lineWidth=z,b.strokeStyle=this.stroke.get(e.zoom,r),b.strokeText(n,0,0)),b.fillStyle=this.fill.get(e.zoom,r),b.fillText(n,0,0);},"draw");g.push({anchor:y.start,bboxes:x,draw:A,deduplicationKey:n,deduplicationDistance:m});}return g}};c(Be,"LineLabelSymbolizer");var $=Be;var R=c((a,e)=>{let t=a[e];return typeof t=="string"?t:""},"getString"),ct=c((a,e)=>{let t=a[e];return typeof t=="number"?t:0},"getNumber"),ae=c(a=>[{dataLayer:"earth",symbolizer:new P({fill:a.earth})},{dataLayer:"landuse",symbolizer:new P({fill:c((e,t)=>mix(a.park_a,a.park_b,Math.min(Math.max(e/12,12),0)),"fill")}),filter:c((e,t)=>{let r=R(t.props,"pmap:kind");return ["allotments","village_green","playground"].includes(r)},"filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.park_b,opacity:.7}),filter:c((e,t)=>{let r=R(t.props,"pmap:kind");return ["national_park","park","cemetery","protected_area","nature_reserve","forest","golf_course"].includes(r)},"filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.hospital}),filter:c((e,t)=>t.props["pmap:kind"]==="hospital","filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.industrial}),filter:c((e,t)=>t.props["pmap:kind"]==="industrial","filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.school}),filter:c((e,t)=>{let r=R(t.props,"pmap:kind");return ["school","university","college"].includes(r)},"filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.beach}),filter:c((e,t)=>t.props["pmap:kind"]==="beach","filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.zoo}),filter:c((e,t)=>t.props["pmap:kind"]==="zoo","filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.zoo}),filter:c((e,t)=>{let r=R(t.props,"pmap:kind");return ["military","naval_base","airfield"].includes(r)},"filter")},{dataLayer:"natural",symbolizer:new P({fill:c((e,t)=>mix(a.wood_a,a.wood_b,Math.min(Math.max(e/12,12),0)),"fill")}),filter:c((e,t)=>{let r=R(t.props,"pmap:kind");return ["wood","nature_reserve","forest"].includes(r)},"filter")},{dataLayer:"natural",symbolizer:new P({fill:c((e,t)=>mix(a.scrub_a,a.scrub_b,Math.min(Math.max(e/12,12),0)),"fill")}),filter:c((e,t)=>{let r=R(t.props,"pmap:kind");return ["scrub","grassland","grass"].includes(r)},"filter")},{dataLayer:"natural",symbolizer:new P({fill:a.scrub_b}),filter:c((e,t)=>{let r=R(t.props,"pmap:kind");return ["scrub","grassland","grass"].includes(r)},"filter")},{dataLayer:"natural",symbolizer:new P({fill:a.glacier}),filter:c((e,t)=>t.props["pmap:kind"]==="glacier","filter")},{dataLayer:"natural",symbolizer:new P({fill:a.sand}),filter:c((e,t)=>t.props["pmap:kind"]==="sand","filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.aerodrome}),filter:c((e,t)=>t.props["pmap:kind"]==="aerodrome","filter")},{dataLayer:"water",symbolizer:new P({fill:a.water})},{dataLayer:"transit",symbolizer:new M$1({color:a.runway,width:c((e,t)=>F(1.6,[[11,0],[13,4],[19,30]])(e),"width")}),filter:c((e,t)=>t.props["pmap:kind_detail"]==="runway","filter")},{dataLayer:"transit",symbolizer:new M$1({color:a.runway,width:c((e,t)=>F(1.6,[[14,0],[14.5,1],[16,6]])(e),"width")}),filter:c((e,t)=>t.props["pmap:kind_detail"]==="taxiway","filter")},{dataLayer:"transit",symbolizer:new M$1({color:a.pier,width:c((e,t)=>F(1.6,[[13,0],[13.5,0,5],[21,16]])(e),"width")}),filter:c((e,t)=>t.props["pmap:kind"]==="pier","filter")},{dataLayer:"physical_line",minzoom:14,symbolizer:new M$1({color:a.water,width:c((e,t)=>F(1.6,[[9,0],[9.5,1],[18,12]])(e),"width")}),filter:c((e,t)=>t.props["pmap:kind"]==="river","filter")},{dataLayer:"physical_line",minzoom:14,symbolizer:new M$1({color:a.water,width:.5}),filter:c((e,t)=>t.props["pmap:kind"]==="stream","filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.pedestrian}),filter:c((e,t)=>t.props["pmap:kind"]==="pedestrian","filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.pier}),filter:c((e,t)=>t.props["pmap:kind"]==="pier","filter")},{dataLayer:"buildings",symbolizer:new P({fill:a.buildings,opacity:.5})},{dataLayer:"roads",symbolizer:new M$1({color:a.major,width:c((e,t)=>F(1.6,[[14,0],[20,7]])(e),"width")}),filter:c((e,t)=>{let r=R(t.props,"pmap:kind");return ["other","path"].includes(r)},"filter")},{dataLayer:"roads",symbolizer:new M$1({color:a.major,width:c((e,t)=>F(1.6,[[13,0],[18,8]])(e),"width")}),filter:c((e,t)=>t.props["pmap:kind"]==="minor_road","filter")},{dataLayer:"roads",symbolizer:new M$1({color:a.major,width:c((e,t)=>F(1.6,[[7,0],[12,1.2],[15,3],[18,13]])(e),"width")}),filter:c((e,t)=>t.props["pmap:kind"]==="medium_road","filter")},{dataLayer:"roads",symbolizer:new M$1({color:a.major,width:c((e,t)=>F(1.6,[[6,0],[12,1.6],[15,3],[18,13]])(e),"width")}),filter:c((e,t)=>t.props["pmap:kind"]==="major_road","filter")},{dataLayer:"roads",symbolizer:new M$1({color:a.major,width:c((e,t)=>F(1.6,[[3,0],[6,1.1],[12,1.6],[15,5],[18,15]])(e),"width")}),filter:c((e,t)=>t.props["pmap:kind"]==="highway","filter")},{dataLayer:"boundaries",symbolizer:new M$1({dash:[3,2],color:a.boundaries,width:1}),filter:c((e,t)=>{let r=t.props["pmap:min_admin_level"];return typeof r=="number"&&r<=2},"filter")},{dataLayer:"transit",symbolizer:new M$1({dash:[.3,.75],color:a.railway,dashWidth:c((e,t)=>F(1.6,[[4,0],[7,.15],[19,9]])(e),"dashWidth"),opacity:.5}),filter:c((e,t)=>t.props["pmap:kind"]==="rail","filter")},{dataLayer:"boundaries",symbolizer:new M$1({dash:[3,2],color:a.boundaries,width:.5}),filter:c((e,t)=>{let r=t.props["pmap:min_admin_level"];return typeof r=="number"&&r>2},"filter")}],"paintRules"),se=c(a=>{let e=["name"];return [{dataLayer:"roads",symbolizer:new $({labelProps:e,fill:a.roads_label_minor,font:"400 12px sans-serif",width:2,stroke:a.roads_label_minor_halo}),minzoom:16,filter:c((t,r)=>{let n=R(r.props,"pmap:kind");return ["minor_road","other","path"].includes(n)},"filter")},{dataLayer:"roads",symbolizer:new $({labelProps:e,fill:a.roads_label_major,font:"400 12px sans-serif",width:2,stroke:a.roads_label_major_halo}),minzoom:12,filter:c((t,r)=>{let n=R(r.props,"pmap:kind");return ["highway","major_road","medium_road"].includes(n)},"filter")},{dataLayer:"roads",symbolizer:new $({labelProps:e,fill:a.roads_label_major,font:"400 12px sans-serif",width:2,stroke:a.roads_label_major_halo}),minzoom:12,filter:c((t,r)=>{let n=R(r.props,"pmap:kind");return ["highway","major_road","medium_road"].includes(n)},"filter")},{dataLayer:"physical_point",symbolizer:new I({labelProps:e,fill:a.ocean_label,lineHeight:1.5,letterSpacing:1,font:c((t,r)=>`400 ${Le([[3,10],[10,12]])(t)}px sans-serif`,"font"),textTransform:"uppercase"}),filter:c((t,r)=>{let n=R(r.props,"pmap:kind");return ["ocean","bay","strait","fjord"].includes(n)},"filter")},{dataLayer:"physical_point",symbolizer:new I({labelProps:e,fill:a.ocean_label,lineHeight:1.5,letterSpacing:1,font:c((t,r)=>`400 ${Le([[3,0],[6,12],[10,12]])(t)}px sans-serif`,"font")}),filter:c((t,r)=>{let n=R(r.props,"pmap:kind");return ["sea","lake","water"].includes(n)},"filter")},{dataLayer:"places",symbolizer:new I({labelProps:c((t,r)=>t<6?["name:short"]:e,"labelProps"),fill:a.state_label,stroke:a.state_label_halo,width:1,lineHeight:1.5,font:c((t,r)=>t<6?"400 16px sans-serif":"400 12px sans-serif","font"),textTransform:"uppercase"}),filter:c((t,r)=>r.props["pmap:kind"]==="region","filter")},{dataLayer:"places",symbolizer:new I({labelProps:e,fill:a.country_label,lineHeight:1.5,font:c((t,r)=>("600 12px sans-serif"),"font"),textTransform:"uppercase"}),filter:c((t,r)=>r.props["pmap:kind"]==="country","filter")},{dataLayer:"places",minzoom:9,symbolizer:new I({labelProps:e,fill:a.city_label,lineHeight:1.5,font:c((t,r)=>{if(!r)return "400 12px sans-serif";let n=r.props["pmap:min_zoom"],i=400;n&&n<=5&&(i=600);let s=12,l=r.props["pmap:population_rank"];return l&&l>9&&(s=16),`${i} ${s}px sans-serif`},"font")}),sort:c((t,r)=>{let n=ct(t,"pmap:population_rank"),i=ct(r,"pmap:population_rank");return n-i},"sort"),filter:c((t,r)=>r.props["pmap:kind"]==="locality","filter")},{dataLayer:"places",maxzoom:8,symbolizer:new re([new te({radius:2,fill:a.city_circle,stroke:a.city_circle_stroke,width:1.5}),new ie({labelProps:e,fill:a.city_label,stroke:a.city_label_halo,width:1,offsetX:6,offsetY:4.5,font:c((t,r)=>"400 12px sans-serif","font")})]),filter:c((t,r)=>r.props["pmap:kind"]==="locality","filter")}]},"labelRules");var Ft={background:"#cccccc",earth:"#e0e0e0",park_a:"#cfddd5",park_b:"#9cd3b4",hospital:"#e4dad9",industrial:"#d1dde1",school:"#e4ded7",wood_a:"#d0ded0",wood_b:"#a0d9a0",pedestrian:"#e3e0d4",scrub_a:"#cedcd7",scrub_b:"#99d2bb",glacier:"#e7e7e7",sand:"#e2e0d7",beach:"#e8e4d0",aerodrome:"#dadbdf",runway:"#e9e9ed",water:"#80deea",pier:"#e0e0e0",zoo:"#c6dcdc",military:"#dcdcdc",tunnel_other_casing:"#e0e0e0",tunnel_minor_casing:"#e0e0e0",tunnel_link_casing:"#e0e0e0",tunnel_medium_casing:"#e0e0e0",tunnel_major_casing:"#e0e0e0",tunnel_highway_casing:"#e0e0e0",tunnel_other:"#d5d5d5",tunnel_minor:"#d5d5d5",tunnel_link:"#d5d5d5",tunnel_medium:"#d5d5d5",tunnel_major:"#d5d5d5",tunnel_highway:"#d5d5d5",transit_pier:"#e0e0e0",buildings:"#cccccc",minor_service_casing:"#e0e0e0",minor_casing:"#e0e0e0",link_casing:"#e0e0e0",medium_casing:"#e0e0e0",major_casing_late:"#e0e0e0",highway_casing_late:"#e0e0e0",other:"#ebebeb",minor_service:"#ebebeb",minor_a:"#ebebeb",minor_b:"#ffffff",link:"#ffffff",medium:"#f5f5f5",major_casing_early:"#e0e0e0",major:"#ffffff",highway_casing_early:"#e0e0e0",highway:"#ffffff",railway:"#a7b1b3",boundaries:"#adadad",waterway_label:"#ffffff",bridges_other_casing:"#e0e0e0",bridges_minor_casing:"#e0e0e0",bridges_link_casing:"#e0e0e0",bridges_medium_casing:"#e0e0e0",bridges_major_casing:"#e0e0e0",bridges_highway_casing:"#e0e0e0",bridges_other:"#ebebeb",bridges_minor:"#ffffff",bridges_link:"#ffffff",bridges_medium:"#f0eded",bridges_major:"#f5f5f5",bridges_highway:"#ffffff",roads_label_minor:"#91888b",roads_label_minor_halo:"#ffffff",roads_label_major:"#938a8d",roads_label_major_halo:"#ffffff",ocean_label:"#ffffff",peak_label:"#7e9aa0",subplace_label:"#8f8f8f",subplace_label_halo:"#e0e0e0",city_circle:"#ffffff",city_circle_stroke:"#a3a3a3",city_label:"#5c5c5c",city_label_halo:"#e0e0e0",state_label:"#b3b3b3",state_label_halo:"#e0e0e0",country_label:"#a3a3a3"},jt={background:"#34373d",earth:"#1f1f1f",park_a:"#232325",park_b:"#232325",hospital:"#252424",industrial:"#222222",school:"#262323",wood_a:"#202121",wood_b:"#202121",pedestrian:"#1e1e1e",scrub_a:"#222323",scrub_b:"#222323",glacier:"#1c1c1c",sand:"#212123",beach:"#28282a",aerodrome:"#1e1e1e",runway:"#333333",water:"#34373d",pier:"#222222",zoo:"#222323",military:"#242323",tunnel_other_casing:"#141414",tunnel_minor_casing:"#141414",tunnel_link_casing:"#141414",tunnel_medium_casing:"#141414",tunnel_major_casing:"#141414",tunnel_highway_casing:"#141414",tunnel_other:"#292929",tunnel_minor:"#292929",tunnel_link:"#292929",tunnel_medium:"#292929",tunnel_major:"#292929",tunnel_highway:"#292929",transit_pier:"#333333",buildings:"#111111",minor_service_casing:"#1f1f1f",minor_casing:"#1f1f1f",link_casing:"#1f1f1f",medium_casing:"#1f1f1f",major_casing_late:"#1f1f1f",highway_casing_late:"#1f1f1f",other:"#333333",minor_service:"#333333",minor_a:"#3d3d3d",minor_b:"#333333",link:"#3d3d3d",medium:"#3d3d3d",major_casing_early:"#1f1f1f",major:"#3d3d3d",highway_casing_early:"#1f1f1f",highway:"#474747",railway:"#000000",boundaries:"#5b6374",waterway_label:"#717784",bridges_other_casing:"#2b2b2b",bridges_minor_casing:"#1f1f1f",bridges_link_casing:"#1f1f1f",bridges_medium_casing:"#1f1f1f",bridges_major_casing:"#1f1f1f",bridges_highway_casing:"#1f1f1f",bridges_other:"#333333",bridges_minor:"#333333",bridges_link:"#3d3d3d",bridges_medium:"#3d3d3d",bridges_major:"#3d3d3d",bridges_highway:"#474747",roads_label_minor:"#525252",roads_label_minor_halo:"#1f1f1f",roads_label_major:"#666666",roads_label_major_halo:"#1f1f1f",ocean_label:"#717784",peak_label:"#898080",subplace_label:"#525252",subplace_label_halo:"#1f1f1f",city_circle:"#000000",city_circle_stroke:"#7a7a7a",city_label:"#7a7a7a",city_label_halo:"#212121",state_label:"#3d3d3d",state_label_halo:"#1f1f1f",country_label:"#5c5c5c"},Xt={background:"#ffffff",earth:"#ffffff",park_a:"#fcfcfc",park_b:"#fcfcfc",hospital:"#f8f8f8",industrial:"#fcfcfc",school:"#f8f8f8",wood_a:"#fafafa",wood_b:"#fafafa",pedestrian:"#fdfdfd",scrub_a:"#fafafa",scrub_b:"#fafafa",glacier:"#fcfcfc",sand:"#fafafa",beach:"#f6f6f6",aerodrome:"#fdfdfd",runway:"#efefef",water:"#dcdcdc",pier:"#f5f5f5",zoo:"#f7f7f7",military:"#fcfcfc",tunnel_other_casing:"#d6d6d6",tunnel_minor_casing:"#fcfcfc",tunnel_link_casing:"#fcfcfc",tunnel_medium_casing:"#fcfcfc",tunnel_major_casing:"#fcfcfc",tunnel_highway_casing:"#fcfcfc",tunnel_other:"#d6d6d6",tunnel_minor:"#d6d6d6",tunnel_link:"#d6d6d6",tunnel_medium:"#d6d6d6",tunnel_major:"#d6d6d6",tunnel_highway:"#d6d6d6",transit_pier:"#efefef",buildings:"#efefef",minor_service_casing:"#ffffff",minor_casing:"#ffffff",link_casing:"#ffffff",medium_casing:"#ffffff",major_casing_late:"#ffffff",highway_casing_late:"#ffffff",other:"#f5f5f5",minor_service:"#f5f5f5",minor_a:"#ebebeb",minor_b:"#f5f5f5",link:"#ebebeb",medium:"#ebebeb",major_casing_early:"#ffffff",major:"#ebebeb",highway_casing_early:"#ffffff",highway:"#ebebeb",railway:"#d6d6d6",boundaries:"#adadad",waterway_label:"#adadad",bridges_other_casing:"#ffffff",bridges_minor_casing:"#ffffff",bridges_link_casing:"#ffffff",bridges_medium_casing:"#ffffff",bridges_major_casing:"#ffffff",bridges_highway_casing:"#ffffff",bridges_other:"#f5f5f5",bridges_minor:"#f5f5f5",bridges_link:"#ebebeb",bridges_medium:"#ebebeb",bridges_major:"#ebebeb",bridges_highway:"#ebebeb",roads_label_minor:"#adadad",roads_label_minor_halo:"#ffffff",roads_label_major:"#999999",roads_label_major_halo:"#ffffff",ocean_label:"#adadad",peak_label:"#adadad",subplace_label:"#8f8f8f",subplace_label_halo:"#ffffff",city_circle:"#ffffff",city_circle_stroke:"#adadad",city_label:"#5c5c5c",city_label_halo:"#ffffff",state_label:"#b3b3b3",state_label_halo:"#ffffff",country_label:"#b8b8b8"},Yt={background:"#a3a3a3",earth:"#cccccc",park_a:"#c2c2c2",park_b:"#c2c2c2",hospital:"#d0d0d0",industrial:"#c6c6c6",school:"#d0d0d0",wood_a:"#c2c2c2",wood_b:"#c2c2c2",pedestrian:"#c4c4c4",scrub_a:"#c2c2c2",scrub_b:"#c2c2c2",glacier:"#d2d2d2",sand:"#d2d2d2",beach:"#d2d2d2",aerodrome:"#c9c9c9",runway:"#f5f5f5",water:"#a3a3a3",pier:"#b8b8b8",zoo:"#c7c7c7",military:"#bfbfbf",tunnel_other_casing:"#b8b8b8",tunnel_minor_casing:"#b8b8b8",tunnel_link_casing:"#b8b8b8",tunnel_medium_casing:"#b8b8b8",tunnel_major_casing:"#b8b8b8",tunnel_highway_casing:"#b8b8b8",tunnel_other:"#d6d6d6",tunnel_minor:"#d6d6d6",tunnel_link:"#d6d6d6",tunnel_medium:"#d6d6d6",tunnel_major:"#d6d6d6",tunnel_highway:"#d6d6d6",transit_pier:"#b8b8b8",buildings:"#e0e0e0",minor_service_casing:"#cccccc",minor_casing:"#cccccc",link_casing:"#cccccc",medium_casing:"#cccccc",major_casing_late:"#cccccc",highway_casing_late:"#cccccc",other:"#e0e0e0",minor_service:"#e0e0e0",minor_a:"#ebebeb",minor_b:"#e0e0e0",link:"#ebebeb",medium:"#ebebeb",major_casing_early:"#cccccc",major:"#ebebeb",highway_casing_early:"#cccccc",highway:"#ebebeb",railway:"#f5f5f5",boundaries:"#5c5c5c",waterway_label:"#7a7a7a",bridges_other_casing:"#cccccc",bridges_minor_casing:"#cccccc",bridges_link_casing:"#cccccc",bridges_medium_casing:"#cccccc",bridges_major_casing:"#cccccc",bridges_highway_casing:"#cccccc",bridges_other:"#e0e0e0",bridges_minor:"#e0e0e0",bridges_link:"#ebebeb",bridges_medium:"#ebebeb",bridges_major:"#ebebeb",bridges_highway:"#ebebeb",roads_label_minor:"#999999",roads_label_minor_halo:"#e0e0e0",roads_label_major:"#8f8f8f",roads_label_major_halo:"#ebebeb",ocean_label:"#7a7a7a",peak_label:"#5c5c5c",subplace_label:"#7a7a7a",subplace_label_halo:"#cccccc",city_circle:"#c2c2c2",city_circle_stroke:"#7a7a7a",city_label:"#474747",city_label_halo:"#cccccc",state_label:"#999999",state_label_halo:"#cccccc",country_label:"#858585"},It={background:"#2b2b2b",earth:"#141414",park_a:"#181818",park_b:"#181818",hospital:"#1d1d1d",industrial:"#101010",school:"#111111",wood_a:"#1a1a1a",wood_b:"#1a1a1a",pedestrian:"#191919",scrub_a:"#1c1c1c",scrub_b:"#1c1c1c",glacier:"#191919",sand:"#161616",beach:"#1f1f1f",aerodrome:"#191919",runway:"#323232",water:"#333333",pier:"#0a0a0a",zoo:"#191919",military:"#121212",tunnel_other_casing:"#101010",tunnel_minor_casing:"#101010",tunnel_link_casing:"#101010",tunnel_medium_casing:"#101010",tunnel_major_casing:"#101010",tunnel_highway_casing:"#101010",tunnel_other:"#292929",tunnel_minor:"#292929",tunnel_link:"#292929",tunnel_medium:"#292929",tunnel_major:"#292929",tunnel_highway:"#292929",transit_pier:"#0a0a0a",buildings:"#0a0a0a",minor_service_casing:"#141414",minor_casing:"#141414",link_casing:"#141414",medium_casing:"#141414",major_casing_late:"#141414",highway_casing_late:"#141414",other:"#1f1f1f",minor_service:"#1f1f1f",minor_a:"#292929",minor_b:"#1f1f1f",link:"#1f1f1f",medium:"#292929",major_casing_early:"#141414",major:"#292929",highway_casing_early:"#141414",highway:"#292929",railway:"#292929",boundaries:"#707070",waterway_label:"#707070",bridges_other_casing:"#141414",bridges_minor_casing:"#141414",bridges_link_casing:"#141414",bridges_medium_casing:"#141414",bridges_major_casing:"#141414",bridges_highway_casing:"#141414",bridges_other:"#1f1f1f",bridges_minor:"#1f1f1f",bridges_link:"#292929",bridges_medium:"#292929",bridges_major:"#292929",bridges_highway:"#292929",roads_label_minor:"#525252",roads_label_minor_halo:"#141414",roads_label_major:"#5c5c5c",roads_label_major_halo:"#141414",ocean_label:"#707070",peak_label:"#707070",subplace_label:"#5c5c5c",subplace_label_halo:"#141414",city_circle:"#000000",city_circle_stroke:"#666666",city_label:"#999999",city_label_halo:"#141414",state_label:"#3d3d3d",state_label_halo:"#141414",country_label:"#707070"},oe={light:Ft,dark:jt,white:Xt,grayscale:Yt,black:It};var ce=c((a,e,t)=>{let r=[];for(let n of a){let i=[];for(let s of n)i.push(s.clone().mult(e).add(t));r.push(i);}return r},"transformGeom"),le=c((a,e)=>{let t=1<<e;return a<0?t+a:a>=t?a%t:a},"wrap"),$e=class $e{constructor(e,t,r){this.tileCache=e,this.maxDataLevel=t,this.levelDiff=r;}dataTilesForBounds(e,t){let r=C(2,e)/C(2,Math.ceil(e)),n=[],i=1,s=this.tileCache.tileSize;if(e<this.levelDiff)i=1/(1<<this.levelDiff-e)*r,n.push({dataTile:{z:0,x:0,y:0},origin:new Point(0,0),scale:i,dim:s*i});else if(e<=this.levelDiff+this.maxDataLevel){let l=1<<this.levelDiff,o=256*r,f=Math.ceil(e)-this.levelDiff,u=Math.floor(t.minX/l/o),m=Math.floor(t.minY/l/o),d=Math.floor(t.maxX/l/o),h=Math.floor(t.maxY/l/o);for(let g=u;g<=d;g++)for(let y=m;y<=h;y++){let _=new Point(g*l*o,y*l*o);n.push({dataTile:{z:f,x:le(g,f),y:le(y,f)},origin:_,scale:r,dim:s*r});}}else {let l=1<<this.levelDiff;i=(1<<Math.ceil(e)-this.maxDataLevel-this.levelDiff)*r;let o=Math.floor(t.minX/l/256/i),f=Math.floor(t.minY/l/256/i),u=Math.floor(t.maxX/l/256/i),m=Math.floor(t.maxY/l/256/i);for(let d=o;d<=u;d++)for(let h=f;h<=m;h++){let g=new Point(d*l*256*i,h*l*256*i);n.push({dataTile:{z:this.maxDataLevel,x:le(d,this.maxDataLevel),y:le(h,this.maxDataLevel)},origin:g,scale:i,dim:s*i});}}return n}dataTileForDisplayTile(e){let t,r=1,n=this.tileCache.tileSize,i;if(e.z<this.levelDiff)t={z:0,x:0,y:0},r=1/(1<<this.levelDiff-e.z),i=new Point(0,0),n=n*r;else if(e.z<=this.levelDiff+this.maxDataLevel){let s=1<<this.levelDiff;t={z:e.z-this.levelDiff,x:Math.floor(e.x/s),y:Math.floor(e.y/s)},i=new Point(t.x*s*256,t.y*s*256);}else {r=1<<e.z-this.maxDataLevel-this.levelDiff;let s=1<<this.levelDiff;t={z:this.maxDataLevel,x:Math.floor(e.x/s/r),y:Math.floor(e.y/s/r)},i=new Point(t.x*s*r*256,t.y*s*r*256),n=n*r;}return {dataTile:t,scale:r,origin:i,dim:n}}getBbox(e,t){return D(this,null,function*(){let r=this.dataTilesForBounds(e,t);return (yield Promise.all(r.map(i=>this.tileCache.get(i.dataTile)))).map((i,s)=>{let l=r[s];return {data:i,z:e,dataTile:l.dataTile,scale:l.scale,dim:l.dim,origin:l.origin}})})}getDisplayTile(e){return D(this,null,function*(){let t=this.dataTileForDisplayTile(e);return {data:yield this.tileCache.get(t.dataTile),z:e.z,dataTile:t.dataTile,scale:t.scale,origin:t.origin,dim:t.dim}})}queryFeatures(e,t,r,n){let i=Math.round(r),s=Math.min(i-this.levelDiff,this.maxDataLevel),l=n/(1<<i-s);return this.tileCache.queryFeatures(e,t,s,l)}};c($e,"View");var Ne=$e,fe=c(a=>{let e=c(r=>{let n=r.levelDiff===void 0?1:r.levelDiff,i=r.maxDataZoom||15,s;if(typeof r.url=="string")new URL(r.url,"http://example.com").pathname.endsWith(".pmtiles")?s=new H(r.url,true):s=new Q(r.url,true);else if(r.url)s=new H(r.url,true);else throw new Error(`Invalid source ${r.url}`);let l=new ee(s,256*1<<n);return new Ne(l,i,n)},"sourceToViews"),t=new Map;if(a.sources)for(let r in a.sources)t.set(r,e(a.sources[r]));else t.set("",e(a));return t},"sourcesToViews");var Nt=c((a,e,t)=>{let n=e/256,i=Math.floor(t.minX/256),s=Math.floor(t.minY/256),l=Math.floor(t.maxX/256),o=Math.floor(t.maxY/256),f=Math.log2(n),u=[];for(let m=i;m<=l;m++){let d=m%(1<<a);for(let h=s;h<=o;h++)u.push({display:Y({z:a,x:d,y:h}),key:Y({z:a-f,x:Math.floor(d/n),y:Math.floor(h/n)})});}return u},"covering"),We=class We{constructor(e,t){this.tree=new Et,this.current=new Map,this.dim=e,this.maxLabeledTiles=t;}hasPrefix(e){for(let t of this.current.keys())if(t.startsWith(e))return  true;return  false}has(e){return this.current.has(e)}size(){return this.current.size}keys(){return this.current.keys()}searchBbox(e,t){let r=new Set;for(let n of this.tree.search(e))n.indexedLabel.order<=t&&r.add(n.indexedLabel);return r}searchLabel(e,t){let r=new Set;for(let n of e.bboxes)for(let i of this.tree.search(n))i.indexedLabel.order<=t&&r.add(i.indexedLabel);return r}bboxCollides(e,t){for(let r of this.tree.search(e))if(r.indexedLabel.order<=t)return  true;return  false}labelCollides(e,t){for(let r of e.bboxes)for(let n of this.tree.search(r))if(n.indexedLabel.order<=t)return  true;return  false}deduplicationCollides(e){if(!e.deduplicationKey||!e.deduplicationDistance)return  false;let t=e.deduplicationDistance,r={minX:e.anchor.x-t,minY:e.anchor.y-t,maxX:e.anchor.x+t,maxY:e.anchor.y+t};for(let n of this.tree.search(r))if(n.indexedLabel.deduplicationKey===e.deduplicationKey&&n.indexedLabel.anchor.dist(e.anchor)<t)return  true;return  false}makeEntry(e){this.current.get(e)&&console.log("consistency error 1");let t=new Set;this.current.set(e,t);}insert(e,t,r){let n={anchor:e.anchor,bboxes:e.bboxes,draw:e.draw,order:t,tileKey:r,deduplicationKey:e.deduplicationKey,deduplicationDistance:e.deduplicationDistance},i=this.current.get(r);if(!i){let o=new Set;this.current.set(r,o),i=o;}i.add(n);let s=false,l=false;for(let o of e.bboxes)this.tree.insert({minX:o.minX,minY:o.minY,maxX:o.maxX,maxY:o.maxY,indexedLabel:n}),o.minX<0&&(s=true),o.maxX>this.dim&&(l=true);if(s||l){let o=s?this.dim:-this.dim,f=[];for(let d of e.bboxes)f.push({minX:d.minX+o,minY:d.minY,maxX:d.maxX+o,maxY:d.maxY});let u={anchor:new Point(e.anchor.x+o,e.anchor.y),bboxes:f,draw:e.draw,order:t,tileKey:r},m=this.current.get(r);m&&m.add(u);for(let d of f)this.tree.insert({minX:d.minX,minY:d.minY,maxX:d.maxX,maxY:d.maxY,indexedLabel:u});}}pruneOrNoop(e){let t=e.split(":"),r,n=0,i=0;for(let s of this.current.keys()){let l=s.split(":");if(l[3]===t[3]){i++;let o=Math.sqrt(C(+l[0]-+t[0],2)+C(+l[1]-+t[1],2));o>n&&(n=o,r=s);}r&&i>this.maxLabeledTiles&&this.pruneKey(r);}}pruneKey(e){let t=this.current.get(e);if(!t)return;let r=[];for(let n of this.tree.all())t.has(n.indexedLabel)&&r.push(n);for(let n of r)this.tree.remove(n);this.current.delete(e);}removeLabel(e){let t=[];for(let n of this.tree.all())e===n.indexedLabel&&t.push(n);for(let n of t)this.tree.remove(n);let r=this.current.get(e.tileKey);r&&r.delete(e);}};c(We,"Index");var Je=We,He=class He{constructor(e,t,r,n,i){this.index=new Je(256*1<<e,n),this.z=e,this.scratch=t,this.labelRules=r,this.callback=i;}layout(e){let t=performance.now(),r=new Set;for(let[i,s]of e)for(let l of s){let o=`${Y(l.dataTile)}:${i}`;this.index.has(o)||(this.index.makeEntry(o),r.add(o));}let n=new Set;for(let[i,s]of this.labelRules.entries()){if(s.visible===false||s.minzoom&&this.z<s.minzoom||s.maxzoom&&this.z>s.maxzoom)continue;let l=s.dataSource||"",o=e.get(l);if(o)for(let f of o){let u=`${Y(f.dataTile)}:${l}`;if(!r.has(u))continue;let m=f.data.get(s.dataLayer);if(m===void 0)continue;let d=m;s.sort&&d.sort((g,y)=>s.sort?s.sort(g.props,y.props):0);let h={index:this.index,zoom:this.z,scratch:this.scratch,order:i,overzoom:this.z-f.dataTile.z};for(let g of d){if(s.filter&&!s.filter(this.z,g))continue;let y=ce(g.geom,f.scale,f.origin),_=s.symbolizer.place(h,y,g);if(_)for(let k of _){let p=false;if(!(k.deduplicationKey&&this.index.deduplicationCollides(k))){if(this.index.labelCollides(k,1/0)){if(!this.index.labelCollides(k,i)){let x=this.index.searchLabel(k,1/0);for(let A of x){this.index.removeLabel(A);for(let b of A.bboxes)this.findInvalidatedTiles(n,f.dim,b,u);}this.index.insert(k,i,u),p=true;}}else this.index.insert(k,i,u),p=true;if(p)for(let x of k.bboxes)(x.maxX>f.origin.x+f.dim||x.minX<f.origin.x||x.minY<f.origin.y||x.maxY>f.origin.y+f.dim)&&this.findInvalidatedTiles(n,f.dim,x,u);}}}}}for(let i of r)this.index.pruneOrNoop(i);return n.size>0&&this.callback&&this.callback(n),performance.now()-t}findInvalidatedTiles(e,t,r,n){let i=Nt(this.z,t,r);for(let s of i)s.key!==n&&this.index.hasPrefix(s.key)&&e.add(s.display);}add(e){let t=true;for(let[n,i]of e)for(let s of i)this.index.has(`${Y(s.dataTile)}:${n}`)||(t=false);return t?0:this.layout(e)}};c(He,"Labeler");var V=He,Ve=class Ve{constructor(e,t,r,n){this.labelers=new Map,this.scratch=e,this.labelRules=t,this.maxLabeledTiles=r,this.callback=n;}add(e,t){let r=this.labelers.get(e);return r||(r=new V(e,this.scratch,this.labelRules,this.maxLabeledTiles,this.callback),this.labelers.set(e,r)),r.add(t)}getIndex(e){let t=this.labelers.get(e);if(t)return t.index}};c(Ve,"Labelers");var Z=Ve;function ue(a,e,t,r,n,i,s,l,o){let f=performance.now();a.save(),a.miterLimit=2;for(let u of n){if(u.minzoom&&e<u.minzoom||u.maxzoom&&e>u.maxzoom)continue;let m=t.get(u.dataSource||"");if(m)for(let d of m){let h=d.data.get(u.dataLayer);if(h===void 0)continue;u.symbolizer.before&&u.symbolizer.before(a,d.z);let g=d.origin,y=d.dim,_=d.scale;if(a.save(),l){a.beginPath();let k=Math.max(g.x-s.x,i.minX-s.x),p=Math.max(g.y-s.y,i.minY-s.y),x=Math.min(g.x-s.x+y,i.maxX-s.x),A=Math.min(g.y-s.y+y,i.maxY-s.y);a.rect(k,p,x-k,A-p),a.clip();}a.translate(g.x-s.x,g.y-s.y);for(let k of h){let p=k.geom,x=k.bbox;x.maxX*_+g.x<i.minX||x.minX*_+g.x>i.maxX||x.minY*_+g.y>i.maxY||x.maxY*_+g.y<i.minY||u.filter&&!u.filter(d.z,k)||(_!==1&&(p=ce(p,_,new Point(0,0))),u.symbolizer.draw(a,p,d.z,k));}a.restore();}}if(l&&(a.beginPath(),a.rect(i.minX-s.x,i.minY-s.y,i.maxX-i.minX,i.maxY-i.minY),a.clip()),r){let u=r.searchBbox(i,1/0);for(let m of u)if(a.save(),a.translate(m.anchor.x-s.x,m.anchor.y-s.y),m.draw(a),a.restore(),o){a.lineWidth=.5,a.strokeStyle=o,a.fillStyle=o,a.globalAlpha=1,a.fillRect(m.anchor.x-s.x-2,m.anchor.y-s.y-2,4,4);for(let d of m.bboxes)a.strokeRect(d.minX-s.x,d.minY-s.y,d.maxX-d.minX,d.maxY-d.minY);}}return a.restore(),performance.now()-f}c(ue,"paint");var K=6378137,ft=85.0511287798,j=K*Math.PI,mt=c(a=>{let e=Math.PI/180,t=Math.max(Math.min(ft,a.y),-85.0511287798),r=Math.sin(t*e);return new Point(K*a.x*e,K*Math.log((1+r)/(1-r))/2)},"project"),Jt=c(a=>{let e=180/Math.PI;return {lat:(2*Math.atan(Math.exp(a.y/K))-Math.PI/2)*e,lng:a.x*e/K}},"unproject"),Wt=c((a,e)=>t=>{let r=mt(t);return new Point((r.x+j)/(j*2),1-(r.y+j)/(j*2)).mult(C(2,e)*256).sub(a)},"instancedProject"),Ht=c((a,e)=>t=>{let r=new Point(t.x,t.y).add(a).div(C(2,e)*256),n=new Point(r.x*(j*2)-j,(1-r.y)*(j*2)-j);return Jt(n)},"instancedUnproject"),ut=c((a,e)=>{let t=e*(360/a);return Math.log2(t/256)},"getZoom"),Ze=class Ze{constructor(e){if(e.theme){let t=oe[e.theme];this.paintRules=ae(t),this.labelRules=se(t),this.backgroundColor=t.background;}else this.paintRules=e.paintRules||[],this.labelRules=e.labelRules||[],this.backgroundColor=e.backgroundColor;this.views=fe(e),this.debug=e.debug||"";}drawContext(e,t,r,n,i){return D(this,null,function*(){let s=mt(n),o=new Point((s.x+j)/(j*2),1-(s.y+j)/(j*2)).clone().mult(C(2,i)*256).sub(new Point(t/2,r/2)),f={minX:o.x,minY:o.y,maxX:o.x+t,maxY:o.y+r},u=[];for(let[p,x]of this.views){let A=x.getBbox(i,f);u.push({key:p,promise:A});}let m=yield Promise.all(u.map(p=>p.promise.then(x=>({status:"fulfilled",value:x,key:p.key}),x=>({status:"rejected",value:[],reason:x,key:p.key})))),d=new Map;for(let p of m)p.status==="fulfilled"&&d.set(p.key,p.value);let h=performance.now(),g=new V(i,e,this.labelRules,16,void 0);g.add(d);this.backgroundColor&&(e.save(),e.fillStyle=this.backgroundColor,e.fillRect(0,0,t,r),e.restore());let _=this.paintRules;ue(e,i,d,g.index,_,f,o,true,this.debug);if(this.debug){e.save(),e.translate(-o.x,-o.y),e.strokeStyle=this.debug,e.fillStyle=this.debug,e.font="12px sans-serif";let p=0;for(let[x,A]of d){for(let b of A){e.strokeRect(b.origin.x,b.origin.y,b.dim,b.dim);let v=b.dataTile;e.fillText(`${x+(x?" ":"")+v.z} ${v.x} ${v.y}`,b.origin.x+4,b.origin.y+14*(1+p));}p++;}e.restore();}return {elapsed:performance.now()-h,project:Wt(o,i),unproject:Ht(o,i)}})}drawCanvas(i,s,l){return D(this,arguments,function*(e,t,r,n={}){let o=window.devicePixelRatio,f=e.clientWidth,u=e.clientHeight;e.width===f*o&&e.height===u*o||(e.width=f*o,e.height=u*o),n.lang&&(e.lang=n.lang);let m=e.getContext("2d");if(!m){console.error("Failed to initialize canvas2d context.");return}return m.setTransform(o,0,0,o,0,0),this.drawContext(m,f,u,t,r)})}drawContextBounds(e,t,r,n,i){return D(this,null,function*(){let s=r.x-t.x,l=new Point((t.x+r.x)/2,(t.y+r.y)/2);return this.drawContext(e,n,i,l,ut(s,n))})}drawCanvasBounds(s,l,o,f){return D(this,arguments,function*(e,t,r,n,i={}){let u=r.x-t.x,m=new Point((t.x+r.x)/2,(t.y+r.y)/2);return this.drawCanvas(e,m,ut(u,n),i)})}};c(Ze,"Static");var dt=Ze;var Zt=c(a=>new Promise(e=>{setTimeout(()=>{e();},a);}),"timer"),Kt=c(a=>a.then(e=>({status:"fulfilled",value:e}),e=>({status:"rejected",reason:e})),"reflect"),Pn=c((a={})=>{let t=class t extends L.GridLayer{constructor(n={}){if(n.noWrap&&!n.bounds&&(n.bounds=[[-90,-180],[90,180]]),n.attribution==null&&(n.attribution='<a href="https://protomaps.com">Protomaps</a> \xA9 <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'),super(n),n.theme){let s=oe[n.theme];this.paintRules=ae(s),this.labelRules=se(s),this.backgroundColor=s.background;}else this.paintRules=n.paintRules||[],this.labelRules=n.labelRules||[],this.backgroundColor=n.backgroundColor;this.lastRequestedZ=void 0,this.tasks=n.tasks||[],this.views=fe(n),this.debug=n.debug;let i=document.createElement("canvas").getContext("2d");this.scratch=i,this.onTilesInvalidated=s=>{for(let l of s)this.rerenderTile(l);},this.labelers=new Z(this.scratch,this.labelRules,16,this.onTilesInvalidated),this.tileSize=256*window.devicePixelRatio,this.tileDelay=n.tileDelay||3,this.lang=n.lang;}renderTile(n,i,s,l=()=>{}){return D(this,null,function*(){this.lastRequestedZ=n.z;let o=[];for(let[w,S]of this.views){let de=S.getDisplayTile(n);o.push({key:w,promise:de});}let f=yield Promise.all(o.map(w=>w.promise.then(S=>({status:"fulfilled",value:S,key:w.key}),S=>({status:"rejected",reason:S,key:w.key})))),u=new Map;for(let w of f)w.status==="fulfilled"?u.set(w.key,[w.value]):w.reason.name==="AbortError"||console.error(w.reason);if(i.key!==s||this.lastRequestedZ!==n.z||(yield Promise.all(this.tasks.map(Kt)),i.key!==s)||this.lastRequestedZ!==n.z)return;let m=this.labelers.add(n.z,u);if(i.key!==s||this.lastRequestedZ!==n.z)return;let d=this.labelers.getIndex(n.z);if(!this._map)return;let h=this._map.getCenter().wrap(),g=this._getTiledPixelBounds(h),_=this._pxBoundsToTileRange(g).getCenter(),k=n.distanceTo(_)*this.tileDelay;if(yield Zt(k),i.key!==s||this.lastRequestedZ!==n.z)return;let p=16,x={minX:256*n.x-p,minY:256*n.y-p,maxX:256*(n.x+1)+p,maxY:256*(n.y+1)+p},A=new Point(256*n.x,256*n.y);i.width=this.tileSize,i.height=this.tileSize;let b=i.getContext("2d");if(!b){console.error("Failed to get Canvas context");return}b.setTransform(this.tileSize/256,0,0,this.tileSize/256,0,0),b.clearRect(0,0,256,256),this.backgroundColor&&(b.save(),b.fillStyle=this.backgroundColor,b.fillRect(0,0,256,256),b.restore());let v=0,z=this.paintRules;if(v=ue(b,n.z,u,this.xray?null:d,z,x,A,false,this.debug),this.debug){b.save(),b.fillStyle=this.debug,b.font="600 12px sans-serif",b.fillText(`${n.z} ${n.x} ${n.y}`,4,14),b.font="12px sans-serif";let w=28;for(let[S,de]of u){let me=de[0].dataTile;b.fillText(`${S+(S?" ":"")+me.z} ${me.x} ${me.y}`,4,w),w+=14;}b.font="600 10px sans-serif",v>8&&(b.fillText(`${v.toFixed()} ms paint`,4,w),w+=14),m>8&&b.fillText(`${m.toFixed()} ms layout`,4,w),b.strokeStyle=this.debug,b.lineWidth=.5,b.beginPath(),b.moveTo(0,0),b.lineTo(0,256),b.stroke(),b.lineWidth=.5,b.beginPath(),b.moveTo(0,0),b.lineTo(256,0),b.stroke(),b.restore();}l();})}rerenderTile(n){for(let i in this._tiles){let s=this._wrapCoords(this._keyToTileCoords(i));n===this._tileCoordsToKey(s)&&this.renderTile(s,this._tiles[i].el,n);}}queryTileFeaturesDebug(n,i,s=16){let l=new Map;for(let[o,f]of this.views)l.set(o,f.queryFeatures(n,i,this._map.getZoom(),s));return l}clearLayout(){this.labelers=new Z(this.scratch,this.labelRules,16,this.onTilesInvalidated);}rerenderTiles(){for(let n in this._tiles){let i=this._wrapCoords(this._keyToTileCoords(n)),s=this._tileCoordsToKey(i);this.renderTile(i,this._tiles[n].el,s);}}createTile(n,i){let s=L.DomUtil.create("canvas","leaflet-tile");s.lang=this.lang;let l=this._tileCoordsToKey(n);return s.key=l,this.renderTile(n,s,l,()=>{i(void 0,s);}),s}_removeTile(n){let i=this._tiles[n];i&&(i.el.removed=true,i.el.key=void 0,L.DomUtil.removeClass(i.el,"leaflet-tile-loaded"),i.el.width=i.el.height=0,L.DomUtil.remove(i.el),delete this._tiles[n],this.fire("tileunload",{tile:i.el,coords:this._keyToTileCoords(n)}));}};c(t,"LeafletLayer");let e=t;return new e(a)},"leafletLayer");var Sn=c((a,e,t)=>{let r=new FontFace(a,`url(${e})`,{weight:t});return document.fonts.add(r),r.load()},"Font"),bt=c(a=>D(void 0,null,function*(){return new Promise((e,t)=>{let r=new Image;r.onload=()=>e(r),r.onerror=()=>t("Invalid SVG"),r.src=a;})}),"mkimg"),Ut=`
+var pt=Object.defineProperty;var C=Math.pow;var c=(a,e)=>pt(a,"name",{value:e,configurable:true});var D=(a,e,t)=>new Promise((r,n)=>{var i=o=>{try{l(t.next(o));}catch(f){n(f);}},s=o=>{try{l(t.throw(o));}catch(f){n(f);}},l=o=>o.done?r(o.value):Promise.resolve(o.value).then(i,s);l((t=t.apply(a,e)).next());});var be=class be{constructor(e,t){this.str=e!=null?e:t,this.perFeature=typeof this.str=="function"&&this.str.length===2;}get(e,t){return typeof this.str=="function"?this.str(e,t):this.str}};c(be,"StringAttr");var O=be,he=class he{constructor(e,t=1){this.value=e!=null?e:t,this.perFeature=typeof this.value=="function"&&this.value.length===2;}get(e,t){return typeof this.value=="function"?this.value(e,t):this.value}};c(he,"NumberAttr");var T=he,pe=class pe{constructor(e){var t;this.labelProps=(t=e==null?void 0:e.labelProps)!=null?t:["name"],this.textTransform=e==null?void 0:e.textTransform;}get(e,t){let r,n;typeof this.labelProps=="function"?n=this.labelProps(e,t):n=this.labelProps;for(let s of n)if(Object.prototype.hasOwnProperty.call(t.props,s)&&typeof t.props[s]=="string"){r=t.props[s];break}let i;return typeof this.textTransform=="function"?i=this.textTransform(e,t):i=this.textTransform,r&&i==="uppercase"?r=r.toUpperCase():r&&i==="lowercase"?r=r.toLowerCase():r&&i==="capitalize"&&(r=r.toLowerCase().split(" ").map(o=>o[0].toUpperCase()+o.slice(1)).join(" ")),r}};c(pe,"TextAttr");var E=pe,ge=class ge{constructor(e){var t,r;e!=null&&e.font?this.font=e.font:(this.family=(t=e==null?void 0:e.fontFamily)!=null?t:"sans-serif",this.size=(r=e==null?void 0:e.fontSize)!=null?r:12,this.weight=e==null?void 0:e.fontWeight,this.style=e==null?void 0:e.fontStyle);}get(e,t){if(this.font)return typeof this.font=="function"?this.font(e,t):this.font;let r="";this.style&&(typeof this.style=="function"?r=`${this.style(e,t)} `:r=`${this.style} `);let n="";this.weight&&(typeof this.weight=="function"?n=`${this.weight(e,t)} `:n=`${this.weight} `);let i;typeof this.size=="function"?i=this.size(e,t):i=this.size;let s;return typeof this.family=="function"?s=this.family(e,t):s=this.family,`${r}${n}${i}px ${s}`}};c(ge,"FontAttr");var N=ge,ye=class ye{constructor(e,t=[]){this.value=e!=null?e:t,this.perFeature=typeof this.value=="function"&&this.value.length===2;}get(e,t){return typeof this.value=="function"?this.value(e,t):this.value}};c(ye,"ArrayAttr");var q=ye;var gt=c((a,e,t)=>{let r=[],n,i,s,l=0,o=0,f=0,u=0,m=0,d=0,h=0,g=0,y=0,_=0,k=0,p=0;if(a.length<2)return [];if(a.length===2)return f=Math.sqrt(C(a[1].x-a[0].x,2)+C(a[1].y-a[0].y,2)),[{length:f,beginIndex:0,beginDistance:0,endIndex:2,endDistance:f}];for(u=Math.sqrt(C(a[1].x-a[0].x,2)+C(a[1].y-a[0].y,2)),l=1,o=a.length-1;l<o;l++)n=a[l-1],i=a[l],s=a[l+1],d=i.x-n.x,h=i.y-n.y,g=s.x-i.x,y=s.y-i.y,m=Math.sqrt(g*g+y*y),f+=u,_=Math.acos((d*g+h*y)/(u*m)),(_>e||f-p>t)&&(r.push({length:f-p,beginDistance:p,beginIndex:k,endIndex:l+1,endDistance:f}),k=l,p=f),u=m;return l-k>0&&r.push({length:f-p+m,beginIndex:k,beginDistance:p,endIndex:l+1,endDistance:f+m}),r},"linelabel");function Ue(a,e,t,r){let n=[];for(let i of a){let s=gt(i,Math.PI/45,e);for(let l of s)if(l.length>=e+r){let o=new Point(i[l.beginIndex].x,i[l.beginIndex].y),f=i[l.endIndex-1],u=new Point((f.x-o.x)/l.length,(f.y-o.y)/l.length);for(let m=r;m<l.length-e;m+=t)n.push({start:o.add(u.mult(m)),end:o.add(u.mult(m+e))});}}return n}c(Ue,"simpleLabel");function Ge(a,e,t,r){let n=e.x-a.x,i=e.y-a.y,s=Math.sqrt(C(e.x-a.x,2)+C(e.y-a.y,2)),l=[];for(let o=0;o<t+r;o+=2*r){let f=o*1/s;l.push({x:a.x+f*n,y:a.y+f*i});}return l}c(Ge,"lineCells");function xe(a,e){if(a.length<=e)return [a];let t=e-1,r=a.lastIndexOf(" ",t),n=a.indexOf(" ",t);if(r===-1&&n===-1)return [a];let i,s;return n===-1||r>=0&&t-r<n-t?(i=a.substring(0,r),s=a.substring(r+1,a.length)):(i=a.substring(0,n),s=a.substring(n+1,a.length)),[i,...xe(s,e)]}c(xe,"linebreak");var rt=(r=>(r[r.Point=1]="Point",r[r.Line=2]="Line",r[r.Polygon=3]="Polygon",r))(rt||{});function Y(a){return `${a.x}:${a.y}:${a.z}`}c(Y,"toIndex");var kt=c((a,e,t)=>{a.pos=e;let r=a.readVarint()+a.pos,n=1,i=0,s=0,l=0,o=1/0,f=-1/0,u=1/0,m=-1/0,d=[],h=[];for(;a.pos<r;){if(i<=0){let g=a.readVarint();n=g&7,i=g>>3;}if(i--,n===1||n===2)s+=a.readSVarint()*t,l+=a.readSVarint()*t,s<o&&(o=s),s>f&&(f=s),l<u&&(u=l),l>m&&(m=l),n===1&&(h.length>0&&d.push(h),h=[]),h.push(new Point(s,l));else if(n===7)h&&h.push(h[0].clone());else throw new Error(`unknown command ${n}`)}return h&&d.push(h),{geom:d,bbox:{minX:o,minY:u,maxX:f,maxY:m}}},"loadGeomAndBbox");function nt(a,e){let t=new VectorTile(new Pbf(a)),r=new Map;for(let[n,i]of Object.entries(t.layers)){let s=[],l=i;for(let o=0;o<l.length;o++){let f=kt(l.feature(o)._pbf,l.feature(o)._geometry,e/l.extent),u=0;for(let m of f.geom)u+=m.length;s.push({id:l.feature(o).id,geomType:l.feature(o).type,geom:f.geom,numVertices:u,bbox:f.bbox,props:l.feature(o).properties});}r.set(n,s);}return r}c(nt,"parseTile");var we=class we{constructor(e,t){typeof e=="string"?this.p=new distExports.PMTiles(e):this.p=e,this.zoomaborts=[],this.shouldCancelZooms=t;}get(e,t){return D(this,null,function*(){this.shouldCancelZooms&&(this.zoomaborts=this.zoomaborts.filter(s=>s.z!==e.z?(s.controller.abort(),false):true));let r=new AbortController;this.zoomaborts.push({z:e.z,controller:r});let n=r.signal,i=yield this.p.getZxy(e.z,e.x,e.y,n);return i?nt(i.data,t):new Map})}};c(we,"PmtilesSource");var H=we,ke=class ke{constructor(e,t){this.url=e,this.zoomaborts=[],this.shouldCancelZooms=t;}get(e,t){return D(this,null,function*(){this.shouldCancelZooms&&(this.zoomaborts=this.zoomaborts.filter(s=>s.z!==e.z?(s.controller.abort(),false):true));let r=this.url.replace("{z}",e.z.toString()).replace("{x}",e.x.toString()).replace("{y}",e.y.toString()),n=new AbortController;this.zoomaborts.push({z:e.z,controller:n});let i=n.signal;return new Promise((s,l)=>{fetch(r,{signal:i}).then(o=>o.arrayBuffer()).then(o=>{let f=nt(o,t);s(f);}).catch(o=>{l(o);});})})}};c(ke,"ZxySource");var Q=ke,_e=6378137,Qe=85.0511287798,U=_e*Math.PI,zt=c(a=>{let e=Math.PI/180,t=Math.max(Math.min(Qe,a[0]),-Qe),r=Math.sin(t*e);return new Point(_e*a[1]*e,_e*Math.log((1+r)/(1-r))/2)},"project");function et(a){return a*a}c(et,"sqr");function G(a,e){return et(a.x-e.x)+et(a.y-e.y)}c(G,"dist2");function Tt(a,e,t){let r=G(e,t);if(r===0)return G(a,e);let n=((a.x-e.x)*(t.x-e.x)+(a.y-e.y)*(t.y-e.y))/r;return n=Math.max(0,Math.min(1,n)),G(a,new Point(e.x+n*(t.x-e.x),e.y+n*(t.y-e.y)))}c(Tt,"distToSegmentSquared");function tt(a,e){let t=false;for(let r=0,n=e.length-1;r<e.length;n=r++){let i=e[r].x,s=e[r].y,l=e[n].x,o=e[n].y;s>a.y!=o>a.y&&a.x<(l-i)*(a.y-s)/(o-s)+i&&(t=!t);}return t}c(tt,"isInRing");function Pt(a){let e=0;for(let t=0;t<a.length;t++){let r=(t+1)%a.length;e+=a[t].x*a[r].y,e-=a[r].x*a[t].y;}return e<0}c(Pt,"isCcw");function Lt(a,e){let t=false;for(let r of e)if(Pt(r))tt(a,r)&&(t=false);else {if(t)return  true;tt(a,r)&&(t=true);}return t}c(Lt,"pointInPolygon");function vt(a,e){let t=1/0;for(let r of e){let n=Math.sqrt(G(a,r[0]));n<t&&(t=n);}return t}c(vt,"pointMinDistToPoints");function Ct(a,e){let t=1/0;for(let r of e)for(let n=0;n<r.length-1;n++){let i=Math.sqrt(Tt(a,r[n],r[n+1]));i<t&&(t=i);}return t}c(Ct,"pointMinDistToLines");var ze=class ze{constructor(e,t){this.source=e,this.cache=new Map,this.inflight=new Map,this.tileSize=t;}get(e){return D(this,null,function*(){let t=Y(e);return new Promise((r,n)=>{let i=this.cache.get(t);if(i)i.used=performance.now(),r(i.data);else {let s=this.inflight.get(t);s?s.push({resolve:r,reject:n}):(this.inflight.set(t,[]),this.source.get(e,this.tileSize).then(l=>{this.cache.set(t,{used:performance.now(),data:l});let o=this.inflight.get(t);if(o)for(let f of o)f.resolve(l);if(this.inflight.delete(t),r(l),this.cache.size>=64){let f=1/0,u;this.cache.forEach((m,d)=>{m.used<f&&(f=m.used,u=d);}),u&&this.cache.delete(u);}}).catch(l=>{let o=this.inflight.get(t);if(o)for(let f of o)f.reject(l);this.inflight.delete(t),n(l);}));}})})}queryFeatures(e,t,r,n){let i=zt([t,e]),s=new Point((i.x+U)/(U*2),1-(i.y+U)/(U*2));s.x>1&&(s.x=s.x-Math.floor(s.x));let l=s.mult(1<<r),o=Math.floor(l.x),f=Math.floor(l.y),u=Y({z:r,x:o,y:f}),m=[],d=this.cache.get(u);if(d){let h=new Point((l.x-o)*this.tileSize,(l.y-f)*this.tileSize);for(let[g,y]of d.data.entries())for(let _ of y)_.geomType===1?vt(h,_.geom)<n&&m.push({feature:_,layerName:g}):_.geomType===2?Ct(h,_.geom)<n&&m.push({feature:_,layerName:g}):Lt(h,_.geom)&&m.push({feature:_,layerName:g});}return m}};c(ze,"TileCache");var ee=ze;var St=(r=>(r[r.Left=1]="Left",r[r.Center=2]="Center",r[r.Right=3]="Right",r))(St||{}),At=(o=>(o[o.N=1]="N",o[o.Ne=2]="Ne",o[o.E=3]="E",o[o.Se=4]="Se",o[o.S=5]="S",o[o.Sw=6]="Sw",o[o.W=7]="W",o[o.Nw=8]="Nw",o))(At||{}),zr=c((a,e,t)=>{let r=document.createElement("canvas"),n=r.getContext("2d");return r.width=a,r.height=e,n!==null&&t(r,n),r},"createPattern"),ve=class ve{constructor(e){var t;this.pattern=e.pattern,this.fill=new O(e.fill,"black"),this.opacity=new T(e.opacity,1),this.stroke=new O(e.stroke,"black"),this.width=new T(e.width,0),this.perFeature=(t=this.fill.perFeature||this.opacity.perFeature||this.stroke.perFeature||this.width.perFeature||e.perFeature)!=null?t:false,this.doStroke=false;}before(e,t){if(!this.perFeature){e.globalAlpha=this.opacity.get(t),e.fillStyle=this.fill.get(t),e.strokeStyle=this.stroke.get(t);let r=this.width.get(t);r>0&&(this.doStroke=true),e.lineWidth=r;}if(this.pattern){let r=e.createPattern(this.pattern,"repeat");r&&(e.fillStyle=r);}}draw(e,t,r,n){let i=false;if(this.perFeature){e.globalAlpha=this.opacity.get(r,n),e.fillStyle=this.fill.get(r,n);let l=this.width.get(r,n);l&&(i=true,e.strokeStyle=this.stroke.get(r,n),e.lineWidth=l);}let s=c(()=>{e.fill(),(i||this.doStroke)&&e.stroke();},"drawPath");e.beginPath();for(let l of t)for(let o=0;o<l.length;o++){let f=l[o];o===0?e.moveTo(f.x,f.y):e.lineTo(f.x,f.y);}s();}};c(ve,"PolygonSymbolizer");var P=ve;function Tr(a,e){return t=>{let r=t-a;return r>=0&&r<e.length?e[r]:0}}c(Tr,"arr");function Dt(a,e){let t=0;for(;e[t+1][0]<a;)t++;return t}c(Dt,"getStopIndex");function Ot(a,e,t){return a*(t-e)+e}c(Ot,"interpolate");function Mt(a,e,t,r){let n=r[e+1][0]-r[e][0],i=a-r[e][0];return n===0?0:t===1?i/n:(C(t,i)-1)/(C(t,n)-1)}c(Mt,"computeInterpolationFactor");function F(a,e){return t=>{if(e.length<1)return 0;if(t<=e[0][0])return e[0][1];if(t>=e[e.length-1][0])return e[e.length-1][1];let r=Dt(t,e),n=Mt(t,r,a,e);return Ot(n,e[r][1],e[r+1][1])}}c(F,"exp");function Pr(a,e){return t=>{if(e.length<1)return 0;let r=a;for(let n=0;n<e.length;n++)t>=e[n][0]&&(r=e[n][1]);return r}}c(Pr,"step");function Le(a){return F(1,a)}c(Le,"linear");var Ce=class Ce{constructor(e){var t;this.color=new O(e.color,"black"),this.width=new T(e.width),this.opacity=new T(e.opacity),this.dash=e.dash?new q(e.dash):null,this.dashColor=new O(e.dashColor,"black"),this.dashWidth=new T(e.dashWidth,1),this.lineCap=new O(e.lineCap,"butt"),this.lineJoin=new O(e.lineJoin,"miter"),this.skip=false,this.perFeature=!!((t=this.dash)!=null&&t.perFeature||this.color.perFeature||this.opacity.perFeature||this.width.perFeature||this.lineCap.perFeature||this.lineJoin.perFeature||e.perFeature);}before(e,t){this.perFeature||(e.strokeStyle=this.color.get(t),e.lineWidth=this.width.get(t),e.globalAlpha=this.opacity.get(t),e.lineCap=this.lineCap.get(t),e.lineJoin=this.lineJoin.get(t));}draw(e,t,r,n){if(this.skip)return;let i=c(()=>{this.perFeature&&(e.globalAlpha=this.opacity.get(r,n),e.lineCap=this.lineCap.get(r,n),e.lineJoin=this.lineJoin.get(r,n)),this.dash?(e.save(),this.perFeature?(e.lineWidth=this.dashWidth.get(r,n),e.strokeStyle=this.dashColor.get(r,n),e.setLineDash(this.dash.get(r,n))):e.setLineDash(this.dash.get(r)),e.stroke(),e.restore()):(e.save(),this.perFeature&&(e.lineWidth=this.width.get(r,n),e.strokeStyle=this.color.get(r,n)),e.stroke(),e.restore());},"strokePath");e.beginPath();for(let s of t)for(let l=0;l<s.length;l++){let o=s[l];l===0?e.moveTo(o.x,o.y):e.lineTo(o.x,o.y);}i();}};c(Ce,"LineSymbolizer");var M$1=Ce,Se=class Se{constructor(e){this.name=e.name,this.sheet=e.sheet,this.dpr=window.devicePixelRatio;}place(e,t,r){let i=new Point(t[0][0].x,t[0][0].y),s=this.sheet.get(this.name),l=s.w/this.dpr,o=s.h/this.dpr,f={minX:i.x-l/2,minY:i.y-o/2,maxX:i.x+l/2,maxY:i.y+o/2};return [{anchor:i,bboxes:[f],draw:c(m=>{m.globalAlpha=1,m.drawImage(this.sheet.canvas,s.x,s.y,s.w,s.h,-s.w/2/this.dpr,-s.h/2/this.dpr,s.w/2,s.h/2);},"draw")}]}};c(Se,"IconSymbolizer");var it=Se,Ae=class Ae{constructor(e){this.radius=new T(e.radius,3),this.fill=new O(e.fill,"black"),this.stroke=new O(e.stroke,"white"),this.width=new T(e.width,0),this.opacity=new T(e.opacity);}draw(e,t,r,n){e.globalAlpha=this.opacity.get(r,n);let i=this.radius.get(r,n),s=this.width.get(r,n);s>0&&(e.strokeStyle=this.stroke.get(r,n),e.lineWidth=s,e.beginPath(),e.arc(t[0][0].x,t[0][0].y,i+s/2,0,2*Math.PI),e.stroke()),e.fillStyle=this.fill.get(r,n),e.beginPath(),e.arc(t[0][0].x,t[0][0].y,i,0,2*Math.PI),e.fill();}place(e,t,r){let i=new Point(t[0][0].x,t[0][0].y),s=this.radius.get(e.zoom,r),l={minX:i.x-s,minY:i.y-s,maxX:i.x+s,maxY:i.y+s};return [{anchor:i,bboxes:[l],draw:c(f=>{this.draw(f,[[new Point(0,0)]],e.zoom,r);},"draw")}]}};c(Ae,"CircleSymbolizer");var te=Ae,De=class De{constructor(e){this.font=new N(e),this.text=new E(e),this.fill=new O(e.fill,"black"),this.background=new O(e.background,"white"),this.padding=new T(e.padding,0);}place(e,t,r){let n=this.text.get(e.zoom,r);if(!n)return;let i=this.font.get(e.zoom,r);e.scratch.font=i;let s=e.scratch.measureText(n),l=s.width,o=s.actualBoundingBoxAscent,f=s.actualBoundingBoxDescent,m=new Point(t[0][0].x,t[0][0].y),d=this.padding.get(e.zoom,r),h={minX:m.x-l/2-d,minY:m.y-o-d,maxX:m.x+l/2+d,maxY:m.y+f+d};return [{anchor:m,bboxes:[h],draw:c(y=>{y.globalAlpha=1,y.fillStyle=this.background.get(e.zoom,r),y.fillRect(-l/2-d,-o-d,l+2*d,o+f+2*d),y.fillStyle=this.fill.get(e.zoom,r),y.font=i,y.fillText(n,-l/2,0);},"draw")}]}};c(De,"ShieldSymbolizer");var at=De,Oe=class Oe{constructor(e){this.list=e;}place(e,t,r){let n=this.list[0].place(e,t,r);if(!n)return;let i=n[0],s=i.anchor,l=i.bboxes[0],o=l.maxY-l.minY,f=[{draw:i.draw,translate:{x:0,y:0}}],u=[[new Point(t[0][0].x,t[0][0].y+o)]];for(let d=1;d<this.list.length;d++)n=this.list[d].place(e,u,r),n&&(i=n[0],l=lt(l,i.bboxes[0]),f.push({draw:i.draw,translate:{x:0,y:o}}));return [{anchor:s,bboxes:[l],draw:c(d=>{for(let h of f)d.save(),d.translate(h.translate.x,h.translate.y),h.draw(d),d.restore();},"draw")}]}};c(Oe,"FlexSymbolizer");var st=Oe,lt=c((a,e)=>({minX:Math.min(a.minX,e.minX),minY:Math.min(a.minY,e.minY),maxX:Math.max(a.maxX,e.maxX),maxY:Math.max(a.maxY,e.maxY)}),"mergeBbox"),Me=class Me{constructor(e){this.list=e;}place(e,t,r){let n=this.list[0];if(!n)return;let i=n.place(e,t,r);if(!i)return;let s=i[0],l=s.anchor,o=s.bboxes[0],f=[s.draw];for(let m=1;m<this.list.length;m++){if(i=this.list[m].place(e,t,r),!i)return;s=i[0],o=lt(o,s.bboxes[0]),f.push(s.draw);}return [{anchor:l,bboxes:[o],draw:c(m=>{for(let d of f)d(m);},"draw")}]}};c(Me,"GroupSymbolizer");var re=Me,Re=class Re{constructor(e){this.symbolizer=e;}place(e,t,r){let n=t[0][0],i=this.symbolizer.place(e,[[new Point(0,0)]],r);if(!i||i.length===0)return;let s=i[0],l=s.bboxes[0],o=l.maxX-l.minX,f=l.maxY-l.minY,u={minX:n.x-o/2,maxX:n.x+o/2,minY:n.y-f/2,maxY:n.y+f/2};return [{anchor:n,bboxes:[u],draw:c(d=>{d.translate(-o/2,f/2-l.maxY),s.draw(d,{justify:2});},"draw")}]}};c(Re,"CenteredSymbolizer");var Te=Re,Fe=class Fe{constructor(e,t){this.padding=new T(e,0),this.symbolizer=t;}place(e,t,r){let n=this.symbolizer.place(e,t,r);if(!n||n.length===0)return;let i=this.padding.get(e.zoom,r);for(let s of n)for(let l of s.bboxes)l.minX-=i,l.minY-=i,l.maxX+=i,l.maxY+=i;return n}};c(Fe,"Padding");var ot=Fe,je=class je{constructor(e){this.font=new N(e),this.text=new E(e),this.fill=new O(e.fill,"black"),this.stroke=new O(e.stroke,"black"),this.width=new T(e.width,0),this.lineHeight=new T(e.lineHeight,1),this.letterSpacing=new T(e.letterSpacing,0),this.maxLineCodeUnits=new T(e.maxLineChars,15),this.justify=e.justify;}place(e,t,r){let n=this.text.get(e.zoom,r);if(!n)return;let i=this.font.get(e.zoom,r);e.scratch.font=i;let s=this.letterSpacing.get(e.zoom,r),l=xe(n,this.maxLineCodeUnits.get(e.zoom,r)),o="",f=0;for(let p of l)p.length>f&&(f=p.length,o=p);let u=e.scratch.measureText(o),m=u.width+s*(f-1),d=u.actualBoundingBoxAscent,h=u.actualBoundingBoxDescent,g=(d+h)*this.lineHeight.get(e.zoom,r),y=new Point(t[0][0].x,t[0][0].y),_={minX:y.x,minY:y.y-d,maxX:y.x+m,maxY:y.y+h+(l.length-1)*g};return [{anchor:y,bboxes:[_],draw:c((p,x)=>{p.globalAlpha=1,p.font=i,p.fillStyle=this.fill.get(e.zoom,r);let A=this.width.get(e.zoom,r),b=0;for(let v of l){let z=0;if(this.justify===2||x&&x.justify===2?z=(m-p.measureText(v).width)/2:(this.justify===3||x&&x.justify===3)&&(z=m-p.measureText(v).width),A)if(p.lineWidth=A*2,p.strokeStyle=this.stroke.get(e.zoom,r),s>0){let w=z;for(let S of v)p.strokeText(S,w,b),w+=p.measureText(S).width+s;}else p.strokeText(v,z,b);if(s>0){let w=z;for(let S of v)p.fillText(S,w,b),w+=p.measureText(S).width+s;}else p.fillText(v,z,b);b+=g;}},"draw")}]}};c(je,"TextSymbolizer");var ne=je,Xe=class Xe{constructor(e){this.centered=new Te(new ne(e));}place(e,t,r){return this.centered.place(e,t,r)}};c(Xe,"CenteredTextSymbolizer");var I=Xe,Ye=class Ye{constructor(e,t){var r,n,i;this.symbolizer=e,this.offsetX=new T(t.offsetX,0),this.offsetY=new T(t.offsetY,0),this.justify=(r=t.justify)!=null?r:void 0,this.placements=(n=t.placements)!=null?n:[2,6,8,4,1,3,5,7],this.ddValues=(i=t.ddValues)!=null?i:()=>({});}place(e,t,r){if(r.geomType!==1)return;let n=t[0][0],i=this.symbolizer.place(e,[[new Point(0,0)]],r);if(!i||i.length===0)return;let s=i[0],l=s.bboxes[0],o=this.offsetX,f=this.offsetY,u=this.justify,m=this.placements,{offsetX:d,offsetY:h,justify:g,placements:y}=this.ddValues(e.zoom,r)||{};d&&(o=new T(d,0)),h&&(f=new T(h,0)),g&&(u=g),y&&(m=y);let _=o.get(e.zoom,r),k=f.get(e.zoom,r),p=c((z,w)=>({minX:z.x+w.x+l.minX,minY:z.y+w.y+l.minY,maxX:z.x+w.x+l.maxX,maxY:z.y+w.y+l.maxY}),"getBbox"),x=new Point(_,k),A,b=c(z=>{z.translate(x.x,x.y),s.draw(z,{justify:A});},"draw"),v=c((z,w)=>{let S=p(z,w);if(!e.index.bboxCollides(S,e.order))return [{anchor:n,bboxes:[S],draw:b}]},"placeLabelInPoint");for(let z of m){let w=this.computeXaxisOffset(_,l,z),S=this.computeYaxisOffset(k,l,z);return A=this.computeJustify(u,z),x=new Point(w,S),v(n,x)}}computeXaxisOffset(e,t,r){let n=t.maxX,i=n/2;return [1,5].includes(r)?e-i:[8,7,6].includes(r)?e-n:e}computeYaxisOffset(e,t,r){let n=Math.abs(t.minY),i=t.maxY,s=(t.minY+t.maxY)/2;return [3,7].includes(r)?e-s:[8,2,1].includes(r)?e-i:[6,4,5].includes(r)?e+n:e}computeJustify(e,t){return e||([1,5].includes(t)?2:[2,3,4].includes(t)?1:3)}};c(Ye,"OffsetSymbolizer");var Pe=Ye,Ie=class Ie{constructor(e){this.symbolizer=new Pe(new ne(e),e);}place(e,t,r){return this.symbolizer.place(e,t,r)}};c(Ie,"OffsetTextSymbolizer");var ie=Ie,Rt=(r=>(r[r.Above=1]="Above",r[r.Center=2]="Center",r[r.Below=3]="Below",r))(Rt||{}),Be=class Be{constructor(e){var t;this.font=new N(e),this.text=new E(e),this.fill=new O(e.fill,"black"),this.stroke=new O(e.stroke,"black"),this.width=new T(e.width,0),this.offset=new T(e.offset,0),this.position=(t=e.position)!=null?t:1,this.maxLabelCodeUnits=new T(e.maxLabelChars,40),this.repeatDistance=new T(e.repeatDistance,250);}place(e,t,r){let n=this.text.get(e.zoom,r);if(!n||n.length>this.maxLabelCodeUnits.get(e.zoom,r))return;let i=20,s=r.bbox;if(s.maxY-s.minY<i&&s.maxX-s.minX<i)return;let l=this.font.get(e.zoom,r);e.scratch.font=l;let o=e.scratch.measureText(n),f=o.width,u=o.actualBoundingBoxAscent+o.actualBoundingBoxDescent,m=this.repeatDistance.get(e.zoom,r);e.overzoom>4&&(m*=1<<e.overzoom-4);let d=u*2,h=Ue(t,f,m,d);if(h.length===0)return;let g=[];for(let y of h){let _=y.end.x-y.start.x,k=y.end.y-y.start.y,x=Ge(y.start,y.end,f,d/2).map(b=>({minX:b.x-d/2,minY:b.y-d/2,maxX:b.x+d/2,maxY:b.y+d/2})),A=c(b=>{b.globalAlpha=1,b.rotate(Math.atan2(k,_)),_<0&&(b.scale(-1,-1),b.translate(-f,0));let v=0;this.position===3?v+=u:this.position===2&&(v+=u/2),b.translate(0,v-this.offset.get(e.zoom,r)),b.font=l;let z=this.width.get(e.zoom,r);z&&(b.lineWidth=z,b.strokeStyle=this.stroke.get(e.zoom,r),b.strokeText(n,0,0)),b.fillStyle=this.fill.get(e.zoom,r),b.fillText(n,0,0);},"draw");g.push({anchor:y.start,bboxes:x,draw:A,deduplicationKey:n,deduplicationDistance:m});}return g}};c(Be,"LineLabelSymbolizer");var $=Be;var R=c((a,e)=>{let t=a[e];return typeof t=="string"?t:""},"getString"),ct=c((a,e)=>{let t=a[e];return typeof t=="number"?t:0},"getNumber"),ae=c(a=>[{dataLayer:"earth",symbolizer:new P({fill:a.earth})},{dataLayer:"landuse",symbolizer:new P({fill:c((e,t)=>mix(a.park_a,a.park_b,Math.min(Math.max(e/12,12),0)),"fill")}),filter:c((e,t)=>{let r=R(t.props,"pmap:kind");return ["allotments","village_green","playground"].includes(r)},"filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.park_b,opacity:.7}),filter:c((e,t)=>{let r=R(t.props,"pmap:kind");return ["national_park","park","cemetery","protected_area","nature_reserve","forest","golf_course"].includes(r)},"filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.hospital}),filter:c((e,t)=>t.props["pmap:kind"]==="hospital","filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.industrial}),filter:c((e,t)=>t.props["pmap:kind"]==="industrial","filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.school}),filter:c((e,t)=>{let r=R(t.props,"pmap:kind");return ["school","university","college"].includes(r)},"filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.beach}),filter:c((e,t)=>t.props["pmap:kind"]==="beach","filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.zoo}),filter:c((e,t)=>t.props["pmap:kind"]==="zoo","filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.zoo}),filter:c((e,t)=>{let r=R(t.props,"pmap:kind");return ["military","naval_base","airfield"].includes(r)},"filter")},{dataLayer:"natural",symbolizer:new P({fill:c((e,t)=>mix(a.wood_a,a.wood_b,Math.min(Math.max(e/12,12),0)),"fill")}),filter:c((e,t)=>{let r=R(t.props,"pmap:kind");return ["wood","nature_reserve","forest"].includes(r)},"filter")},{dataLayer:"natural",symbolizer:new P({fill:c((e,t)=>mix(a.scrub_a,a.scrub_b,Math.min(Math.max(e/12,12),0)),"fill")}),filter:c((e,t)=>{let r=R(t.props,"pmap:kind");return ["scrub","grassland","grass"].includes(r)},"filter")},{dataLayer:"natural",symbolizer:new P({fill:a.scrub_b}),filter:c((e,t)=>{let r=R(t.props,"pmap:kind");return ["scrub","grassland","grass"].includes(r)},"filter")},{dataLayer:"natural",symbolizer:new P({fill:a.glacier}),filter:c((e,t)=>t.props["pmap:kind"]==="glacier","filter")},{dataLayer:"natural",symbolizer:new P({fill:a.sand}),filter:c((e,t)=>t.props["pmap:kind"]==="sand","filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.aerodrome}),filter:c((e,t)=>t.props["pmap:kind"]==="aerodrome","filter")},{dataLayer:"water",symbolizer:new P({fill:a.water})},{dataLayer:"transit",symbolizer:new M$1({color:a.runway,width:c((e,t)=>F(1.6,[[11,0],[13,4],[19,30]])(e),"width")}),filter:c((e,t)=>t.props["pmap:kind_detail"]==="runway","filter")},{dataLayer:"transit",symbolizer:new M$1({color:a.runway,width:c((e,t)=>F(1.6,[[14,0],[14.5,1],[16,6]])(e),"width")}),filter:c((e,t)=>t.props["pmap:kind_detail"]==="taxiway","filter")},{dataLayer:"transit",symbolizer:new M$1({color:a.pier,width:c((e,t)=>F(1.6,[[13,0],[13.5,0,5],[21,16]])(e),"width")}),filter:c((e,t)=>t.props["pmap:kind"]==="pier","filter")},{dataLayer:"physical_line",minzoom:14,symbolizer:new M$1({color:a.water,width:c((e,t)=>F(1.6,[[9,0],[9.5,1],[18,12]])(e),"width")}),filter:c((e,t)=>t.props["pmap:kind"]==="river","filter")},{dataLayer:"physical_line",minzoom:14,symbolizer:new M$1({color:a.water,width:.5}),filter:c((e,t)=>t.props["pmap:kind"]==="stream","filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.pedestrian}),filter:c((e,t)=>t.props["pmap:kind"]==="pedestrian","filter")},{dataLayer:"landuse",symbolizer:new P({fill:a.pier}),filter:c((e,t)=>t.props["pmap:kind"]==="pier","filter")},{dataLayer:"buildings",symbolizer:new P({fill:a.buildings,opacity:.5})},{dataLayer:"roads",symbolizer:new M$1({color:a.major,width:c((e,t)=>F(1.6,[[14,0],[20,7]])(e),"width")}),filter:c((e,t)=>{let r=R(t.props,"pmap:kind");return ["other","path"].includes(r)},"filter")},{dataLayer:"roads",symbolizer:new M$1({color:a.major,width:c((e,t)=>F(1.6,[[13,0],[18,8]])(e),"width")}),filter:c((e,t)=>t.props["pmap:kind"]==="minor_road","filter")},{dataLayer:"roads",symbolizer:new M$1({color:a.major,width:c((e,t)=>F(1.6,[[7,0],[12,1.2],[15,3],[18,13]])(e),"width")}),filter:c((e,t)=>t.props["pmap:kind"]==="medium_road","filter")},{dataLayer:"roads",symbolizer:new M$1({color:a.major,width:c((e,t)=>F(1.6,[[6,0],[12,1.6],[15,3],[18,13]])(e),"width")}),filter:c((e,t)=>t.props["pmap:kind"]==="major_road","filter")},{dataLayer:"roads",symbolizer:new M$1({color:a.major,width:c((e,t)=>F(1.6,[[3,0],[6,1.1],[12,1.6],[15,5],[18,15]])(e),"width")}),filter:c((e,t)=>t.props["pmap:kind"]==="highway","filter")},{dataLayer:"boundaries",symbolizer:new M$1({dash:[3,2],color:a.boundaries,width:1}),filter:c((e,t)=>{let r=t.props["pmap:min_admin_level"];return typeof r=="number"&&r<=2},"filter")},{dataLayer:"transit",symbolizer:new M$1({dash:[.3,.75],color:a.railway,dashWidth:c((e,t)=>F(1.6,[[4,0],[7,.15],[19,9]])(e),"dashWidth"),opacity:.5}),filter:c((e,t)=>t.props["pmap:kind"]==="rail","filter")},{dataLayer:"boundaries",symbolizer:new M$1({dash:[3,2],color:a.boundaries,width:.5}),filter:c((e,t)=>{let r=t.props["pmap:min_admin_level"];return typeof r=="number"&&r>2},"filter")}],"paintRules"),se=c(a=>{let e=["name"];return [{dataLayer:"roads",symbolizer:new $({labelProps:e,fill:a.roads_label_minor,font:"400 12px sans-serif",width:2,stroke:a.roads_label_minor_halo}),minzoom:16,filter:c((t,r)=>{let n=R(r.props,"pmap:kind");return ["minor_road","other","path"].includes(n)},"filter")},{dataLayer:"roads",symbolizer:new $({labelProps:e,fill:a.roads_label_major,font:"400 12px sans-serif",width:2,stroke:a.roads_label_major_halo}),minzoom:12,filter:c((t,r)=>{let n=R(r.props,"pmap:kind");return ["highway","major_road","medium_road"].includes(n)},"filter")},{dataLayer:"roads",symbolizer:new $({labelProps:e,fill:a.roads_label_major,font:"400 12px sans-serif",width:2,stroke:a.roads_label_major_halo}),minzoom:12,filter:c((t,r)=>{let n=R(r.props,"pmap:kind");return ["highway","major_road","medium_road"].includes(n)},"filter")},{dataLayer:"physical_point",symbolizer:new I({labelProps:e,fill:a.ocean_label,lineHeight:1.5,letterSpacing:1,font:c((t,r)=>`400 ${Le([[3,10],[10,12]])(t)}px sans-serif`,"font"),textTransform:"uppercase"}),filter:c((t,r)=>{let n=R(r.props,"pmap:kind");return ["ocean","bay","strait","fjord"].includes(n)},"filter")},{dataLayer:"physical_point",symbolizer:new I({labelProps:e,fill:a.ocean_label,lineHeight:1.5,letterSpacing:1,font:c((t,r)=>`400 ${Le([[3,0],[6,12],[10,12]])(t)}px sans-serif`,"font")}),filter:c((t,r)=>{let n=R(r.props,"pmap:kind");return ["sea","lake","water"].includes(n)},"filter")},{dataLayer:"places",symbolizer:new I({labelProps:c((t,r)=>t<6?["name:short"]:e,"labelProps"),fill:a.state_label,stroke:a.state_label_halo,width:1,lineHeight:1.5,font:c((t,r)=>t<6?"400 16px sans-serif":"400 12px sans-serif","font"),textTransform:"uppercase"}),filter:c((t,r)=>r.props["pmap:kind"]==="region","filter")},{dataLayer:"places",symbolizer:new I({labelProps:e,fill:a.country_label,lineHeight:1.5,font:c((t,r)=>("600 12px sans-serif"),"font"),textTransform:"uppercase"}),filter:c((t,r)=>r.props["pmap:kind"]==="country","filter")},{dataLayer:"places",minzoom:9,symbolizer:new I({labelProps:e,fill:a.city_label,lineHeight:1.5,font:c((t,r)=>{if(!r)return "400 12px sans-serif";let n=r.props["pmap:min_zoom"],i=400;n&&n<=5&&(i=600);let s=12,l=r.props["pmap:population_rank"];return l&&l>9&&(s=16),`${i} ${s}px sans-serif`},"font")}),sort:c((t,r)=>{let n=ct(t,"pmap:population_rank"),i=ct(r,"pmap:population_rank");return n-i},"sort"),filter:c((t,r)=>r.props["pmap:kind"]==="locality","filter")},{dataLayer:"places",maxzoom:8,symbolizer:new re([new te({radius:2,fill:a.city_circle,stroke:a.city_circle_stroke,width:1.5}),new ie({labelProps:e,fill:a.city_label,stroke:a.city_label_halo,width:1,offsetX:6,offsetY:4.5,font:c((t,r)=>"400 12px sans-serif","font")})]),filter:c((t,r)=>r.props["pmap:kind"]==="locality","filter")}]},"labelRules");var Ft={background:"#cccccc",earth:"#e0e0e0",park_a:"#cfddd5",park_b:"#9cd3b4",hospital:"#e4dad9",industrial:"#d1dde1",school:"#e4ded7",wood_a:"#d0ded0",wood_b:"#a0d9a0",pedestrian:"#e3e0d4",scrub_a:"#cedcd7",scrub_b:"#99d2bb",glacier:"#e7e7e7",sand:"#e2e0d7",beach:"#e8e4d0",aerodrome:"#dadbdf",runway:"#e9e9ed",water:"#80deea",pier:"#e0e0e0",zoo:"#c6dcdc",military:"#dcdcdc",tunnel_other_casing:"#e0e0e0",tunnel_minor_casing:"#e0e0e0",tunnel_link_casing:"#e0e0e0",tunnel_medium_casing:"#e0e0e0",tunnel_major_casing:"#e0e0e0",tunnel_highway_casing:"#e0e0e0",tunnel_other:"#d5d5d5",tunnel_minor:"#d5d5d5",tunnel_link:"#d5d5d5",tunnel_medium:"#d5d5d5",tunnel_major:"#d5d5d5",tunnel_highway:"#d5d5d5",transit_pier:"#e0e0e0",buildings:"#cccccc",minor_service_casing:"#e0e0e0",minor_casing:"#e0e0e0",link_casing:"#e0e0e0",medium_casing:"#e0e0e0",major_casing_late:"#e0e0e0",highway_casing_late:"#e0e0e0",other:"#ebebeb",minor_service:"#ebebeb",minor_a:"#ebebeb",minor_b:"#ffffff",link:"#ffffff",medium:"#f5f5f5",major_casing_early:"#e0e0e0",major:"#ffffff",highway_casing_early:"#e0e0e0",highway:"#ffffff",railway:"#a7b1b3",boundaries:"#adadad",waterway_label:"#ffffff",bridges_other_casing:"#e0e0e0",bridges_minor_casing:"#e0e0e0",bridges_link_casing:"#e0e0e0",bridges_medium_casing:"#e0e0e0",bridges_major_casing:"#e0e0e0",bridges_highway_casing:"#e0e0e0",bridges_other:"#ebebeb",bridges_minor:"#ffffff",bridges_link:"#ffffff",bridges_medium:"#f0eded",bridges_major:"#f5f5f5",bridges_highway:"#ffffff",roads_label_minor:"#91888b",roads_label_minor_halo:"#ffffff",roads_label_major:"#938a8d",roads_label_major_halo:"#ffffff",ocean_label:"#ffffff",peak_label:"#7e9aa0",subplace_label:"#8f8f8f",subplace_label_halo:"#e0e0e0",city_circle:"#ffffff",city_circle_stroke:"#a3a3a3",city_label:"#5c5c5c",city_label_halo:"#e0e0e0",state_label:"#b3b3b3",state_label_halo:"#e0e0e0",country_label:"#a3a3a3"},jt={background:"#34373d",earth:"#1f1f1f",park_a:"#232325",park_b:"#232325",hospital:"#252424",industrial:"#222222",school:"#262323",wood_a:"#202121",wood_b:"#202121",pedestrian:"#1e1e1e",scrub_a:"#222323",scrub_b:"#222323",glacier:"#1c1c1c",sand:"#212123",beach:"#28282a",aerodrome:"#1e1e1e",runway:"#333333",water:"#34373d",pier:"#222222",zoo:"#222323",military:"#242323",tunnel_other_casing:"#141414",tunnel_minor_casing:"#141414",tunnel_link_casing:"#141414",tunnel_medium_casing:"#141414",tunnel_major_casing:"#141414",tunnel_highway_casing:"#141414",tunnel_other:"#292929",tunnel_minor:"#292929",tunnel_link:"#292929",tunnel_medium:"#292929",tunnel_major:"#292929",tunnel_highway:"#292929",transit_pier:"#333333",buildings:"#111111",minor_service_casing:"#1f1f1f",minor_casing:"#1f1f1f",link_casing:"#1f1f1f",medium_casing:"#1f1f1f",major_casing_late:"#1f1f1f",highway_casing_late:"#1f1f1f",other:"#333333",minor_service:"#333333",minor_a:"#3d3d3d",minor_b:"#333333",link:"#3d3d3d",medium:"#3d3d3d",major_casing_early:"#1f1f1f",major:"#3d3d3d",highway_casing_early:"#1f1f1f",highway:"#474747",railway:"#000000",boundaries:"#5b6374",waterway_label:"#717784",bridges_other_casing:"#2b2b2b",bridges_minor_casing:"#1f1f1f",bridges_link_casing:"#1f1f1f",bridges_medium_casing:"#1f1f1f",bridges_major_casing:"#1f1f1f",bridges_highway_casing:"#1f1f1f",bridges_other:"#333333",bridges_minor:"#333333",bridges_link:"#3d3d3d",bridges_medium:"#3d3d3d",bridges_major:"#3d3d3d",bridges_highway:"#474747",roads_label_minor:"#525252",roads_label_minor_halo:"#1f1f1f",roads_label_major:"#666666",roads_label_major_halo:"#1f1f1f",ocean_label:"#717784",peak_label:"#898080",subplace_label:"#525252",subplace_label_halo:"#1f1f1f",city_circle:"#000000",city_circle_stroke:"#7a7a7a",city_label:"#7a7a7a",city_label_halo:"#212121",state_label:"#3d3d3d",state_label_halo:"#1f1f1f",country_label:"#5c5c5c"},Xt={background:"#ffffff",earth:"#ffffff",park_a:"#fcfcfc",park_b:"#fcfcfc",hospital:"#f8f8f8",industrial:"#fcfcfc",school:"#f8f8f8",wood_a:"#fafafa",wood_b:"#fafafa",pedestrian:"#fdfdfd",scrub_a:"#fafafa",scrub_b:"#fafafa",glacier:"#fcfcfc",sand:"#fafafa",beach:"#f6f6f6",aerodrome:"#fdfdfd",runway:"#efefef",water:"#dcdcdc",pier:"#f5f5f5",zoo:"#f7f7f7",military:"#fcfcfc",tunnel_other_casing:"#d6d6d6",tunnel_minor_casing:"#fcfcfc",tunnel_link_casing:"#fcfcfc",tunnel_medium_casing:"#fcfcfc",tunnel_major_casing:"#fcfcfc",tunnel_highway_casing:"#fcfcfc",tunnel_other:"#d6d6d6",tunnel_minor:"#d6d6d6",tunnel_link:"#d6d6d6",tunnel_medium:"#d6d6d6",tunnel_major:"#d6d6d6",tunnel_highway:"#d6d6d6",transit_pier:"#efefef",buildings:"#efefef",minor_service_casing:"#ffffff",minor_casing:"#ffffff",link_casing:"#ffffff",medium_casing:"#ffffff",major_casing_late:"#ffffff",highway_casing_late:"#ffffff",other:"#f5f5f5",minor_service:"#f5f5f5",minor_a:"#ebebeb",minor_b:"#f5f5f5",link:"#ebebeb",medium:"#ebebeb",major_casing_early:"#ffffff",major:"#ebebeb",highway_casing_early:"#ffffff",highway:"#ebebeb",railway:"#d6d6d6",boundaries:"#adadad",waterway_label:"#adadad",bridges_other_casing:"#ffffff",bridges_minor_casing:"#ffffff",bridges_link_casing:"#ffffff",bridges_medium_casing:"#ffffff",bridges_major_casing:"#ffffff",bridges_highway_casing:"#ffffff",bridges_other:"#f5f5f5",bridges_minor:"#f5f5f5",bridges_link:"#ebebeb",bridges_medium:"#ebebeb",bridges_major:"#ebebeb",bridges_highway:"#ebebeb",roads_label_minor:"#adadad",roads_label_minor_halo:"#ffffff",roads_label_major:"#999999",roads_label_major_halo:"#ffffff",ocean_label:"#adadad",peak_label:"#adadad",subplace_label:"#8f8f8f",subplace_label_halo:"#ffffff",city_circle:"#ffffff",city_circle_stroke:"#adadad",city_label:"#5c5c5c",city_label_halo:"#ffffff",state_label:"#b3b3b3",state_label_halo:"#ffffff",country_label:"#b8b8b8"},Yt={background:"#a3a3a3",earth:"#cccccc",park_a:"#c2c2c2",park_b:"#c2c2c2",hospital:"#d0d0d0",industrial:"#c6c6c6",school:"#d0d0d0",wood_a:"#c2c2c2",wood_b:"#c2c2c2",pedestrian:"#c4c4c4",scrub_a:"#c2c2c2",scrub_b:"#c2c2c2",glacier:"#d2d2d2",sand:"#d2d2d2",beach:"#d2d2d2",aerodrome:"#c9c9c9",runway:"#f5f5f5",water:"#a3a3a3",pier:"#b8b8b8",zoo:"#c7c7c7",military:"#bfbfbf",tunnel_other_casing:"#b8b8b8",tunnel_minor_casing:"#b8b8b8",tunnel_link_casing:"#b8b8b8",tunnel_medium_casing:"#b8b8b8",tunnel_major_casing:"#b8b8b8",tunnel_highway_casing:"#b8b8b8",tunnel_other:"#d6d6d6",tunnel_minor:"#d6d6d6",tunnel_link:"#d6d6d6",tunnel_medium:"#d6d6d6",tunnel_major:"#d6d6d6",tunnel_highway:"#d6d6d6",transit_pier:"#b8b8b8",buildings:"#e0e0e0",minor_service_casing:"#cccccc",minor_casing:"#cccccc",link_casing:"#cccccc",medium_casing:"#cccccc",major_casing_late:"#cccccc",highway_casing_late:"#cccccc",other:"#e0e0e0",minor_service:"#e0e0e0",minor_a:"#ebebeb",minor_b:"#e0e0e0",link:"#ebebeb",medium:"#ebebeb",major_casing_early:"#cccccc",major:"#ebebeb",highway_casing_early:"#cccccc",highway:"#ebebeb",railway:"#f5f5f5",boundaries:"#5c5c5c",waterway_label:"#7a7a7a",bridges_other_casing:"#cccccc",bridges_minor_casing:"#cccccc",bridges_link_casing:"#cccccc",bridges_medium_casing:"#cccccc",bridges_major_casing:"#cccccc",bridges_highway_casing:"#cccccc",bridges_other:"#e0e0e0",bridges_minor:"#e0e0e0",bridges_link:"#ebebeb",bridges_medium:"#ebebeb",bridges_major:"#ebebeb",bridges_highway:"#ebebeb",roads_label_minor:"#999999",roads_label_minor_halo:"#e0e0e0",roads_label_major:"#8f8f8f",roads_label_major_halo:"#ebebeb",ocean_label:"#7a7a7a",peak_label:"#5c5c5c",subplace_label:"#7a7a7a",subplace_label_halo:"#cccccc",city_circle:"#c2c2c2",city_circle_stroke:"#7a7a7a",city_label:"#474747",city_label_halo:"#cccccc",state_label:"#999999",state_label_halo:"#cccccc",country_label:"#858585"},It={background:"#2b2b2b",earth:"#141414",park_a:"#181818",park_b:"#181818",hospital:"#1d1d1d",industrial:"#101010",school:"#111111",wood_a:"#1a1a1a",wood_b:"#1a1a1a",pedestrian:"#191919",scrub_a:"#1c1c1c",scrub_b:"#1c1c1c",glacier:"#191919",sand:"#161616",beach:"#1f1f1f",aerodrome:"#191919",runway:"#323232",water:"#333333",pier:"#0a0a0a",zoo:"#191919",military:"#121212",tunnel_other_casing:"#101010",tunnel_minor_casing:"#101010",tunnel_link_casing:"#101010",tunnel_medium_casing:"#101010",tunnel_major_casing:"#101010",tunnel_highway_casing:"#101010",tunnel_other:"#292929",tunnel_minor:"#292929",tunnel_link:"#292929",tunnel_medium:"#292929",tunnel_major:"#292929",tunnel_highway:"#292929",transit_pier:"#0a0a0a",buildings:"#0a0a0a",minor_service_casing:"#141414",minor_casing:"#141414",link_casing:"#141414",medium_casing:"#141414",major_casing_late:"#141414",highway_casing_late:"#141414",other:"#1f1f1f",minor_service:"#1f1f1f",minor_a:"#292929",minor_b:"#1f1f1f",link:"#1f1f1f",medium:"#292929",major_casing_early:"#141414",major:"#292929",highway_casing_early:"#141414",highway:"#292929",railway:"#292929",boundaries:"#707070",waterway_label:"#707070",bridges_other_casing:"#141414",bridges_minor_casing:"#141414",bridges_link_casing:"#141414",bridges_medium_casing:"#141414",bridges_major_casing:"#141414",bridges_highway_casing:"#141414",bridges_other:"#1f1f1f",bridges_minor:"#1f1f1f",bridges_link:"#292929",bridges_medium:"#292929",bridges_major:"#292929",bridges_highway:"#292929",roads_label_minor:"#525252",roads_label_minor_halo:"#141414",roads_label_major:"#5c5c5c",roads_label_major_halo:"#141414",ocean_label:"#707070",peak_label:"#707070",subplace_label:"#5c5c5c",subplace_label_halo:"#141414",city_circle:"#000000",city_circle_stroke:"#666666",city_label:"#999999",city_label_halo:"#141414",state_label:"#3d3d3d",state_label_halo:"#141414",country_label:"#707070"},oe={light:Ft,dark:jt,white:Xt,grayscale:Yt,black:It};var ce=c((a,e,t)=>{let r=[];for(let n of a){let i=[];for(let s of n)i.push(s.clone().mult(e).add(t));r.push(i);}return r},"transformGeom"),le=c((a,e)=>{let t=1<<e;return a<0?t+a:a>=t?a%t:a},"wrap"),$e=class $e{constructor(e,t,r){this.tileCache=e,this.maxDataLevel=t,this.levelDiff=r;}dataTilesForBounds(e,t){let r=C(2,e)/C(2,Math.ceil(e)),n=[],i=1,s=this.tileCache.tileSize;if(e<this.levelDiff)i=1/(1<<this.levelDiff-e)*r,n.push({dataTile:{z:0,x:0,y:0},origin:new Point(0,0),scale:i,dim:s*i});else if(e<=this.levelDiff+this.maxDataLevel){let l=1<<this.levelDiff,o=256*r,f=Math.ceil(e)-this.levelDiff,u=Math.floor(t.minX/l/o),m=Math.floor(t.minY/l/o),d=Math.floor(t.maxX/l/o),h=Math.floor(t.maxY/l/o);for(let g=u;g<=d;g++)for(let y=m;y<=h;y++){let _=new Point(g*l*o,y*l*o);n.push({dataTile:{z:f,x:le(g,f),y:le(y,f)},origin:_,scale:r,dim:s*r});}}else {let l=1<<this.levelDiff;i=(1<<Math.ceil(e)-this.maxDataLevel-this.levelDiff)*r;let o=Math.floor(t.minX/l/256/i),f=Math.floor(t.minY/l/256/i),u=Math.floor(t.maxX/l/256/i),m=Math.floor(t.maxY/l/256/i);for(let d=o;d<=u;d++)for(let h=f;h<=m;h++){let g=new Point(d*l*256*i,h*l*256*i);n.push({dataTile:{z:this.maxDataLevel,x:le(d,this.maxDataLevel),y:le(h,this.maxDataLevel)},origin:g,scale:i,dim:s*i});}}return n}dataTileForDisplayTile(e){let t,r=1,n=this.tileCache.tileSize,i;if(e.z<this.levelDiff)t={z:0,x:0,y:0},r=1/(1<<this.levelDiff-e.z),i=new Point(0,0),n=n*r;else if(e.z<=this.levelDiff+this.maxDataLevel){let s=1<<this.levelDiff;t={z:e.z-this.levelDiff,x:Math.floor(e.x/s),y:Math.floor(e.y/s)},i=new Point(t.x*s*256,t.y*s*256);}else {r=1<<e.z-this.maxDataLevel-this.levelDiff;let s=1<<this.levelDiff;t={z:this.maxDataLevel,x:Math.floor(e.x/s/r),y:Math.floor(e.y/s/r)},i=new Point(t.x*s*r*256,t.y*s*r*256),n=n*r;}return {dataTile:t,scale:r,origin:i,dim:n}}getBbox(e,t){return D(this,null,function*(){let r=this.dataTilesForBounds(e,t);return (yield Promise.all(r.map(i=>this.tileCache.get(i.dataTile)))).map((i,s)=>{let l=r[s];return {data:i,z:e,dataTile:l.dataTile,scale:l.scale,dim:l.dim,origin:l.origin}})})}getDisplayTile(e){return D(this,null,function*(){let t=this.dataTileForDisplayTile(e);return {data:yield this.tileCache.get(t.dataTile),z:e.z,dataTile:t.dataTile,scale:t.scale,origin:t.origin,dim:t.dim}})}queryFeatures(e,t,r,n){let i=Math.round(r),s=Math.min(i-this.levelDiff,this.maxDataLevel),l=n/(1<<i-s);return this.tileCache.queryFeatures(e,t,s,l)}};c($e,"View");var Ne=$e,fe=c(a=>{let e=c(r=>{let n=r.levelDiff===void 0?1:r.levelDiff,i=r.maxDataZoom||15,s;if(typeof r.url=="string")new URL(r.url,"http://example.com").pathname.endsWith(".pmtiles")?s=new H(r.url,true):s=new Q(r.url,true);else if(r.url)s=new H(r.url,true);else throw new Error(`Invalid source ${r.url}`);let l=new ee(s,256*1<<n);return new Ne(l,i,n)},"sourceToViews"),t=new Map;if(a.sources)for(let r in a.sources)t.set(r,e(a.sources[r]));else t.set("",e(a));return t},"sourcesToViews");var Nt=c((a,e,t)=>{let n=e/256,i=Math.floor(t.minX/256),s=Math.floor(t.minY/256),l=Math.floor(t.maxX/256),o=Math.floor(t.maxY/256),f=Math.log2(n),u=[];for(let m=i;m<=l;m++){let d=m%(1<<a);for(let h=s;h<=o;h++)u.push({display:Y({z:a,x:d,y:h}),key:Y({z:a-f,x:Math.floor(d/n),y:Math.floor(h/n)})});}return u},"covering"),We=class We{constructor(e,t){this.tree=new Et,this.current=new Map,this.dim=e,this.maxLabeledTiles=t;}hasPrefix(e){for(let t of this.current.keys())if(t.startsWith(e))return  true;return  false}has(e){return this.current.has(e)}size(){return this.current.size}keys(){return this.current.keys()}searchBbox(e,t){let r=new Set;for(let n of this.tree.search(e))n.indexedLabel.order<=t&&r.add(n.indexedLabel);return r}searchLabel(e,t){let r=new Set;for(let n of e.bboxes)for(let i of this.tree.search(n))i.indexedLabel.order<=t&&r.add(i.indexedLabel);return r}bboxCollides(e,t){for(let r of this.tree.search(e))if(r.indexedLabel.order<=t)return  true;return  false}labelCollides(e,t){for(let r of e.bboxes)for(let n of this.tree.search(r))if(n.indexedLabel.order<=t)return  true;return  false}deduplicationCollides(e){if(!e.deduplicationKey||!e.deduplicationDistance)return  false;let t=e.deduplicationDistance,r={minX:e.anchor.x-t,minY:e.anchor.y-t,maxX:e.anchor.x+t,maxY:e.anchor.y+t};for(let n of this.tree.search(r))if(n.indexedLabel.deduplicationKey===e.deduplicationKey&&n.indexedLabel.anchor.dist(e.anchor)<t)return  true;return  false}makeEntry(e){this.current.get(e)&&console.log("consistency error 1");let t=new Set;this.current.set(e,t);}insert(e,t,r){let n={anchor:e.anchor,bboxes:e.bboxes,draw:e.draw,order:t,tileKey:r,deduplicationKey:e.deduplicationKey,deduplicationDistance:e.deduplicationDistance},i=this.current.get(r);if(!i){let o=new Set;this.current.set(r,o),i=o;}i.add(n);let s=false,l=false;for(let o of e.bboxes)this.tree.insert({minX:o.minX,minY:o.minY,maxX:o.maxX,maxY:o.maxY,indexedLabel:n}),o.minX<0&&(s=true),o.maxX>this.dim&&(l=true);if(s||l){let o=s?this.dim:-this.dim,f=[];for(let d of e.bboxes)f.push({minX:d.minX+o,minY:d.minY,maxX:d.maxX+o,maxY:d.maxY});let u={anchor:new Point(e.anchor.x+o,e.anchor.y),bboxes:f,draw:e.draw,order:t,tileKey:r},m=this.current.get(r);m&&m.add(u);for(let d of f)this.tree.insert({minX:d.minX,minY:d.minY,maxX:d.maxX,maxY:d.maxY,indexedLabel:u});}}pruneOrNoop(e){let t=e.split(":"),r,n=0,i=0;for(let s of this.current.keys()){let l=s.split(":");if(l[3]===t[3]){i++;let o=Math.sqrt(C(+l[0]-+t[0],2)+C(+l[1]-+t[1],2));o>n&&(n=o,r=s);}r&&i>this.maxLabeledTiles&&this.pruneKey(r);}}pruneKey(e){let t=this.current.get(e);if(!t)return;let r=[];for(let n of this.tree.all())t.has(n.indexedLabel)&&r.push(n);for(let n of r)this.tree.remove(n);this.current.delete(e);}removeLabel(e){let t=[];for(let n of this.tree.all())e===n.indexedLabel&&t.push(n);for(let n of t)this.tree.remove(n);let r=this.current.get(e.tileKey);r&&r.delete(e);}};c(We,"Index");var Je=We,He=class He{constructor(e,t,r,n,i){this.index=new Je(256*1<<e,n),this.z=e,this.scratch=t,this.labelRules=r,this.callback=i;}layout(e){let t=performance.now(),r=new Set;for(let[i,s]of e)for(let l of s){let o=`${Y(l.dataTile)}:${i}`;this.index.has(o)||(this.index.makeEntry(o),r.add(o));}let n=new Set;for(let[i,s]of this.labelRules.entries()){if(s.visible===false||s.minzoom&&this.z<s.minzoom||s.maxzoom&&this.z>s.maxzoom)continue;let l=s.dataSource||"",o=e.get(l);if(o)for(let f of o){let u=`${Y(f.dataTile)}:${l}`;if(!r.has(u))continue;let m=f.data.get(s.dataLayer);if(m===void 0)continue;let d=m;s.sort&&d.sort((g,y)=>s.sort?s.sort(g.props,y.props):0);let h={index:this.index,zoom:this.z,scratch:this.scratch,order:i,overzoom:this.z-f.dataTile.z};for(let g of d){if(s.filter&&!s.filter(this.z,g))continue;let y=ce(g.geom,f.scale,f.origin),_=s.symbolizer.place(h,y,g);if(_)for(let k of _){let p=false;if(!(k.deduplicationKey&&this.index.deduplicationCollides(k))){if(this.index.labelCollides(k,1/0)){if(!this.index.labelCollides(k,i)){let x=this.index.searchLabel(k,1/0);for(let A of x){this.index.removeLabel(A);for(let b of A.bboxes)this.findInvalidatedTiles(n,f.dim,b,u);}this.index.insert(k,i,u),p=true;}}else this.index.insert(k,i,u),p=true;if(p)for(let x of k.bboxes)(x.maxX>f.origin.x+f.dim||x.minX<f.origin.x||x.minY<f.origin.y||x.maxY>f.origin.y+f.dim)&&this.findInvalidatedTiles(n,f.dim,x,u);}}}}}for(let i of r)this.index.pruneOrNoop(i);return n.size>0&&this.callback&&this.callback(n),performance.now()-t}findInvalidatedTiles(e,t,r,n){let i=Nt(this.z,t,r);for(let s of i)s.key!==n&&this.index.hasPrefix(s.key)&&e.add(s.display);}add(e){let t=true;for(let[n,i]of e)for(let s of i)this.index.has(`${Y(s.dataTile)}:${n}`)||(t=false);return t?0:this.layout(e)}};c(He,"Labeler");var V=He,Ve=class Ve{constructor(e,t,r,n){this.labelers=new Map,this.scratch=e,this.labelRules=t,this.maxLabeledTiles=r,this.callback=n;}add(e,t){let r=this.labelers.get(e);return r||(r=new V(e,this.scratch,this.labelRules,this.maxLabeledTiles,this.callback),this.labelers.set(e,r)),r.add(t)}getIndex(e){let t=this.labelers.get(e);if(t)return t.index}};c(Ve,"Labelers");var Z=Ve;function ue(a,e,t,r,n,i,s,l,o){let f=performance.now();a.save(),a.miterLimit=2;for(let u of n){if(u.minzoom&&e<u.minzoom||u.maxzoom&&e>u.maxzoom)continue;let m=t.get(u.dataSource||"");if(m)for(let d of m){let h=d.data.get(u.dataLayer);if(h===void 0)continue;u.symbolizer.before&&u.symbolizer.before(a,d.z);let g=d.origin,y=d.dim,_=d.scale;if(a.save(),l){a.beginPath();let k=Math.max(g.x-s.x,i.minX-s.x),p=Math.max(g.y-s.y,i.minY-s.y),x=Math.min(g.x-s.x+y,i.maxX-s.x),A=Math.min(g.y-s.y+y,i.maxY-s.y);a.rect(k,p,x-k,A-p),a.clip();}a.translate(g.x-s.x,g.y-s.y);for(let k of h){let p=k.geom,x=k.bbox;x.maxX*_+g.x<i.minX||x.minX*_+g.x>i.maxX||x.minY*_+g.y>i.maxY||x.maxY*_+g.y<i.minY||u.filter&&!u.filter(d.z,k)||(_!==1&&(p=ce(p,_,new Point(0,0))),u.symbolizer.draw(a,p,d.z,k));}a.restore();}}if(l&&(a.beginPath(),a.rect(i.minX-s.x,i.minY-s.y,i.maxX-i.minX,i.maxY-i.minY),a.clip()),r){let u=r.searchBbox(i,1/0);for(let m of u)if(a.save(),a.translate(m.anchor.x-s.x,m.anchor.y-s.y),m.draw(a),a.restore(),o){a.lineWidth=.5,a.strokeStyle=o,a.fillStyle=o,a.globalAlpha=1,a.fillRect(m.anchor.x-s.x-2,m.anchor.y-s.y-2,4,4);for(let d of m.bboxes)a.strokeRect(d.minX-s.x,d.minY-s.y,d.maxX-d.minX,d.maxY-d.minY);}}return a.restore(),performance.now()-f}c(ue,"paint");var K=6378137,ft=85.0511287798,j=K*Math.PI,mt=c(a=>{let e=Math.PI/180,t=Math.max(Math.min(ft,a.y),-ft),r=Math.sin(t*e);return new Point(K*a.x*e,K*Math.log((1+r)/(1-r))/2)},"project"),Jt=c(a=>{let e=180/Math.PI;return {lat:(2*Math.atan(Math.exp(a.y/K))-Math.PI/2)*e,lng:a.x*e/K}},"unproject"),Wt=c((a,e)=>t=>{let r=mt(t);return new Point((r.x+j)/(j*2),1-(r.y+j)/(j*2)).mult(C(2,e)*256).sub(a)},"instancedProject"),Ht=c((a,e)=>t=>{let r=new Point(t.x,t.y).add(a).div(C(2,e)*256),n=new Point(r.x*(j*2)-j,(1-r.y)*(j*2)-j);return Jt(n)},"instancedUnproject"),ut=c((a,e)=>{let t=e*(360/a);return Math.log2(t/256)},"getZoom"),Ze=class Ze{constructor(e){if(e.theme){let t=oe[e.theme];this.paintRules=ae(t),this.labelRules=se(t),this.backgroundColor=t.background;}else this.paintRules=e.paintRules||[],this.labelRules=e.labelRules||[],this.backgroundColor=e.backgroundColor;this.views=fe(e),this.debug=e.debug||"";}drawContext(e,t,r,n,i){return D(this,null,function*(){let s=mt(n),o=new Point((s.x+j)/(j*2),1-(s.y+j)/(j*2)).clone().mult(C(2,i)*256).sub(new Point(t/2,r/2)),f={minX:o.x,minY:o.y,maxX:o.x+t,maxY:o.y+r},u=[];for(let[p,x]of this.views){let A=x.getBbox(i,f);u.push({key:p,promise:A});}let m=yield Promise.all(u.map(p=>p.promise.then(x=>({status:"fulfilled",value:x,key:p.key}),x=>({status:"rejected",value:[],reason:x,key:p.key})))),d=new Map;for(let p of m)p.status==="fulfilled"&&d.set(p.key,p.value);let h=performance.now(),g=new V(i,e,this.labelRules,16,void 0);g.add(d);this.backgroundColor&&(e.save(),e.fillStyle=this.backgroundColor,e.fillRect(0,0,t,r),e.restore());let _=this.paintRules;ue(e,i,d,g.index,_,f,o,true,this.debug);if(this.debug){e.save(),e.translate(-o.x,-o.y),e.strokeStyle=this.debug,e.fillStyle=this.debug,e.font="12px sans-serif";let p=0;for(let[x,A]of d){for(let b of A){e.strokeRect(b.origin.x,b.origin.y,b.dim,b.dim);let v=b.dataTile;e.fillText(`${x+(x?" ":"")+v.z} ${v.x} ${v.y}`,b.origin.x+4,b.origin.y+14*(1+p));}p++;}e.restore();}return {elapsed:performance.now()-h,project:Wt(o,i),unproject:Ht(o,i)}})}drawCanvas(i,s,l){return D(this,arguments,function*(e,t,r,n={}){let o=window.devicePixelRatio,f=e.clientWidth,u=e.clientHeight;e.width===f*o&&e.height===u*o||(e.width=f*o,e.height=u*o),n.lang&&(e.lang=n.lang);let m=e.getContext("2d");if(!m){console.error("Failed to initialize canvas2d context.");return}return m.setTransform(o,0,0,o,0,0),this.drawContext(m,f,u,t,r)})}drawContextBounds(e,t,r,n,i){return D(this,null,function*(){let s=r.x-t.x,l=new Point((t.x+r.x)/2,(t.y+r.y)/2);return this.drawContext(e,n,i,l,ut(s,n))})}drawCanvasBounds(s,l,o,f){return D(this,arguments,function*(e,t,r,n,i={}){let u=r.x-t.x,m=new Point((t.x+r.x)/2,(t.y+r.y)/2);return this.drawCanvas(e,m,ut(u,n),i)})}};c(Ze,"Static");var dt=Ze;var Zt=c(a=>new Promise(e=>{setTimeout(()=>{e();},a);}),"timer"),Kt=c(a=>a.then(e=>({status:"fulfilled",value:e}),e=>({status:"rejected",reason:e})),"reflect"),Pn=c((a={})=>{let t=class t extends L.GridLayer{constructor(n={}){if(n.noWrap&&!n.bounds&&(n.bounds=[[-90,-180],[90,180]]),n.attribution==null&&(n.attribution='<a href="https://protomaps.com">Protomaps</a> \xA9 <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'),super(n),n.theme){let s=oe[n.theme];this.paintRules=ae(s),this.labelRules=se(s),this.backgroundColor=s.background;}else this.paintRules=n.paintRules||[],this.labelRules=n.labelRules||[],this.backgroundColor=n.backgroundColor;this.lastRequestedZ=void 0,this.tasks=n.tasks||[],this.views=fe(n),this.debug=n.debug;let i=document.createElement("canvas").getContext("2d");this.scratch=i,this.onTilesInvalidated=s=>{for(let l of s)this.rerenderTile(l);},this.labelers=new Z(this.scratch,this.labelRules,16,this.onTilesInvalidated),this.tileSize=256*window.devicePixelRatio,this.tileDelay=n.tileDelay||3,this.lang=n.lang;}renderTile(n,i,s,l=()=>{}){return D(this,null,function*(){this.lastRequestedZ=n.z;let o=[];for(let[w,S]of this.views){let de=S.getDisplayTile(n);o.push({key:w,promise:de});}let f=yield Promise.all(o.map(w=>w.promise.then(S=>({status:"fulfilled",value:S,key:w.key}),S=>({status:"rejected",reason:S,key:w.key})))),u=new Map;for(let w of f)w.status==="fulfilled"?u.set(w.key,[w.value]):w.reason.name==="AbortError"||console.error(w.reason);if(i.key!==s||this.lastRequestedZ!==n.z||(yield Promise.all(this.tasks.map(Kt)),i.key!==s)||this.lastRequestedZ!==n.z)return;let m=this.labelers.add(n.z,u);if(i.key!==s||this.lastRequestedZ!==n.z)return;let d=this.labelers.getIndex(n.z);if(!this._map)return;let h=this._map.getCenter().wrap(),g=this._getTiledPixelBounds(h),_=this._pxBoundsToTileRange(g).getCenter(),k=n.distanceTo(_)*this.tileDelay;if(yield Zt(k),i.key!==s||this.lastRequestedZ!==n.z)return;let p=16,x={minX:256*n.x-p,minY:256*n.y-p,maxX:256*(n.x+1)+p,maxY:256*(n.y+1)+p},A=new Point(256*n.x,256*n.y);i.width=this.tileSize,i.height=this.tileSize;let b=i.getContext("2d");if(!b){console.error("Failed to get Canvas context");return}b.setTransform(this.tileSize/256,0,0,this.tileSize/256,0,0),b.clearRect(0,0,256,256),this.backgroundColor&&(b.save(),b.fillStyle=this.backgroundColor,b.fillRect(0,0,256,256),b.restore());let v=0,z=this.paintRules;if(v=ue(b,n.z,u,this.xray?null:d,z,x,A,false,this.debug),this.debug){b.save(),b.fillStyle=this.debug,b.font="600 12px sans-serif",b.fillText(`${n.z} ${n.x} ${n.y}`,4,14),b.font="12px sans-serif";let w=28;for(let[S,de]of u){let me=de[0].dataTile;b.fillText(`${S+(S?" ":"")+me.z} ${me.x} ${me.y}`,4,w),w+=14;}b.font="600 10px sans-serif",v>8&&(b.fillText(`${v.toFixed()} ms paint`,4,w),w+=14),m>8&&b.fillText(`${m.toFixed()} ms layout`,4,w),b.strokeStyle=this.debug,b.lineWidth=.5,b.beginPath(),b.moveTo(0,0),b.lineTo(0,256),b.stroke(),b.lineWidth=.5,b.beginPath(),b.moveTo(0,0),b.lineTo(256,0),b.stroke(),b.restore();}l();})}rerenderTile(n){for(let i in this._tiles){let s=this._wrapCoords(this._keyToTileCoords(i));n===this._tileCoordsToKey(s)&&this.renderTile(s,this._tiles[i].el,n);}}queryTileFeaturesDebug(n,i,s=16){let l=new Map;for(let[o,f]of this.views)l.set(o,f.queryFeatures(n,i,this._map.getZoom(),s));return l}clearLayout(){this.labelers=new Z(this.scratch,this.labelRules,16,this.onTilesInvalidated);}rerenderTiles(){for(let n in this._tiles){let i=this._wrapCoords(this._keyToTileCoords(n)),s=this._tileCoordsToKey(i);this.renderTile(i,this._tiles[n].el,s);}}createTile(n,i){let s=L.DomUtil.create("canvas","leaflet-tile");s.lang=this.lang;let l=this._tileCoordsToKey(n);return s.key=l,this.renderTile(n,s,l,()=>{i(void 0,s);}),s}_removeTile(n){let i=this._tiles[n];i&&(i.el.removed=true,i.el.key=void 0,L.DomUtil.removeClass(i.el,"leaflet-tile-loaded"),i.el.width=i.el.height=0,L.DomUtil.remove(i.el),delete this._tiles[n],this.fire("tileunload",{tile:i.el,coords:this._keyToTileCoords(n)}));}};c(t,"LeafletLayer");let e=t;return new e(a)},"leafletLayer");var Sn=c((a,e,t)=>{let r=new FontFace(a,`url(${e})`,{weight:t});return document.fonts.add(r),r.load()},"Font"),bt=c(a=>D(void 0,null,function*(){return new Promise((e,t)=>{let r=new Image;r.onload=()=>e(r),r.onerror=()=>t("Invalid SVG"),r.src=a;})}),"mkimg"),Ut=`
 <svg width="20px" height="20px" viewBox="0 0 50 50" version="1.1" xmlns="http://www.w3.org/2000/svg">
     <rect width="50" height="50" fill="#cccccc"/>
     <g transform="translate(5,5)">
@@ -4958,63 +5179,76 @@ var pt=Object.defineProperty;var C=Math.pow;var c=(a,e)=>pt(a,"name",{value:e,co
 `,Ke=class Ke{constructor(e){this.src=e,this.canvas=document.createElement("canvas"),this.mapping=new Map,this.missingBox={x:0,y:0,w:0,h:0};}load(){return D(this,null,function*(){let e=this.src,t=window.devicePixelRatio;e.endsWith(".html")&&(e=yield (yield fetch(e)).text());let r=new window.DOMParser().parseFromString(e,"text/html"),n=Array.from(r.body.children),i=yield bt(`data:image/svg+xml;base64,${btoa(Ut)}`),s=[{w:i.width*t,h:i.height*t,img:i,id:""}],l=new XMLSerializer;for(let u of n){let d=`data:image/svg+xml;base64,${btoa(l.serializeToString(u))}`,h=yield bt(d);s.push({w:h.width*t,h:h.height*t,img:h,id:u.id});}let o=potpack(s);this.canvas.width=o.w,this.canvas.height=o.h;let f=this.canvas.getContext("2d");if(f)for(let u of s)u.x!==void 0&&u.y!==void 0&&(f.drawImage(u.img,u.x,u.y,u.w,u.h),u.id?this.mapping.set(u.id,{x:u.x,y:u.y,w:u.w,h:u.h}):this.missingBox={x:u.x,y:u.y,w:u.w,h:u.h});return this})}get(e){let t=this.mapping.get(e);return t||(t=this.missingBox),t}};c(Ke,"Sheet");var ht=Ke;
 
 var protomapsL = /*#__PURE__*/Object.freeze({
-  __proto__: null,
-  CenteredSymbolizer: Te,
-  CenteredTextSymbolizer: I,
-  CircleSymbolizer: te,
-  FlexSymbolizer: st,
-  Font: Sn,
-  GeomType: rt,
-  GroupSymbolizer: re,
-  IconSymbolizer: it,
-  Index: Je,
-  Justify: St,
-  Labeler: V,
-  Labelers: Z,
-  LineLabelPlacement: Rt,
-  LineLabelSymbolizer: $,
-  LineSymbolizer: M$1,
-  OffsetSymbolizer: Pe,
-  OffsetTextSymbolizer: ie,
-  Padding: ot,
-  PmtilesSource: H,
-  PolygonSymbolizer: P,
-  Sheet: ht,
-  ShieldSymbolizer: at,
-  Static: dt,
-  TextPlacements: At,
-  TextSymbolizer: ne,
-  TileCache: ee,
-  View: Ne,
-  ZxySource: Q,
-  arr: Tr,
-  covering: Nt,
-  createPattern: zr,
-  exp: F,
-  getZoom: ut,
-  isCcw: Pt,
-  isInRing: tt,
-  labelRules: se,
-  leafletLayer: Pn,
-  linear: Le,
-  paint: ue,
-  paintRules: ae,
-  pointInPolygon: Lt,
-  pointMinDistToLines: Ct,
-  pointMinDistToPoints: vt,
-  sourcesToViews: fe,
-  step: Pr,
-  toIndex: Y,
-  transformGeom: ce,
-  wrap: le
+	__proto__: null,
+	CenteredSymbolizer: Te,
+	CenteredTextSymbolizer: I,
+	CircleSymbolizer: te,
+	FlexSymbolizer: st,
+	Font: Sn,
+	GeomType: rt,
+	GroupSymbolizer: re,
+	IconSymbolizer: it,
+	Index: Je,
+	Justify: St,
+	Labeler: V,
+	Labelers: Z,
+	LineLabelPlacement: Rt,
+	LineLabelSymbolizer: $,
+	LineSymbolizer: M$1,
+	OffsetSymbolizer: Pe,
+	OffsetTextSymbolizer: ie,
+	Padding: ot,
+	PmtilesSource: H,
+	PolygonSymbolizer: P,
+	Sheet: ht,
+	ShieldSymbolizer: at,
+	Static: dt,
+	TextPlacements: At,
+	TextSymbolizer: ne,
+	TileCache: ee,
+	View: Ne,
+	ZxySource: Q,
+	arr: Tr,
+	covering: Nt,
+	createPattern: zr,
+	exp: F,
+	getZoom: ut,
+	isCcw: Pt,
+	isInRing: tt,
+	labelRules: se,
+	leafletLayer: Pn,
+	linear: Le,
+	paint: ue,
+	paintRules: ae,
+	pointInPolygon: Lt,
+	pointMinDistToLines: Ct,
+	pointMinDistToPoints: vt,
+	sourcesToViews: fe,
+	step: Pr,
+	toIndex: Y,
+	transformGeom: ce,
+	wrap: le
 });
 
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 // window.L as defined below is required for protomaps-leaflet <= 4.0.1
-const Leaflet = { GridLayer: ContextMenu.leafletSrcExports.GridLayer, DomUtil: ContextMenu.leafletSrcExports.DomUtil };
+const Leaflet = { GridLayer: index.leafletSrcExports.GridLayer, DomUtil: index.leafletSrcExports.DomUtil };
 window.L = Leaflet;
 window.protomapsL = protomapsL;
 
-var TemplatedPMTilesLayer = ContextMenu.leafletSrcExports.Layer.extend({
+var TemplatedPMTilesLayer = index.leafletSrcExports.Layer.extend({
   initialize: function (template, options) {
     /* structure of this._template:
       {
@@ -5031,7 +5265,7 @@ var TemplatedPMTilesLayer = ContextMenu.leafletSrcExports.Layer.extend({
       }
     */
     this._template = template;
-    this._container = ContextMenu.leafletSrcExports.DomUtil.create(
+    this._container = index.leafletSrcExports.DomUtil.create(
       'div',
       'leaflet-layer mapml-pmtiles-container'
     );
@@ -5041,20 +5275,26 @@ var TemplatedPMTilesLayer = ContextMenu.leafletSrcExports.Layer.extend({
       url: this._mapInputNamesToProtomapsUrl(template),
       noWrap: true
     };
+    // A {z}/{x}/{y} tref names the TCRS's tiles at the map's zoom (256px in
+    // OSMTILE), not protomaps' default 512px tiles a zoom lower. A pmtiles
+    // archive keeps the default: its tiles are 512px.
+    if (template.type === 'application/vnd.mapbox-vector-tile') {
+      this._pmtilesOptions.levelDiff = 0;
+    }
 
     let paintRules = options?.pmtilesRules?.get(this._template.template);
     if (paintRules?.rules) {
-      ContextMenu.leafletSrcExports.extend(this._pmtilesOptions, {
+      index.leafletSrcExports.extend(this._pmtilesOptions, {
         paintRules: paintRules.rules.PAINT_RULES
       });
-      ContextMenu.leafletSrcExports.extend(this._pmtilesOptions, {
+      index.leafletSrcExports.extend(this._pmtilesOptions, {
         labelRules: paintRules.rules.LABEL_RULES
       });
       if (paintRules.sheet) {
-        ContextMenu.leafletSrcExports.extend(this._pmtilesOptions, { tasks: [paintRules.sheet.load()] });
+        index.leafletSrcExports.extend(this._pmtilesOptions, { tasks: [paintRules.sheet.load()] });
       }
     } else if (paintRules?.theme?.theme) {
-      ContextMenu.leafletSrcExports.extend(this._pmtilesOptions, { theme: paintRules.theme.theme });
+      index.leafletSrcExports.extend(this._pmtilesOptions, { theme: paintRules.theme.theme });
     } else {
       console.warn(
         'pmtiles symbolizer rules or theme not found for map-link@tref ->  ' +
@@ -5067,7 +5307,7 @@ var TemplatedPMTilesLayer = ContextMenu.leafletSrcExports.Layer.extend({
     delete options.zoomBounds;
     delete options.extentBounds;
     this._linkEl = options.linkEl;
-    ContextMenu.leafletSrcExports.setOptions(this, options);
+    index.leafletSrcExports.setOptions(this, options);
   },
   /**
    *
@@ -5107,13 +5347,13 @@ var TemplatedPMTilesLayer = ContextMenu.leafletSrcExports.Layer.extend({
   },
   onRemove: function (map) {
     this._pmtilesLayer.remove();
-    ContextMenu.leafletSrcExports.DomUtil.remove(this._container);
+    index.leafletSrcExports.DomUtil.remove(this._container);
   },
   isVisible: function () {
     if (this._template.projection !== 'OSMTILE') return false;
     let map = this._linkEl.getMapEl()._map;
     let mapZoom = map.getZoom();
-    let mapBounds = ContextMenu.Util.pixelToPCRSBounds(
+    let mapBounds = index.Util.pixelToPCRSBounds(
       map.getPixelBounds(),
       mapZoom,
       map.options.projection
@@ -5142,12 +5382,14 @@ var templatedPMTilesLayer = function (template, options) {
 
 const MapLink = class {
     constructor(hostRef) {
-        ContextMenu.registerInstance(this, hostRef);
+        index.registerInstance(this, hostRef);
     }
-    get el() { return ContextMenu.getElement(this); }
-    // Core attributes - using getters/setters pattern from MapML
-    type;
-    // Getter that provides default value without reflecting it to the DOM attribute
+    get el() { return index.getElement(this); }
+    // type is defined on the element class in mapml-globals.js (as MapML.js:
+    // the type attribute, else image/*), so an unconnected link has it too.
+    get type() {
+        return this.el.getAttribute('type');
+    }
     get typeValue() {
         return this.type || 'image/*';
     }
@@ -5181,8 +5423,6 @@ const MapLink = class {
     zoomInput;
     zIndex;
     link;
-    typeChanged(newValue, oldValue) {
-    }
     relChanged(newValue, oldValue) {
     }
     hrefChanged(newValue, oldValue) {
@@ -5203,7 +5443,11 @@ const MapLink = class {
     }
     projectionChanged(newValue, oldValue) {
     }
-    disabledChanged(newValue) {
+    disabledChanged(newValue, oldValue) {
+        // Only a change of state: the prop starts undefined, and a media query
+        // that matches sets it to false, which would render a stylesheet twice.
+        if (!!newValue === !!oldValue)
+            return;
         if (newValue) {
             this._disableLink();
         }
@@ -5213,14 +5457,14 @@ const MapLink = class {
     }
     get extent() {
         return this._templateVars
-            ? Object.assign(ContextMenu.Util._convertAndFormatPCRS(this.getBounds(), M[this.parentExtent.units], this.parentExtent.units), { zoom: this.getZoomBounds() })
+            ? Object.assign(index.Util._convertAndFormatPCRS(this.getBounds(), M[this.parentExtent.units], this.parentExtent.units), { zoom: this.getZoomBounds() })
             : null;
     }
     getMapEl() {
-        return ContextMenu.Util.getClosest(this.el, 'gcds-map');
+        return index.Util.getClosest(this.el, mapElement.MAP_ELEMENT_SELECTOR);
     }
     getLayerEl() {
-        return ContextMenu.Util.getClosest(this.el, 'map-layer,layer-');
+        return index.Util.getClosest(this.el, 'map-layer,layer-');
     }
     getBase() {
         // Look for map-base element in the shadow root (for remote content)
@@ -5458,7 +5702,7 @@ const MapLink = class {
             let pmtilesStylesheetLink = this.getLayerEl()?.src
                 ? this.el.closest('map-extent')?.querySelector(s) ??
                     this.el.getRootNode().querySelector(':host > ' + s)
-                : ContextMenu.Util.getClosest(this.el, 'map-extent:has(' +
+                : index.Util.getClosest(this.el, 'map-extent:has(' +
                     s +
                     '),map-layer:has(' +
                     s +
@@ -5565,6 +5809,9 @@ const MapLink = class {
                 queryVarNames.query.height = name;
             }
             else if (type === 'location') {
+                // the axis names the coordinate system: a map or tile box's longitude
+                // and latitude corners are filled from its gcrs box
+                const cs = axis === 'longitude' || axis === 'latitude' ? 'gcrs' : '';
                 switch (axis) {
                     case 'x':
                     case 'y':
@@ -5580,10 +5827,10 @@ const MapLink = class {
                                     queryVarNames.query.pixelleft = name;
                                 }
                                 else if (rel === 'tile') {
-                                    queryVarNames.query.tileleft = name;
+                                    queryVarNames.query[cs + 'tileleft'] = name;
                                 }
                                 else {
-                                    queryVarNames.query.mapleft = name;
+                                    queryVarNames.query[cs + 'mapleft'] = name;
                                 }
                             }
                             else if (position.match(/.*?-right/i)) {
@@ -5591,10 +5838,10 @@ const MapLink = class {
                                     queryVarNames.query.pixelright = name;
                                 }
                                 else if (rel === 'tile') {
-                                    queryVarNames.query.tileright = name;
+                                    queryVarNames.query[cs + 'tileright'] = name;
                                 }
                                 else {
-                                    queryVarNames.query.mapright = name;
+                                    queryVarNames.query[cs + 'mapright'] = name;
                                 }
                             }
                         }
@@ -5610,10 +5857,10 @@ const MapLink = class {
                                     queryVarNames.query.pixeltop = name;
                                 }
                                 else if (rel === 'tile') {
-                                    queryVarNames.query.tiletop = name;
+                                    queryVarNames.query[cs + 'tiletop'] = name;
                                 }
                                 else {
-                                    queryVarNames.query.maptop = name;
+                                    queryVarNames.query[cs + 'maptop'] = name;
                                 }
                             }
                             else if (position.match(/bottom-.*?/i)) {
@@ -5621,10 +5868,10 @@ const MapLink = class {
                                     queryVarNames.query.pixelbottom = name;
                                 }
                                 else if (rel === 'tile') {
-                                    queryVarNames.query.tilebottom = name;
+                                    queryVarNames.query[cs + 'tilebottom'] = name;
                                 }
                                 else {
-                                    queryVarNames.query.mapbottom = name;
+                                    queryVarNames.query[cs + 'mapbottom'] = name;
                                 }
                             }
                         }
@@ -5744,7 +5991,7 @@ const MapLink = class {
         const zoomBounds = {};
         const meta = this.el.parentElement?.getMeta?.('zoom');
         const metaMin = meta
-            ? +ContextMenu.Util._metaContentToObject(meta.getAttribute('content'))?.min
+            ? +index.Util._metaContentToObject(meta.getAttribute('content'))?.min
             : null;
         zoomBounds.minZoom =
             metaMin || (zoomInput ? +zoomInput.getAttribute('min') : 0);
@@ -5752,7 +5999,7 @@ const MapLink = class {
             ? +zoomInput.getAttribute('min')
             : zoomBounds.minZoom;
         const metaMax = meta
-            ? +ContextMenu.Util._metaContentToObject(meta.getAttribute('content'))?.max
+            ? +index.Util._metaContentToObject(meta.getAttribute('content'))?.max
             : null;
         zoomBounds.maxZoom =
             metaMax ||
@@ -5785,7 +6032,7 @@ const MapLink = class {
                     case 'longitude':
                     case 'column':
                     case 'easting':
-                        boundsUnit.name = ContextMenu.Util.axisToCS(inputs[i].getAttribute('axis').toLowerCase());
+                        boundsUnit.name = index.Util.axisToCS(inputs[i].getAttribute('axis').toLowerCase());
                         bnds.min.x = min;
                         bnds.max.x = max;
                         boundsUnit.horizontalAxis = inputs[i]
@@ -5796,7 +6043,7 @@ const MapLink = class {
                     case 'latitude':
                     case 'row':
                     case 'northing':
-                        boundsUnit.name = ContextMenu.Util.axisToCS(inputs[i].getAttribute('axis').toLowerCase());
+                        boundsUnit.name = index.Util.axisToCS(inputs[i].getAttribute('axis').toLowerCase());
                         bnds.min.y = min;
                         bnds.max.y = max;
                         boundsUnit.verticalAxis = inputs[i]
@@ -5821,7 +6068,7 @@ const MapLink = class {
             const zoomValue = this._templateVars.zoom?.hasAttribute('value')
                 ? +this._templateVars.zoom.getAttribute('value')
                 : 0;
-            bnds = ContextMenu.Util.boundsToPCRSBounds(bnds, zoomValue, projection, boundsUnit.name);
+            bnds = index.Util.boundsToPCRSBounds(bnds, zoomValue, projection, boundsUnit.name);
         }
         else if (!locInputs) {
             bnds = this.getFallbackBounds(projection);
@@ -5833,18 +6080,23 @@ const MapLink = class {
         let zoom = 0;
         const metaExtent = this.el.parentElement?.getMeta?.('extent');
         if (metaExtent) {
-            const content = ContextMenu.Util._metaContentToObject(metaExtent.getAttribute('content'));
+            const content = index.Util._metaContentToObject(metaExtent.getAttribute('content'));
             let cs;
             zoom = content.zoom || zoom;
             const metaKeys = Object.keys(content);
             for (let i = 0; i < metaKeys.length; i++) {
                 if (!metaKeys[i].includes('zoom')) {
-                    cs = ContextMenu.Util.axisToCS(metaKeys[i].split('-')[2]);
+                    cs = index.Util.axisToCS(metaKeys[i].split('-')[2]);
                     break;
                 }
             }
-            const axes = ContextMenu.Util.csToAxes(cs);
-            bnds = ContextMenu.Util.boundsToPCRSBounds(ContextMenu.leafletSrcExports.bounds(ContextMenu.leafletSrcExports.point(+content[`top-left-${axes[0]}`], +content[`top-left-${axes[1]}`]), ContextMenu.leafletSrcExports.point(+content[`bottom-right-${axes[0]}`], +content[`bottom-right-${axes[1]}`])), zoom, projection, cs);
+            const axes = index.Util.csToAxes(cs);
+            // its bottom-left and top-right corners as given (see
+            // Util.getBoundsFromMeta)
+            bnds = index.Util.boundsToPCRSBounds({
+                min: index.leafletSrcExports.point(+content[`top-left-${axes[0]}`], +content[`bottom-right-${axes[1]}`]),
+                max: index.leafletSrcExports.point(+content[`bottom-right-${axes[0]}`], +content[`top-left-${axes[1]}`])
+            }, zoom, projection, cs);
         }
         else {
             const crs = M[projection];
@@ -5865,7 +6117,7 @@ const MapLink = class {
         const xmax = extent.bottomRight.pcrs.horizontal;
         const ymin = extent.bottomRight.pcrs.vertical;
         const ymax = extent.topLeft.pcrs.vertical;
-        const mapBounds = ContextMenu.leafletSrcExports.bounds(ContextMenu.leafletSrcExports.point(xmin, ymin), ContextMenu.leafletSrcExports.point(xmax, ymax));
+        const mapBounds = index.leafletSrcExports.bounds(index.leafletSrcExports.point(xmin, ymin), index.leafletSrcExports.point(xmax, ymax));
         if (this._templatedLayer) {
             isVisible = this._templatedLayer.isVisible();
         }
@@ -5891,18 +6143,18 @@ const MapLink = class {
         const xmax = extent.bottomRight.pcrs.horizontal;
         const ymin = extent.bottomRight.pcrs.vertical;
         const ymax = extent.topLeft.pcrs.vertical;
-        const newBounds = ContextMenu.leafletSrcExports.bounds(ContextMenu.leafletSrcExports.point(xmin, ymin), ContextMenu.leafletSrcExports.point(xmax, ymax));
+        const newBounds = index.leafletSrcExports.bounds(index.leafletSrcExports.point(xmin, ymin), index.leafletSrcExports.point(xmax, ymax));
         const center = map.options.crs.unproject(newBounds.getCenter(true));
         const maxZoom = extent.zoom.maxZoom;
         const minZoom = extent.zoom.minZoom;
-        map.setView(center, ContextMenu.Util.getMaxZoom(newBounds, map, minZoom, maxZoom), {
+        map.setView(center, index.Util.getMaxZoom(newBounds, map, minZoom, maxZoom), {
             animate: false
         });
     }
     _createSelfOrStyleLink() {
         const layerEl = this.getLayerEl();
         const changeStyle = function (e) {
-            ContextMenu.leafletSrcExports.DomEvent.stop(e);
+            index.leafletSrcExports.DomEvent.stop(e);
             layerEl.dispatchEvent(new CustomEvent('changestyle', {
                 detail: {
                     src: e.target.getAttribute('data-href')
@@ -5912,12 +6164,12 @@ const MapLink = class {
         const styleOption = document.createElement('div');
         const styleOptionInput = styleOption.appendChild(document.createElement('input'));
         styleOptionInput.setAttribute('type', 'radio');
-        styleOptionInput.setAttribute('id', 'rad-' + ContextMenu.leafletSrcExports.stamp(styleOptionInput));
-        styleOptionInput.setAttribute('name', 'styles-' + ContextMenu.leafletSrcExports.stamp(styleOption));
+        styleOptionInput.setAttribute('id', 'rad-' + index.leafletSrcExports.stamp(styleOptionInput));
+        styleOptionInput.setAttribute('name', 'styles-' + index.leafletSrcExports.stamp(styleOption));
         styleOptionInput.setAttribute('value', this.el.getAttribute('title'));
         styleOptionInput.setAttribute('data-href', new URL(this.href, this.getBase()).href);
         const styleOptionLabel = styleOption.appendChild(document.createElement('label'));
-        styleOptionLabel.setAttribute('for', 'rad-' + ContextMenu.leafletSrcExports.stamp(styleOptionInput));
+        styleOptionLabel.setAttribute('for', 'rad-' + index.leafletSrcExports.stamp(styleOptionInput));
         styleOptionLabel.innerText = this.el.getAttribute('title');
         if (this.rel === 'style self' || this.rel === 'self style') {
             styleOptionInput.checked = true;
@@ -5937,7 +6189,7 @@ const MapLink = class {
                     const inp = inputs[i];
                     obj[inp.getAttribute('name')] = inp.value;
                 }
-                return ContextMenu.leafletSrcExports.Util.template(this.trefValue, obj);
+                return index.leafletSrcExports.Util.template(this.trefValue, obj);
             }
             else if (this.rel === 'tile') {
                 return obj;
@@ -5982,6 +6234,8 @@ const MapLink = class {
                 case 'zoomout':
                 case 'legend':
                 case 'license':
+                case 'search':
+                case 'suggestions':
                     resolve();
                     return;
                 default:
@@ -6017,17 +6271,31 @@ const MapLink = class {
         return null;
     }
     static get watchers() { return {
-        "type": ["typeChanged"],
-        "rel": ["relChanged"],
-        "href": ["hrefChanged"],
-        "hreflang": ["hreflangChanged"],
-        "tref": ["trefChanged"],
-        "media": ["mediaChanged"],
-        "tms": ["tmsChanged"],
-        "projection": ["projectionChanged"],
-        "disabled": ["disabledChanged"]
+        "rel": [{
+                "relChanged": 0
+            }],
+        "href": [{
+                "hrefChanged": 0
+            }],
+        "hreflang": [{
+                "hreflangChanged": 0
+            }],
+        "tref": [{
+                "trefChanged": 0
+            }],
+        "media": [{
+                "mediaChanged": 0
+            }],
+        "tms": [{
+                "tmsChanged": 0
+            }],
+        "projection": [{
+                "projectionChanged": 0
+            }],
+        "disabled": [{
+                "disabledChanged": 0
+            }]
     }; }
 };
 
 exports.map_link = MapLink;
-//# sourceMappingURL=map-link.entry.cjs.js.map

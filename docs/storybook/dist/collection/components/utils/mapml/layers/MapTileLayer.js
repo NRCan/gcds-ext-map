@@ -1,3 +1,16 @@
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 import { GridLayer, DomUtil, point, bounds } from 'leaflet';
 import { Util } from '../Util.js';
 
@@ -58,8 +71,18 @@ export var MapTileLayer = GridLayer.extend({
   onRemove: function (map) {
     // Clean up pending tiles
     this._pendingTiles = {};
-    // remove _container from the dom, but don't delete it
-    DomUtil.remove(this._container);
+    const container = this._container;
+    // GridLayer.onRemove discards the rendered tiles and releases the zoom
+    // limits this layer registered with the map. Skipping it leaves the
+    // previously rendered tiles inside the detached container, so when the
+    // layer is added back (e.g. its map-layer is checked again) onAdd
+    // re-appends them and GridLayer.onAdd renders a second copy alongside.
+    GridLayer.prototype.onRemove.call(this, map);
+    // GridLayer.onRemove nulls _container, but onAdd re-appends this one
+    // rather than creating another, so put it back, emptied of the levels
+    // GridLayer.onAdd would otherwise orphan inside it.
+    container.textContent = '';
+    this._container = container;
   },
   setZIndex: function (zIndex) {
     this.options.zIndex = zIndex;
@@ -202,7 +225,7 @@ export var MapTileLayer = GridLayer.extend({
     if (matchingTile) {
       // Create an image element with the src from the matching map-tile
       const img = document.createElement('img');
-      img.src = matchingTile.src;
+      img.src = matchingTile._resolvedSrc();
       img.width = tileSize.x;
       img.height = tileSize.y;
       img.alt = '';
@@ -265,7 +288,7 @@ export var MapTileLayer = GridLayer.extend({
       // Create and append the image to the tile
       const tileSize = this.getTileSize();
       const img = document.createElement('img');
-      img.src = mapTile.src;
+      img.src = mapTile._resolvedSrc();
       img.width = tileSize.x;
       img.height = tileSize.y;
       img.alt = '';

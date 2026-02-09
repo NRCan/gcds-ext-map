@@ -1,5 +1,20 @@
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 import { DomUtil, SVG, DomEvent, stamp } from 'leaflet';
 import { Util } from '../../Util.js';
+import { isMapElement } from '../../mapElement.js';
+import { repositionContent } from '../layers/calculatePosition.js';
 
 export var createLayerControlExtentHTML = function () {
   var extent = DomUtil.create('fieldset', 'mapml-layer-extent'),
@@ -51,11 +66,17 @@ export var createLayerControlExtentHTML = function () {
 
   let mapSelects = this.el.querySelectorAll('map-select');
   if (mapSelects.length) {
-    var frag = document.createDocumentFragment();
-    for (var i = 0; i < mapSelects.length; i++) {
-      frag.appendChild(mapSelects[i].selectdetails);
-    }
-    extentSettings.appendChild(frag);
+    // map-select Stencil components may not have initialized yet;
+    // wait for each to be ready before accessing selectdetails
+    Promise.all(
+      Array.from(mapSelects).map((s) => s.whenReady())
+    ).then(() => {
+      var frag = document.createDocumentFragment();
+      for (var i = 0; i < mapSelects.length; i++) {
+        frag.appendChild(mapSelects[i].selectdetails);
+      }
+      extentSettings.appendChild(frag);
+    });
   }
 
   let removeExtentButton = DomUtil.create(
@@ -185,7 +206,7 @@ export var createLayerControlExtentHTML = function () {
         let x = moveEvent.clientX,
           y = moveEvent.clientY,
           root =
-            mapEl.tagName === 'GCDS-MAP'
+            isMapElement(mapEl)
               ? mapEl.shadowRoot
               : mapEl.querySelector('.mapml-web-map').shadowRoot,
           elementAt = root.elementFromPoint(x, y),
@@ -221,8 +242,7 @@ export var createLayerControlExtentHTML = function () {
         control.style.pointerEvents = null;
         control.style.transform = null;
         if (originalPosition !== newPosition) {
-          let controlsElems = controls.children,
-            zIndex = 0;
+          let controlsElems = controls.children;
           for (let c of controlsElems) {
             let extentEl = c.querySelector('span').extent;
 
@@ -230,11 +250,9 @@ export var createLayerControlExtentHTML = function () {
             const node = layerEl.src ? layerEl.shadowRoot : layerEl;
             node.append(extentEl);
             extentEl.removeAttribute('data-moving');
-
-            extentEl.extentZIndex = zIndex;
-            extentEl._extentLayer.setZIndex(zIndex);
-            zIndex++;
           }
+          // draw them in their new place, after the layer's other content
+          repositionContent(layerEl);
         }
         controls.classList.remove('mapml-draggable');
         document.body.ontouchmove =

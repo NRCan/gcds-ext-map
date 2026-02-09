@@ -1,3 +1,4 @@
+import { isMapElement } from "../utils/mapml/mapElement.js";
 /*
 implemented for both mapml-viewer and web-map; however web-map does not focus on map element in the browser resulting in NVDA
 not being able to read out map-caption and stating that it's an interactive map region
@@ -6,7 +7,7 @@ export class MapCaption {
     el;
     observer;
     connectedCallback() {
-        if (this.el.parentElement.nodeName === 'GCDS-MAP') {
+        if (isMapElement(this.el.parentElement)) {
             // Wait a tick for Stencil to finish rendering/hydrating the element's content
             setTimeout(() => {
                 // Only the first map-caption child should manage the aria-label
@@ -50,4 +51,3 @@ export class MapCaption {
     static get is() { return "map-caption"; }
     static get elementRef() { return "el"; }
 }
-//# sourceMappingURL=map-caption.js.map

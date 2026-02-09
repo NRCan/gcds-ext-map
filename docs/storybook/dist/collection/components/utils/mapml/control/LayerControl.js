@@ -1,3 +1,16 @@
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 import { Control, DomEvent, DomUtil, setOptions, stamp } from 'leaflet';
 
 // Refactored LayerControl to remove global L dependency
@@ -29,6 +42,19 @@ export var LayerControl = Control.Layers.extend({
   },
   onAdd: function () {
     this._initLayout();
+    this._layersLink.title = this.options.mapEl.locale.btnLayers;
+    this._container.dataset.testid = 'layer-control';
+    // Leaflet's expand() fits the list to the map only as the control
+    // opens; fit it again whenever the list's content or the map changes
+    // size while it is open, e.g. when a layer's settings or legend opens.
+    // A frame later, as fitting can itself resize what is observed (the
+    // scrollbar narrows the list).
+    this._fitObserver = new ResizeObserver(() => {
+      cancelAnimationFrame(this._fitFrame);
+      this._fitFrame = requestAnimationFrame(() => this._fitToMap());
+    });
+    this._fitObserver.observe(this._overlaysList);
+    this._fitObserver.observe(this._map.getContainer());
     // Adding event on layer control button
     DomEvent.on(
       this._container.getElementsByTagName('a')[0],
@@ -36,6 +62,27 @@ export var LayerControl = Control.Layers.extend({
       this._focusFirstLayer,
       this._container
     );
+    // Suppress synthetic mouse events on touch-expand so the browser
+    // can't retarget the ghost click to the settings gear button.
+    DomEvent.on(
+      this._container.getElementsByTagName('a')[0],
+      'touchend',
+      this._expandOnTouch,
+      this
+    );
+    // Collapse on any touch outside the control; movestart alone is
+    // unreliable because a plain tap doesn't pan the map.
+    this._outsideTouchHandler = (e) => {
+      if (!this._container.contains(e.target)) {
+        this._container._isExpanded = false;
+        this.collapse(e);
+      }
+    };
+    this._map
+      .getContainer()
+      .addEventListener('touchstart', this._outsideTouchHandler, {
+        passive: true
+      });
     DomEvent.on(
       this._container,
       'contextmenu',
@@ -51,12 +98,26 @@ export var LayerControl = Control.Layers.extend({
     return this._container;
   },
   onRemove: function (map) {
+    this._fitObserver.disconnect();
+    cancelAnimationFrame(this._fitFrame);
     DomEvent.off(
       this._container.getElementsByTagName('a')[0],
       'keydown',
       this._focusFirstLayer,
       this._container
     );
+    DomEvent.off(
+      this._container.getElementsByTagName('a')[0],
+      'touchend',
+      this._expandOnTouch,
+      this
+    );
+    if (this._outsideTouchHandler) {
+      map
+        .getContainer()
+        .removeEventListener('touchstart', this._outsideTouchHandler);
+      this._outsideTouchHandler = null;
+    }
   },
   addOrUpdateOverlay: function (layer, name) {
     var alreadyThere = false;
@@ -160,6 +221,30 @@ export var LayerControl = Control.Layers.extend({
     return layercontrols;
   },
 
+  // Leaflet's expand() sizing, for an open control: cap the list at the
+  // map's height, less the control's offset and 50px, and let it scroll.
+  // scrollHeight is the content's height whether the list is capped or not,
+  // so unlike expand() this keeps the list's scroll position.
+  _fitToMap: function () {
+    if (
+      !this._map ||
+      !DomUtil.hasClass(this._container, 'leaflet-control-layers-expanded')
+    ) {
+      return;
+    }
+    var section = this._section,
+      acceptableHeight =
+        this._map.getContainer().clientHeight -
+        (this._container.offsetTop + 50);
+    if (acceptableHeight < section.scrollHeight) {
+      DomUtil.addClass(section, 'leaflet-control-layers-scrollbar');
+      section.style.height = acceptableHeight + 'px';
+    } else {
+      DomUtil.removeClass(section, 'leaflet-control-layers-scrollbar');
+      section.style.height = null;
+    }
+  },
+
   //overrides collapse and conditionally collapses the panel
   collapse: function (e) {
     // if layer control is not expanded, return
@@ -189,6 +274,11 @@ export var LayerControl = Control.Layers.extend({
       this._container._isExpanded = false;
     }
     return this;
+  },
+  _expandOnTouch: function (e) {
+    DomEvent.preventDefault(e);
+    this._container._isExpanded = true;
+    this.expand();
   },
   _preventDefaultContextMenu: function (e) {
     let latlng = this._map.mouseEventToLatLng(e);

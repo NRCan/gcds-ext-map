@@ -1,12 +1,32 @@
+/*!
+ * @gcds-extensions/map -- the <gcds-ext-map> component suite.
+ * Copyright (c) 2026 Natural Resources Canada.
+ * @license MIT AND W3C-20150513
+ *
+ * Includes material copied from or derived from MapML.js
+ * (https://github.com/Maps4HTML/MapML.js), copyright 2015-2024 Canada Centre
+ * for Mapping and Earth Observation, Natural Resources Canada, and the
+ * MapML.js contributors, licensed under the W3C Software and Document License
+ * (http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document),
+ * and modified by Natural Resources Canada.
+ *
+ * Bundles Leaflet (BSD-2-Clause), proj4 (MIT), Proj4Leaflet (BSD-2-Clause),
+ * Leaflet.Locate (MIT), protomaps-leaflet and PMTiles (BSD-3-Clause), and
+ * media-query-parser/-solver (MIT).
+ *
+ * Full notices, which must be retained on redistribution:
+ * https://github.com/gcds-extensions/map/blob/main/NOTICE
+ */
 'use strict';
 
-var ContextMenu = require('./index-CvEoZNXZ.js');
+var index = require('./index-Ce0UgXpt.js');
+var mapElement = require('./mapElement-D5p9PCwO.js');
 
 const MapStyle = class {
     constructor(hostRef) {
-        ContextMenu.registerInstance(this, hostRef);
+        index.registerInstance(this, hostRef);
     }
-    get el() { return ContextMenu.getElement(this); }
+    get el() { return index.getElement(this); }
     media;
     _mql;
     _changeHandler;
@@ -19,7 +39,7 @@ const MapStyle = class {
         }
     }
     getMapEl() {
-        return window.M?.Util?.getClosest?.(this.el, 'gcds-map') || this.el.closest('gcds-map');
+        return window.M?.Util?.getClosest?.(this.el, mapElement.MAP_ELEMENT_SELECTOR) || this.el.closest(mapElement.MAP_ELEMENT_SELECTOR);
     }
     _connect() {
         this.styleElement = document.createElement('style');
@@ -118,9 +138,10 @@ const MapStyle = class {
         this._disconnect();
     }
     static get watchers() { return {
-        "media": ["mediaChanged"]
+        "media": [{
+                "mediaChanged": 0
+            }]
     }; }
 };
 
 exports.map_style = MapStyle;
-//# sourceMappingURL=map-style.entry.cjs.js.map

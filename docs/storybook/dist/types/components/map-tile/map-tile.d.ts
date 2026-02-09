@@ -6,6 +6,7 @@ export declare class MapTile {
     src?: string;
     _parentEl: any;
     _tileLayer: any;
+    _renderedInto: any;
     _extent: any;
     private _initialRow;
     private _initialCol;
@@ -24,6 +25,8 @@ export declare class MapTile {
     zoomTo(): Promise<void>;
     getMapEl(): any;
     getLayerEl(): any;
+    getBase(): any;
+    _resolvedSrc(): string;
     private _getMetaZoomValue;
     getMeta(metaName: string): any;
     private _createOrGetTileLayer;

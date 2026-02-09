@@ -2,11 +2,16 @@ export declare class GcdsMapExtent {
     el: HTMLElement;
     checked?: boolean;
     _label?: string;
-    opacity?: number;
     _opacity?: number;
-    hidden: boolean;
     units: string;
     disabled?: boolean;
+    private _willLoad;
+    componentWillLoad(): void;
+    get opacity(): number;
+    set opacity(val: number);
+    private _hiddenState?;
+    get hidden(): boolean;
+    set hidden(val: boolean);
     get label(): string;
     get opacityValue(): number;
     mapEl: any;

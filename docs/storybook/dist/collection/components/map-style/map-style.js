@@ -1,3 +1,4 @@
+import { MAP_ELEMENT_SELECTOR } from "../utils/mapml/mapElement.js";
 export class MapStyle {
     el;
     media;
@@ -12,7 +13,7 @@ export class MapStyle {
         }
     }
     getMapEl() {
-        return window.M?.Util?.getClosest?.(this.el, 'gcds-map') || this.el.closest('gcds-map');
+        return window.M?.Util?.getClosest?.(this.el, MAP_ELEMENT_SELECTOR) || this.el.closest(MAP_ELEMENT_SELECTOR);
     }
     _connect() {
         this.styleElement = document.createElement('style');
@@ -142,4 +143,3 @@ export class MapStyle {
             }];
     }
 }
-//# sourceMappingURL=map-style.js.map

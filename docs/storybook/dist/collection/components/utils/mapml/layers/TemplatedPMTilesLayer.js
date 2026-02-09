@@ -1,3 +1,16 @@
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 import { Layer, GridLayer, DomUtil, extend, setOptions } from 'leaflet';
 // window.L as defined below is required for protomaps-leaflet <= 4.0.1
 const Leaflet = { GridLayer, DomUtil };
@@ -34,6 +47,12 @@ export var TemplatedPMTilesLayer = Layer.extend({
       url: this._mapInputNamesToProtomapsUrl(template),
       noWrap: true
     };
+    // A {z}/{x}/{y} tref names the TCRS's tiles at the map's zoom (256px in
+    // OSMTILE), not protomaps' default 512px tiles a zoom lower. A pmtiles
+    // archive keeps the default: its tiles are 512px.
+    if (template.type === 'application/vnd.mapbox-vector-tile') {
+      this._pmtilesOptions.levelDiff = 0;
+    }
 
     let paintRules = options?.pmtilesRules?.get(this._template.template);
     if (paintRules?.rules) {

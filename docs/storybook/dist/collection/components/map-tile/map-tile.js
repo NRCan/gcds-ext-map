@@ -1,6 +1,8 @@
+import { bounds as Lbounds, point as Lpoint } from "leaflet";
 import { Util } from "../utils/mapml/Util.js";
+import { MAP_ELEMENT_SELECTOR } from "../utils/mapml/mapElement.js";
 import { mapTileLayer } from "../utils/mapml/layers/MapTileLayer.js";
-import { calculatePosition } from "../utils/mapml/elementSupport/layers/calculatePosition.js";
+import { calculatePosition, repositionContent } from "../utils/mapml/elementSupport/layers/calculatePosition.js";
 export class MapTile {
     el;
     // "Set once" properties - these are set once at connection and never change
@@ -10,6 +12,7 @@ export class MapTile {
     src;
     _parentEl;
     _tileLayer;
+    _renderedInto;
     _extent;
     // Store initial values to prevent changes after connection
     _initialRow;
@@ -103,14 +106,57 @@ export class MapTile {
                 : parentNode.host;
         // Preload image
         const imgObj = new Image();
-        imgObj.src = this.src || '';
+        imgObj.src = this._resolvedSrc() || '';
+        this.el.getBase = this.getBase.bind(this);
+        this.el._resolvedSrc = this._resolvedSrc.bind(this);
+        this.el._createOrGetTileLayer =
+            this._createOrGetTileLayer.bind(this);
+        // calculatePosition.js repositionContent() moves a tile between runs
+        Object.defineProperty(this.el, '_tileLayer', {
+            get: () => this._tileLayer,
+            set: (layer) => {
+                this._tileLayer = layer;
+            },
+            configurable: true,
+            enumerable: true
+        });
+        Object.defineProperty(this.el, '_renderedInto', {
+            get: () => this._renderedInto,
+            set: (layer) => {
+                this._renderedInto = layer;
+            },
+            configurable: true,
+            enumerable: true
+        });
+        // As MapML.js's map-tile.js extent getter: the tile's cell at its zoom.
+        Object.defineProperty(this.el, 'extent', {
+            get: () => this.extent,
+            configurable: true,
+            enumerable: true
+        });
         this._createOrGetTileLayer();
     }
     disconnectedCallback() {
+        delete this._renderedInto;
         if (this._tileLayer) {
             this._tileLayer.removeMapTile(this.el);
             if (this._tileLayer._mapTiles && this._tileLayer._mapTiles.length === 0) {
-                this._tileLayer.remove();
+                // _createOrGetTileLayer added this MapTileLayer to a LayerGroup, so it
+                // has to be removed from that group. Layer.remove() only detaches it
+                // from the map - and does nothing at all while the group itself is off
+                // the map (e.g. the layer is unchecked), because the layer has no
+                // _map. Either way the group keeps its reference, and LayerGroup.onAdd
+                // re-adds every layer it holds, so each dead MapTileLayer reappears -
+                // container, stale tiles and all - the next time the layer is checked.
+                const parentLayerGroup = this._parentEl._templatedLayer?.removeLayer
+                    ? this._parentEl._templatedLayer
+                    : this._parentEl._layer;
+                if (parentLayerGroup?.removeLayer) {
+                    parentLayerGroup.removeLayer(this._tileLayer);
+                }
+                else {
+                    this._tileLayer.remove();
+                }
                 this._tileLayer = null;
                 delete this._tileLayer;
                 const entry = this?._parentEl?._layerRegistry?.get(this.position);
@@ -122,6 +168,7 @@ export class MapTile {
                 }
             }
         }
+        repositionContent(this._parentEl);
     }
     // "Set once" property pattern for row, col, zoom
     // After connection, always return the initial values
@@ -155,14 +202,27 @@ export class MapTile {
         const map = this.getMapEl()?._map;
         if (!extent || !map)
             return;
-        const xmin = extent.topLeft.pcrs.horizontal, xmax = extent.bottomRight.pcrs.horizontal, ymin = extent.bottomRight.pcrs.vertical, ymax = extent.topLeft.pcrs.vertical, bounds = window.L.bounds(window.L.point(xmin, ymin), window.L.point(xmax, ymax)), center = map.options.crs.unproject(bounds.getCenter(true)), maxZoom = extent.zoom.maxZoom, minZoom = extent.zoom.minZoom;
+        const xmin = extent.topLeft.pcrs.horizontal, xmax = extent.bottomRight.pcrs.horizontal, ymin = extent.bottomRight.pcrs.vertical, ymax = extent.topLeft.pcrs.vertical, bounds = Lbounds(Lpoint(xmin, ymin), Lpoint(xmax, ymax)), center = map.options.crs.unproject(bounds.getCenter(true)), maxZoom = extent.zoom.maxZoom, minZoom = extent.zoom.minZoom;
         map.setView(center, Util.getMaxZoom(bounds, map, minZoom, maxZoom), { animate: false });
     }
     getMapEl() {
-        return Util.getClosest(this.el, 'gcds-map');
+        return Util.getClosest(this.el, MAP_ELEMENT_SELECTOR);
     }
     getLayerEl() {
         return Util.getClosest(this.el, 'map-layer,layer-');
+    }
+    // The URL of the document this tile is in, which a relative src is resolved
+    // against: the <map-link> response it was copied from (_responseURL, set
+    // when it was), a <map-layer src> document, or the page.
+    getBase() {
+        const responseURL = this.el._responseURL;
+        if (responseURL)
+            return responseURL;
+        const host = this.el.getRootNode().host;
+        return host?.src ? new URL(host.src, host.baseURI).href : this.el.baseURI;
+    }
+    _resolvedSrc() {
+        return this.src && new URL(this.src, this.getBase()).href;
     }
     _getMetaZoomValue() {
         // Look for <map-meta name="zoom" content="...value=N..."> in parent layer
@@ -201,6 +261,14 @@ export class MapTile {
             return;
         await this._parentEl.whenReady();
         const parentElement = this._parentEl;
+        const parentLayer = parentElement._templatedLayer?.addLayer
+            ? parentElement._templatedLayer
+            : parentElement._layer;
+        // already rendered into it: the parent layer asks again whenever it is
+        // (re)built (see map-layer.tsx _onAdd)
+        if (parentLayer && this._renderedInto === parentLayer)
+            return;
+        this._renderedInto = parentLayer;
         if (this.isFirst()) {
             this._tileLayer = mapTileLayer({
                 projection: this.getMapEl()?.projection,
@@ -216,8 +284,6 @@ export class MapTile {
             else {
                 parentElement._layer?.addLayer?.(this._tileLayer);
             }
-            // Publish _tileLayer on the element for test access
-            this.el._tileLayer = this._tileLayer;
             // Add this position to the parent's _layerRegistry with layer reference and count = 1
             parentElement._layerRegistry.set(this.position, { layer: this._tileLayer, count: 1 });
         }
@@ -230,10 +296,9 @@ export class MapTile {
             }
             if (this._tileLayer) {
                 this._tileLayer.addMapTile(this.el);
-                // Publish _tileLayer on the element for test access
-                this.el._tileLayer = this._tileLayer;
             }
         }
+        repositionContent(parentElement);
     }
     _calculateExtent() {
         const mapEl = this.getMapEl();
@@ -244,7 +309,7 @@ export class MapTile {
         const tileSize = window.M[projection].options.crs.tile.bounds.max.x;
         const pixelX = this.colValue * tileSize;
         const pixelY = this.rowValue * tileSize;
-        const pixelBounds = window.L.bounds(window.L.point(pixelX, pixelY), window.L.point(pixelX + tileSize, pixelY + tileSize));
+        const pixelBounds = Lbounds(Lpoint(pixelX, pixelY), Lpoint(pixelX + tileSize, pixelY + tileSize));
         const pcrsBounds = Util.pixelToPCRSBounds(pixelBounds, this.zoomValue, projection);
         this._extent = Util._convertAndFormatPCRS(pcrsBounds, map.options.crs, projection);
         this._extent.zoom = {
@@ -368,4 +433,3 @@ export class MapTile {
             }];
     }
 }
-//# sourceMappingURL=map-tile.js.map

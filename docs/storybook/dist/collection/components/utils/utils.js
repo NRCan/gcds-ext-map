@@ -1,3 +1,10 @@
+/*
+ * This file is derived from @gcds-core/components
+ * <https://github.com/cds-snc/gcds-components>.
+ * Copyright (c) Government of Canada / Gouvernement du Canada.
+ * SPDX-License-Identifier: MIT
+ * See the NOTICE file in the root of this distribution.
+ */
 export const assignLanguage = (el) => {
     let lang = '';
     if (!el.getAttribute('lang')) {
@@ -24,4 +31,3 @@ export const closestElement = (selector, el) => {
     }
     return null;
 };
-//# sourceMappingURL=utils.js.map

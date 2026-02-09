@@ -1,3 +1,16 @@
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 import { Map, CRS, bounds, latLngBounds, point, setOptions } from 'leaflet';
 import { QueryHandler } from '../components/utils/mapml/handlers/QueryHandler.js';
 import { ContextMenu } from '../components/utils/mapml/handlers/ContextMenu.js';
@@ -8,7 +21,8 @@ import { Options } from '../components/utils/mapml/DefaultMapOptions.js';
 import '../components/utils/mapml/handlers/keyboard.js';
 import Proj from 'proj4leaflet/src/proj4leaflet.js';
 
-(function (window, document, undefined) {
+export default function() {
+  (function (window, document, undefined) {
   let M = {};
   window.M = M;
   M.mime = 'text/mapml';
@@ -17,12 +31,17 @@ import Proj from 'proj4leaflet/src/proj4leaflet.js';
   // key fact is that M.options now refers to the Options object, it's not copied
   M.options = Options;
   // make a DEEP copy of the default locale strings under a new name localeEn
-  // to support gcds-map
+  // to support gcds-ext-map
   M.options.localeEn = JSON.parse(JSON.stringify(Options.locale));
   // if there's a locale field in mapOptions.innerHTML, it will overwrite the
   //field of the same name in M.options
-  if (mapOptions)
-    M.options = Object.assign(M.options, JSON.parse(mapOptions.innerHTML));
+  if (mapOptions) {
+    let options = JSON.parse(mapOptions.innerHTML);
+    // a message the page's locale lacks keeps its English one
+    if (options.locale)
+      options.locale = Object.assign({}, M.options.localeEn, options.locale);
+    M.options = Object.assign(M.options, options);
+  }
 
   // see https://leafletjs.com/reference-1.5.0.html#crs-l-crs-base
   // "new classes can't inherit from (CRS), and methods can't be added
@@ -81,21 +100,21 @@ import Proj from 'proj4leaflet/src/proj4leaflet.js';
         },
         pcrs: {
           horizontal: {
-            name: 'longitude',
+            name: 'easting',
             get min() {
-              return M.WGS84.options.crs.gcrs.horizontal.min;
+              return M.WGS84.options.bounds.min.x;
             },
             get max() {
-              return M.WGS84.options.crs.gcrs.horizontal.max;
+              return M.WGS84.options.bounds.max.x;
             }
           },
           vertical: {
-            name: 'latitude',
+            name: 'northing',
             get min() {
-              return M.WGS84.options.crs.gcrs.vertical.min;
+              return M.WGS84.options.bounds.min.y;
             },
             get max() {
-              return M.WGS84.options.crs.gcrs.vertical.max;
+              return M.WGS84.options.bounds.max.y;
             }
           },
           get bounds() {
@@ -912,3 +931,135 @@ import Proj from 'proj4leaflet/src/proj4leaflet.js';
     return t.projection;
   }
 })(window, document);
+
+  // <map-a>'s href, target, type and inplace properties read and write its
+  // attributes, as MapML.js's map-a.js does: "" when absent, and set at once.
+  // Stencil @Props would give undefined and reflect only on the next render,
+  // and an element not yet connected (whose component isn't loaded) would
+  // have none, so they are defined on the element class itself.
+  customElements.whenDefined('map-a').then((MapAElement) => {
+    const stringAttribute = (name) => ({
+      get() {
+        return this.hasAttribute(name) ? this.getAttribute(name) : '';
+      },
+      set(value) {
+        this.setAttribute(name, value);
+      },
+      configurable: true,
+      enumerable: true
+    });
+    Object.defineProperties(MapAElement.prototype, {
+      href: stringAttribute('href'),
+      target: stringAttribute('target'),
+      type: stringAttribute('type'),
+      inplace: {
+        get() {
+          return this.hasAttribute('inplace');
+        },
+        set(value) {
+          if (value) this.setAttribute('inplace', '');
+          else this.removeAttribute('inplace');
+        },
+        configurable: true,
+        enumerable: true
+      }
+    });
+  });
+
+  // <map-meta>'s name and content properties read and write its attributes,
+  // as MapML.js's map-meta.js does: null when absent, set at once, name only
+  // to projection, extent, cs or zoom, and a cs meta's content only to a
+  // coordinate system. Defined on the element class, as <map-a>'s above.
+  customElements.whenDefined('map-meta').then((MapMetaElement) => {
+    Object.defineProperties(MapMetaElement.prototype, {
+      name: {
+        get() {
+          return this.getAttribute('name');
+        },
+        set(val) {
+          if (['projection', 'extent', 'cs', 'zoom'].includes(val)) {
+            this.setAttribute('name', val);
+          }
+        },
+        configurable: true,
+        enumerable: true
+      },
+      content: {
+        get() {
+          return this.getAttribute('content');
+        },
+        set(val) {
+          if (
+            this.name === 'cs' &&
+            !['tcrs', 'tilematrix', 'pcrs', 'gcrs', 'map', 'tile'].includes(val)
+          ) {
+            return;
+          }
+          this.setAttribute('content', val);
+        },
+        configurable: true,
+        enumerable: true
+      }
+    });
+  });
+
+  // <map-layer>'s label property, as MapML.js's layer.js: the layer's name
+  // once it has one, else the label attribute; set, it sets the attribute.
+  // On the element class, as <map-a>'s above, so that a label set before the
+  // layer is connected isn't lost.
+  customElements.whenDefined('map-layer').then((MapLayerElement) => {
+    Object.defineProperty(MapLayerElement.prototype, 'label', {
+      get() {
+        if (this._layer) return this._layer.getName();
+        return this.hasAttribute('label') ? this.getAttribute('label') : '';
+      },
+      set(val) {
+        if (val) {
+          this.setAttribute('label', val);
+          if (this._layer) this._layer.setName(val);
+        }
+      },
+      configurable: true,
+      enumerable: true
+    });
+  });
+
+  // <map-link>'s type property, as MapML.js's map-link.js: the type
+  // attribute, else image/*; set, it sets the attribute to text/mapml, an
+  // image/ type or application/pmtiles (MapML.js's test of the last never
+  // matches, by a slip in its parentheses). On the element class, as
+  // <map-a>'s above, so that an unconnected link has it.
+  customElements.whenDefined('map-link').then((MapLinkElement) => {
+    Object.defineProperty(MapLinkElement.prototype, 'type', {
+      get() {
+        return this.getAttribute('type') || 'image/*';
+      },
+      set(val) {
+        if (
+          val === 'text/mapml' ||
+          val.startsWith('image/') ||
+          val === 'application/pmtiles'
+        ) {
+          this.setAttribute('type', val);
+        }
+      },
+      configurable: true,
+      enumerable: true
+    });
+  });
+
+  // A viewer's defineCustomProjection, as in MapML.js's mapml-viewer.js. It
+  // is on the element class so that a viewer has it once its element is
+  // defined: its component, which is lazily loaded, only exposes its API once
+  // its map is created, and that waits for the viewer's projection, which a
+  // page may define with this very method.
+  customElements.whenDefined('gcds-ext-map').then((ViewerElement) => {
+    Object.defineProperty(ViewerElement.prototype, 'defineCustomProjection', {
+      value(jsonTemplate) {
+        return window.M.defineCustomProjection(jsonTemplate);
+      },
+      writable: true,
+      configurable: true
+    });
+  });
+}

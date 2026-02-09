@@ -1,13 +1,33 @@
+/*!
+ * @gcds-extensions/map -- the <gcds-ext-map> component suite.
+ * Copyright (c) 2026 Natural Resources Canada.
+ * @license MIT AND W3C-20150513
+ *
+ * Includes material copied from or derived from MapML.js
+ * (https://github.com/Maps4HTML/MapML.js), copyright 2015-2024 Canada Centre
+ * for Mapping and Earth Observation, Natural Resources Canada, and the
+ * MapML.js contributors, licensed under the W3C Software and Document License
+ * (http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document),
+ * and modified by Natural Resources Canada.
+ *
+ * Bundles Leaflet (BSD-2-Clause), proj4 (MIT), Proj4Leaflet (BSD-2-Clause),
+ * Leaflet.Locate (MIT), protomaps-leaflet and PMTiles (BSD-3-Clause), and
+ * media-query-parser/-solver (MIT).
+ *
+ * Full notices, which must be retained on redistribution:
+ * https://github.com/gcds-extensions/map/blob/main/NOTICE
+ */
 'use strict';
 
-var ContextMenu = require('./index-CvEoZNXZ.js');
-var calculatePosition = require('./calculatePosition-CDcdNl7C.js');
+var index = require('./index-Ce0UgXpt.js');
+var mapElement = require('./mapElement-D5p9PCwO.js');
+var calculatePosition = require('./calculatePosition-RCyum2ih.js');
 
 const MapFeature = class {
     constructor(hostRef) {
-        ContextMenu.registerInstance(this, hostRef);
+        index.registerInstance(this, hostRef);
     }
-    get el() { return ContextMenu.getElement(this); }
+    get el() { return index.getElement(this); }
     zoom;
     min;
     max;
@@ -16,6 +36,7 @@ const MapFeature = class {
     _groupEl;
     _observer;
     _parentEl;
+    _renderedInto;
     _initialZoom;
     _getFeatureExtent;
     zoomChanged(newValue, oldValue) {
@@ -37,7 +58,7 @@ const MapFeature = class {
         // for templated or queried features ** native zoom is only used for zoomTo() **
         let meta = {}, metaEl = this.getMeta('zoom');
         if (metaEl)
-            meta = ContextMenu.Util._metaContentToObject(metaEl.getAttribute('content'));
+            meta = index.Util._metaContentToObject(metaEl.getAttribute('content'));
         if (this._parentEl?.nodeName === 'MAP-LINK') {
             // nativeZoom = zoom attribute || (sd.map-meta zoom 'value'  || 'max') || this._initialZoom
             return +(this.el.hasAttribute('zoom')
@@ -60,7 +81,7 @@ const MapFeature = class {
         // for templated or queried features
         let meta = {}, metaEl = this.getMeta('zoom');
         if (metaEl)
-            meta = ContextMenu.Util._metaContentToObject(metaEl.getAttribute('content'));
+            meta = index.Util._metaContentToObject(metaEl.getAttribute('content'));
         let projectionMinZoom = 0;
         if (this._parentEl?.nodeName === 'MAP-LINK') {
             // minZoom = min attribute || sd.map-meta min zoom || map-link minZoom
@@ -84,7 +105,7 @@ const MapFeature = class {
         // for templated or queried features
         let meta = {}, metaEl = this.getMeta('zoom');
         if (metaEl)
-            meta = ContextMenu.Util._metaContentToObject(metaEl.getAttribute('content'));
+            meta = index.Util._metaContentToObject(metaEl.getAttribute('content'));
         let projectionMaxZoom = this.getMapEl()?._map?.options.crs.options.resolutions.length - 1;
         if (this._parentEl?.nodeName === 'MAP-LINK') {
             // maxZoom = max attribute || sd.map-meta max zoom || map-link maxZoom
@@ -117,10 +138,10 @@ const MapFeature = class {
         return calculatePosition.calculatePosition(this.el);
     }
     getMapEl() {
-        return ContextMenu.Util.getClosest(this.el, 'gcds-map');
+        return index.Util.getClosest(this.el, mapElement.MAP_ELEMENT_SELECTOR);
     }
     getLayerEl() {
-        return ContextMenu.Util.getClosest(this.el, 'map-layer,layer-');
+        return index.Util.getClosest(this.el, 'map-layer,layer-');
     }
     async connectedCallback() {
         // set the initial zoom of the map when features connected
@@ -147,6 +168,13 @@ const MapFeature = class {
         this.el.addFeature = this.addFeature.bind(this);
         this.el.removeFeature = this.removeFeature.bind(this);
         this.el.reRender = this.reRender.bind(this);
+        this.el._getFallbackCS = this._getFallbackCS.bind(this);
+        this.el._createOrGetFeatureLayer =
+            this._createOrGetFeatureLayer.bind(this);
+        Object.defineProperty(this.el, '_parentEl', {
+            get: () => this._parentEl,
+            configurable: true
+        });
         Object.defineProperty(this.el, 'zoom', {
             get: () => this.zoomValue,
             configurable: true,
@@ -172,6 +200,18 @@ const MapFeature = class {
         // Expose properties on DOM element for MapML compatibility
         Object.defineProperty(this.el, '_featureLayer', {
             get: () => this._featureLayer,
+            // calculatePosition.js repositionContent() moves a feature between runs
+            set: (layer) => {
+                this._featureLayer = layer;
+            },
+            configurable: true,
+            enumerable: true
+        });
+        Object.defineProperty(this.el, '_renderedInto', {
+            get: () => this._renderedInto,
+            set: (layer) => {
+                this._renderedInto = layer;
+            },
             configurable: true,
             enumerable: true
         });
@@ -204,10 +244,15 @@ const MapFeature = class {
             this._parentEl?.parentElement?.hasAttribute('data-moving'))
             return;
         this._observer?.disconnect();
+        delete this._renderedInto;
         if (this._featureLayer) {
             this.removeFeature(this._featureLayer);
-            // If this was the last feature in the layer, clean up the layer
-            if (this._featureLayer.getLayers().length === 0) {
+            // If this was the last feature in the layer, clean up the layer; but
+            // not a query's, which QueryHandler owns: paging replaces the result
+            // shown in it, and showPaginationFeature (async here, as it waits for
+            // the next result to be ready) goes on drawing into it
+            if (this._featureLayer.getLayers().length === 0 &&
+                !this._featureLayer.options.query) {
                 if (this._featureLayer.options.renderer) {
                     // manually remove the shared renderer
                     this._featureLayer.options.renderer.remove();
@@ -225,6 +270,7 @@ const MapFeature = class {
                 this._parentEl._layerRegistry.delete(this.position);
             }
         }
+        calculatePosition.repositionContent(this._parentEl);
     }
     reRender(layerToRenderOn) {
         if (this._groupEl?.isConnected) {
@@ -290,11 +336,16 @@ const MapFeature = class {
             const parentLayer = isMapLink
                 ? this._parentEl._templatedLayer
                 : this._parentEl._layer;
+            // already rendered into it: the parent layer asks again whenever it
+            // is (re)built (see map-layer.tsx _onAdd)
+            if (parentLayer && this._renderedInto === parentLayer)
+                return;
+            this._renderedInto = parentLayer;
             const parentElement = this._parentEl;
             if (this.isFirst() && parentLayer) {
                 let map = parentElement.getMapEl()._map;
-                this._featureLayer = new ContextMenu.MapFeatureLayer(null, {
-                    renderer: ContextMenu.featureRenderer(),
+                this._featureLayer = new index.MapFeatureLayer(null, {
+                    renderer: index.featureRenderer(),
                     pane: parentLayer.getContainer(),
                     ...(isMapLink && parentElement.getBounds()
                         ? { layerBounds: parentElement.getBounds() }
@@ -309,7 +360,7 @@ const MapFeature = class {
                             const popupOptions = {
                                 autoClose: false,
                                 autoPan: true,
-                                maxHeight: map.getSize().y * 0.5 - 50,
+                                maxHeight: index.Util.popupContentMaxHeight(map),
                                 maxWidth: map.getSize().x * 0.7,
                                 minWidth: 165
                             };
@@ -320,7 +371,7 @@ const MapFeature = class {
                         }
                     }
                 });
-                ContextMenu.leafletSrcExports.extend(this._featureLayer.options, {
+                index.leafletSrcExports.extend(this._featureLayer.options, {
                     _leafletLayer: Object.assign(this._featureLayer, {
                         _layerEl: this.getLayerEl()
                     })
@@ -342,6 +393,7 @@ const MapFeature = class {
                     this.addFeature(this._featureLayer);
                 }
             }
+            calculatePosition.repositionContent(this._parentEl);
         })
             .catch((error) => {
             console.log('Error waiting for parent layer to be ready:', error);
@@ -382,7 +434,7 @@ const MapFeature = class {
                 : layerEl?.querySelector('map-meta[name=cs][content]');
         }
         return csMeta
-            ? ContextMenu.Util._metaContentToObject(csMeta.getAttribute('content')).content
+            ? index.Util._metaContentToObject(csMeta.getAttribute('content')).content
             : 'gcrs';
     }
     _memoizeExtent() {
@@ -407,17 +459,17 @@ const MapFeature = class {
                         }
                     }
                 }
-                let topLeft = ContextMenu.leafletSrcExports.point(bboxExtent[0], bboxExtent[1]);
-                let bottomRight = ContextMenu.leafletSrcExports.point(bboxExtent[2], bboxExtent[3]);
-                let pcrsBound = ContextMenu.Util.boundsToPCRSBounds(ContextMenu.leafletSrcExports.bounds(topLeft, bottomRight), zoom, map.options.projection, cs);
+                let topLeft = index.leafletSrcExports.point(bboxExtent[0], bboxExtent[1]);
+                let bottomRight = index.leafletSrcExports.point(bboxExtent[2], bboxExtent[3]);
+                let pcrsBound = index.Util.boundsToPCRSBounds(index.leafletSrcExports.bounds(topLeft, bottomRight), zoom, map.options.projection, cs);
                 if (shapes?.length === 1 &&
                     shapes[0].tagName.toUpperCase() === 'MAP-POINT') {
                     let projection = map.options.projection, maxZoom = this.el.hasAttribute('max')
                         ? +this.el.getAttribute('max')
                         : M[projection].options.resolutions.length - 1, tileCenter = M[projection].options.crs.tile.bounds.getCenter(), pixel = M[projection].transformation.transform(pcrsBound.min, M[projection].scale(+this.zoomValue || maxZoom));
-                    pcrsBound = ContextMenu.Util.pixelToPCRSBounds(ContextMenu.leafletSrcExports.bounds(pixel.subtract(tileCenter), pixel.add(tileCenter)), this.zoomValue || maxZoom, projection);
+                    pcrsBound = index.Util.pixelToPCRSBounds(index.leafletSrcExports.bounds(pixel.subtract(tileCenter), pixel.add(tileCenter)), this.zoomValue || maxZoom, projection);
                 }
-                let result = Object.assign(ContextMenu.Util._convertAndFormatPCRS(pcrsBound, map.options.crs, map.options.projection), { zoom: this._getZoomBounds() });
+                let result = Object.assign(index.Util._convertAndFormatPCRS(pcrsBound, map.options.crs, map.options.projection), { zoom: this._getZoomBounds() });
                 extentCache = result;
                 return result;
             }
@@ -431,14 +483,14 @@ const MapFeature = class {
             .split(/[<>\ ]/g);
         switch (shape.tagName.toUpperCase()) {
             case 'MAP-POINT':
-                bboxExtent = ContextMenu.Util._updateExtent(bboxExtent, +data[0], +data[1]);
+                bboxExtent = index.Util._updateExtent(bboxExtent, +data[0], +data[1]);
                 break;
             case 'MAP-LINESTRING':
             case 'MAP-POLYGON':
             case 'MAP-MULTIPOINT':
             case 'MAP-MULTILINESTRING':
                 for (let i = 0; i < data.length; i += 2) {
-                    bboxExtent = ContextMenu.Util._updateExtent(bboxExtent, +data[i], +data[i + 1]);
+                    bboxExtent = index.Util._updateExtent(bboxExtent, +data[i], +data[i + 1]);
                 }
                 break;
         }
@@ -453,7 +505,7 @@ const MapFeature = class {
         };
     }
     getZoomToZoom() {
-        let tL = this.extent.topLeft.pcrs, bR = this.extent.bottomRight.pcrs, bound = ContextMenu.leafletSrcExports.bounds(ContextMenu.leafletSrcExports.point(tL.horizontal, tL.vertical), ContextMenu.leafletSrcExports.point(bR.horizontal, bR.vertical));
+        let tL = this.extent.topLeft.pcrs, bR = this.extent.bottomRight.pcrs, bound = index.leafletSrcExports.bounds(index.leafletSrcExports.point(tL.horizontal, tL.vertical), index.leafletSrcExports.point(bR.horizontal, bR.vertical));
         let projection = this.getMapEl()._map.options.projection, layerZoomBounds = this.getLayerEl().extent.zoom, minZoom = layerZoomBounds.minZoom ? layerZoomBounds.minZoom : 0, maxZoom = layerZoomBounds.maxZoom
             ? layerZoomBounds.maxZoom
             : M[projection].options.resolutions.length - 1;
@@ -462,7 +514,7 @@ const MapFeature = class {
             newZoom = this.zoomValue;
         }
         else {
-            newZoom = ContextMenu.Util.getMaxZoom(bound, this.getMapEl()._map, minZoom, maxZoom);
+            newZoom = index.Util.getMaxZoom(bound, this.getMapEl()._map, minZoom, maxZoom);
             if (this.maxValue < newZoom) {
                 newZoom = this.maxValue;
             }
@@ -512,34 +564,30 @@ const MapFeature = class {
         }
         else if (el.querySelector('table')) {
             let table = el.querySelector('table').cloneNode(true);
-            json.properties = ContextMenu.Util._table2properties(table);
+            json.properties = index.Util._table2properties(table);
         }
         else {
             json.properties = {
                 prop0: el.innerHTML.replace(/(<([^>]+)>)/gi, '').replace(/\s/g, '')
             };
         }
-        let source = null, dest = null, map = this.getMapEl()._map;
-        if (options.transform) {
-            source = new ContextMenu.proj4.Proj(map.options.crs.code);
-            dest = new ContextMenu.proj4.Proj('EPSG:4326');
-            if (map.options.crs.code === 'EPSG:3857' ||
-                map.options.crs.code === 'EPSG:4326') {
-                options.transform = false;
-            }
-        }
+        // transform to gcrs from the feature's cs if options.transform = true
+        // (default)
+        let toGcrs = options.transform
+            ? index.Util._toGcrsFunction(this.el, this.getMapEl()._map)
+            : null;
         let collection = this.el.querySelector('map-geometry')?.querySelector('map-geometrycollection'), shapes = this.el.querySelector('map-geometry')?.querySelectorAll('map-point, map-polygon, map-linestring, map-multipoint, map-multipolygon, map-multilinestring');
         if (collection) {
             json.geometry.type = 'GeometryCollection';
             json.geometry.geometries = [];
             if (shapes) {
                 for (let shape of Array.from(shapes)) {
-                    json.geometry.geometries.push(ContextMenu.Util._geometry2geojson(shape, source, dest, options.transform));
+                    json.geometry.geometries.push(index.Util._geometry2geojson(shape, toGcrs));
                 }
             }
         }
         else if (shapes && shapes.length > 0) {
-            json.geometry = ContextMenu.Util._geometry2geojson(shapes[0], source, dest, options.transform);
+            json.geometry = index.Util._geometry2geojson(shapes[0], toGcrs);
         }
         return json;
     }
@@ -588,7 +636,7 @@ const MapFeature = class {
     }
     zoomTo() {
         let extent = this.extent, map = this.getMapEl()._map;
-        let tL = extent.topLeft.pcrs, bR = extent.bottomRight.pcrs, bound = ContextMenu.leafletSrcExports.bounds(ContextMenu.leafletSrcExports.point(tL.horizontal, tL.vertical), ContextMenu.leafletSrcExports.point(bR.horizontal, bR.vertical)), center = map.options.crs.unproject(bound.getCenter(true));
+        let tL = extent.topLeft.pcrs, bR = extent.bottomRight.pcrs, bound = index.leafletSrcExports.bounds(index.leafletSrcExports.point(tL.horizontal, tL.vertical), index.leafletSrcExports.point(bR.horizontal, bR.vertical)), center = map.options.crs.unproject(bound.getCenter(true));
         map.setView(center, this.getZoomToZoom(), { animate: false });
     }
     async whenReady() {
@@ -621,11 +669,16 @@ const MapFeature = class {
         return null;
     }
     static get watchers() { return {
-        "zoom": ["zoomChanged"],
-        "min": ["minChanged"],
-        "max": ["maxChanged"]
+        "zoom": [{
+                "zoomChanged": 0
+            }],
+        "min": [{
+                "minChanged": 0
+            }],
+        "max": [{
+                "maxChanged": 0
+            }]
     }; }
 };
 
 exports.map_feature = MapFeature;
-//# sourceMappingURL=map-feature.entry.cjs.js.map

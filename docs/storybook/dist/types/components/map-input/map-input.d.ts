@@ -7,8 +7,11 @@ export declare class MapInput {
     units?: string;
     position?: string;
     rel?: string;
-    min?: string;
-    max?: string;
+    get min(): string;
+    set min(val: string);
+    get max(): string;
+    set max(val: string);
+    private _zoomLimit;
     step?: string;
     input: any;
     _layer: any;

@@ -1,9 +1,42 @@
+/*!
+ * @gcds-extensions/map -- the <gcds-ext-map> component suite.
+ * Copyright (c) 2026 Natural Resources Canada.
+ * @license MIT AND W3C-20150513
+ *
+ * Includes material copied from or derived from MapML.js
+ * (https://github.com/Maps4HTML/MapML.js), copyright 2015-2024 Canada Centre
+ * for Mapping and Earth Observation, Natural Resources Canada, and the
+ * MapML.js contributors, licensed under the W3C Software and Document License
+ * (http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document),
+ * and modified by Natural Resources Canada.
+ *
+ * Bundles Leaflet (BSD-2-Clause), proj4 (MIT), Proj4Leaflet (BSD-2-Clause),
+ * Leaflet.Locate (MIT), protomaps-leaflet and PMTiles (BSD-3-Clause), and
+ * media-query-parser/-solver (MIT).
+ *
+ * Full notices, which must be retained on redistribution:
+ * https://github.com/gcds-extensions/map/blob/main/NOTICE
+ */
 'use strict';
 
-var ContextMenu = require('./index-CvEoZNXZ.js');
-var renderStyles = require('./renderStyles-yOMXvf12.js');
-var calculatePosition = require('./calculatePosition-CDcdNl7C.js');
+var index = require('./index-Ce0UgXpt.js');
+var mapElement = require('./mapElement-D5p9PCwO.js');
+var renderStyles = require('./renderStyles-M-7DpHHo.js');
+var calculatePosition = require('./calculatePosition-RCyum2ih.js');
 
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
 /**
  * Leaflet layer implementing map-extent elements
  * Extends LayerGroup to create a single layer containing "templated" layers
@@ -33,16 +66,16 @@ var calculatePosition = require('./calculatePosition-CDcdNl7C.js');
  * fetches triggered. That is why the "TemplatedFeaturesOrTilesLayer" exists - it
  * excludes <map-extent> elements.
  */
-var MapExtentLayer = ContextMenu.leafletSrcExports.LayerGroup.extend({
+var MapExtentLayer = index.leafletSrcExports.LayerGroup.extend({
   initialize: function (options) {
     // Call LayerGroup's initialize to trigger Leaflet's setup
-    ContextMenu.leafletSrcExports.LayerGroup.prototype.initialize.call(this, null, options);
-    this._container = ContextMenu.leafletSrcExports.DomUtil.create('div', 'leaflet-layer');
+    index.leafletSrcExports.LayerGroup.prototype.initialize.call(this, null, options);
+    this._container = index.leafletSrcExports.DomUtil.create('div', 'leaflet-layer');
     this._extentEl = this.options.extentEl;
     this.changeOpacity(this.options.opacity);
     this.setZIndex(options.zIndex);
     // Add class to the container
-    ContextMenu.leafletSrcExports.DomUtil.addClass(this._container, 'mapml-extentlayer-container');
+    index.leafletSrcExports.DomUtil.addClass(this._container, 'mapml-extentlayer-container');
   },
   getEvents: function () {
     return {
@@ -56,7 +89,7 @@ var MapExtentLayer = ContextMenu.leafletSrcExports.LayerGroup.extend({
     return this._container;
   },
   onAdd: function (map) {
-    ContextMenu.leafletSrcExports.LayerGroup.prototype.onAdd.call(this, map);
+    index.leafletSrcExports.LayerGroup.prototype.onAdd.call(this, map);
     let pane = this.options.extentEl.parentLayer._layer._container;
     pane.appendChild(this._container);
   },
@@ -81,8 +114,8 @@ var MapExtentLayer = ContextMenu.leafletSrcExports.LayerGroup.extend({
     }
   },
   onRemove: function () {
-    ContextMenu.leafletSrcExports.LayerGroup.prototype.onRemove.call(this, this._map);
-    ContextMenu.leafletSrcExports.DomUtil.remove(this._container);
+    index.leafletSrcExports.LayerGroup.prototype.onRemove.call(this, this._map);
+    index.leafletSrcExports.DomUtil.remove(this._container);
   },
 
   _previousFeature: function (e) {
@@ -117,38 +150,52 @@ var mapExtentLayer = function (options) {
   return new MapExtentLayer(options);
 };
 
+/*
+ * This file includes material copied from or derived from MapML.js
+ * <https://github.com/Maps4HTML/MapML.js>.
+ * Copyright 2015-2024 Canada Centre for Mapping and Earth Observation,
+ * Natural Resources Canada, and the MapML.js contributors.
+ * Licensed under the W3C Software and Document License
+ * <http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document>.
+ * SPDX-License-Identifier: W3C-20150513
+ *
+ * Modified by Natural Resources Canada for @gcds-extensions/map.
+ * See the NOTICE file in the root of this distribution for the full notice,
+ * which must be retained in all copies and derivative works.
+ */
+
 var createLayerControlExtentHTML = function () {
-  var extent = ContextMenu.leafletSrcExports.DomUtil.create('fieldset', 'mapml-layer-extent'),
-    extentProperties = ContextMenu.leafletSrcExports.DomUtil.create(
+  var extent = index.leafletSrcExports.DomUtil.create('fieldset', 'mapml-layer-extent'),
+    extentProperties = index.leafletSrcExports.DomUtil.create(
       'div',
       'mapml-layer-item-properties',
       extent
     ),
-    extentSettings = ContextMenu.leafletSrcExports.DomUtil.create('div', 'mapml-layer-item-settings', extent),
-    extentLabel = ContextMenu.leafletSrcExports.DomUtil.create(
+    extentSettings = index.leafletSrcExports.DomUtil.create('div', 'mapml-layer-item-settings', extent),
+    extentLabel = index.leafletSrcExports.DomUtil.create(
       'label',
       'mapml-layer-item-toggle',
       extentProperties
     ),
-    input = ContextMenu.leafletSrcExports.DomUtil.create('input'),
-    svgExtentControlIcon = ContextMenu.leafletSrcExports.SVG.create('svg'),
-    extentControlPath1 = ContextMenu.leafletSrcExports.SVG.create('path'),
-    extentControlPath2 = ContextMenu.leafletSrcExports.SVG.create('path'),
-    extentNameIcon = ContextMenu.leafletSrcExports.DomUtil.create('span'),
-    extentItemControls = ContextMenu.leafletSrcExports.DomUtil.create(
+    input = index.leafletSrcExports.DomUtil.create('input'),
+    svgExtentControlIcon = index.leafletSrcExports.SVG.create('svg'),
+    extentControlPath1 = index.leafletSrcExports.SVG.create('path'),
+    extentControlPath2 = index.leafletSrcExports.SVG.create('path'),
+    extentNameIcon = index.leafletSrcExports.DomUtil.create('span'),
+    extentItemControls = index.leafletSrcExports.DomUtil.create(
       'div',
       'mapml-layer-item-controls',
       extentProperties
     ),
-    opacityControl = ContextMenu.leafletSrcExports.DomUtil.create(
+    opacityControl = index.leafletSrcExports.DomUtil.create(
       'details',
       'mapml-layer-item-details mapml-control-layers',
       extentSettings
     ),
-    extentOpacitySummary = ContextMenu.leafletSrcExports.DomUtil.create('summary', '', opacityControl),
+    extentOpacitySummary = index.leafletSrcExports.DomUtil.create('summary', '', opacityControl),
     mapEl = this.getMapEl(),
     layerEl = this.getLayerEl(),
-    opacity = ContextMenu.leafletSrcExports.DomUtil.create('input', '', opacityControl);
+    opacity = index.leafletSrcExports.DomUtil.create('input', '', opacityControl);
   extentSettings.hidden = true;
   extent.setAttribute('aria-grabbed', 'false');
 
@@ -167,14 +214,20 @@ var createLayerControlExtentHTML = function () {
 
   let mapSelects = this.el.querySelectorAll('map-select');
   if (mapSelects.length) {
-    var frag = document.createDocumentFragment();
-    for (var i = 0; i < mapSelects.length; i++) {
-      frag.appendChild(mapSelects[i].selectdetails);
-    }
-    extentSettings.appendChild(frag);
+    // map-select Stencil components may not have initialized yet;
+    // wait for each to be ready before accessing selectdetails
+    Promise.all(
+      Array.from(mapSelects).map((s) => s.whenReady())
+    ).then(() => {
+      var frag = document.createDocumentFragment();
+      for (var i = 0; i < mapSelects.length; i++) {
+        frag.appendChild(mapSelects[i].selectdetails);
+      }
+      extentSettings.appendChild(frag);
+    });
   }
 
-  let removeExtentButton = ContextMenu.leafletSrcExports.DomUtil.create(
+  let removeExtentButton = index.leafletSrcExports.DomUtil.create(
     'button',
     'mapml-layer-item-remove-control',
     extentItemControls
@@ -189,7 +242,7 @@ var createLayerControlExtentHTML = function () {
     this.el.remove();
   });
 
-  let extentsettingsButton = ContextMenu.leafletSrcExports.DomUtil.create(
+  let extentsettingsButton = index.leafletSrcExports.DomUtil.create(
     'button',
     'mapml-layer-item-settings-control',
     extentItemControls
@@ -198,7 +251,7 @@ var createLayerControlExtentHTML = function () {
   extentsettingsButton.title = mapEl.locale.lmExtentSettings;
   extentsettingsButton.setAttribute('aria-expanded', false);
   extentsettingsButton.classList.add('mapml-button');
-  ContextMenu.leafletSrcExports.DomEvent.on(
+  index.leafletSrcExports.DomEvent.on(
     extentsettingsButton,
     'click',
     (e) => {
@@ -219,14 +272,14 @@ var createLayerControlExtentHTML = function () {
   extentNameIcon.appendChild(svgExtentControlIcon);
   extentOpacitySummary.innerText = mapEl.locale.lcOpacity;
   extentOpacitySummary.id =
-    'mapml-extent-item-opacity-' + ContextMenu.leafletSrcExports.stamp(extentOpacitySummary);
+    'mapml-extent-item-opacity-' + index.leafletSrcExports.stamp(extentOpacitySummary);
   opacity.setAttribute('type', 'range');
   opacity.setAttribute('min', '0');
   opacity.setAttribute('max', '1.0');
   opacity.setAttribute('step', '0.1');
   opacity.setAttribute(
     'aria-labelledby',
-    'mapml-extent-item-opacity-' + ContextMenu.leafletSrcExports.stamp(extentOpacitySummary)
+    'mapml-extent-item-opacity-' + index.leafletSrcExports.stamp(extentOpacitySummary)
   );
   const changeOpacity = function (e) {
     if (e && e.target && e.target.value >= 0 && e.target.value <= 1.0) {
@@ -237,7 +290,7 @@ var createLayerControlExtentHTML = function () {
   opacity.value = this._extentLayer._container.style.opacity || '1.0';
   opacity.addEventListener('change', changeOpacity.bind(this));
 
-  var extentItemNameSpan = ContextMenu.leafletSrcExports.DomUtil.create(
+  var extentItemNameSpan = index.leafletSrcExports.DomUtil.create(
     'span',
     'mapml-extent-item-name',
     extentLabel
@@ -253,7 +306,7 @@ var createLayerControlExtentHTML = function () {
   this._layerControlCheckbox = input;
   input.addEventListener('change', changeCheck.bind(this));
   extentItemNameSpan.id =
-    'mapml-extent-item-name-{' + ContextMenu.leafletSrcExports.stamp(extentItemNameSpan) + '}';
+    'mapml-extent-item-name-{' + index.leafletSrcExports.stamp(extentItemNameSpan) + '}';
   extent.setAttribute('aria-labelledby', extentItemNameSpan.id);
   extentItemNameSpan.extent = this.el;
 
@@ -301,7 +354,7 @@ var createLayerControlExtentHTML = function () {
         let x = moveEvent.clientX,
           y = moveEvent.clientY,
           root =
-            mapEl.tagName === 'GCDS-MAP'
+            mapElement.isMapElement(mapEl)
               ? mapEl.shadowRoot
               : mapEl.querySelector('.mapml-web-map').shadowRoot,
           elementAt = root.elementFromPoint(x, y),
@@ -337,8 +390,7 @@ var createLayerControlExtentHTML = function () {
         control.style.pointerEvents = null;
         control.style.transform = null;
         if (originalPosition !== newPosition) {
-          let controlsElems = controls.children,
-            zIndex = 0;
+          let controlsElems = controls.children;
           for (let c of controlsElems) {
             let extentEl = c.querySelector('span').extent;
 
@@ -346,11 +398,9 @@ var createLayerControlExtentHTML = function () {
             const node = layerEl.src ? layerEl.shadowRoot : layerEl;
             node.append(extentEl);
             extentEl.removeAttribute('data-moving');
-
-            extentEl.extentZIndex = zIndex;
-            extentEl._extentLayer.setZIndex(zIndex);
-            zIndex++;
           }
+          // draw them in their new place, after the layer's other content
+          calculatePosition.repositionContent(layerEl);
         }
         controls.classList.remove('mapml-draggable');
         document.body.ontouchmove =
@@ -370,16 +420,59 @@ var createLayerControlExtentHTML = function () {
 
 const GcdsMapExtent = class {
     constructor(hostRef) {
-        ContextMenu.registerInstance(this, hostRef);
+        index.registerInstance(this, hostRef);
     }
-    get el() { return ContextMenu.getElement(this); }
+    get el() { return index.getElement(this); }
     checked = false;
     _label;
-    opacity = 1;
     _opacity;
-    hidden = false;
     units;
     disabled = false;
+    // opacity and hidden read and write their attributes at once, as MapML.js's
+    // map-extent.js: a value prop would be reflected only on the next render.
+    // A change of either attribute comes back through the setter. Stencil
+    // replays, just before componentWillLoad, every value set before the
+    // component loaded, stale ones included; connectedCallback has read the
+    // attributes by then, so the setters ignore them.
+    _willLoad = false;
+    componentWillLoad() {
+        this._willLoad = true;
+        this._hiddenState = this.el.hasAttribute('hidden');
+        this._opacity ??= this.opacity;
+    }
+    get opacity() {
+        // ?? since 0 is falsy
+        return +(this._opacity ?? this.el.getAttribute('opacity') ?? 1);
+    }
+    set opacity(val) {
+        if (!this._willLoad)
+            return;
+        if (val === null || val === undefined || +val > 1 || +val < 0)
+            return;
+        if (this.el.getAttribute('opacity') !== String(val)) {
+            this.el.setAttribute('opacity', String(val));
+            return;
+        }
+        this._opacity = +val;
+    }
+    // The getters return what was recorded, not the attributes: Stencil only
+    // calls the setter for a changed attribute that differs from the getter.
+    _hiddenState;
+    get hidden() {
+        return this._hiddenState ?? this.el.hasAttribute('hidden');
+    }
+    set hidden(val) {
+        if (!this._willLoad)
+            return;
+        if (!!val !== this.el.hasAttribute('hidden')) {
+            if (val)
+                this.el.setAttribute('hidden', '');
+            else
+                this.el.removeAttribute('hidden');
+            return;
+        }
+        this._hiddenState = !!val;
+    }
     // Internal getter for use within component
     get label() {
         return this._label || this.mapEl?.locale?.dfExtent || 'Sub-layer';
@@ -479,7 +572,7 @@ const GcdsMapExtent = class {
     }
     get extent() {
         const getExtent = (extent) => {
-            return Object.assign(ContextMenu.Util._convertAndFormatPCRS(extent._extentLayer.bounds, M[extent.units], extent.units), { zoom: extent._extentLayer.zoomBounds });
+            return Object.assign(index.Util._convertAndFormatPCRS(extent._extentLayer.bounds, M[extent.units], extent.units), { zoom: extent._extentLayer.zoomBounds });
         };
         const getCalculatedExtent = (extent) => {
             extent._calculateBounds();
@@ -511,16 +604,16 @@ const GcdsMapExtent = class {
     }
     zoomTo() {
         let extent = this.extent;
-        let map = this.getMapEl()._map, xmin = extent.topLeft.pcrs.horizontal, xmax = extent.bottomRight.pcrs.horizontal, ymin = extent.bottomRight.pcrs.vertical, ymax = extent.topLeft.pcrs.vertical, bounds = ContextMenu.leafletSrcExports.bounds(ContextMenu.leafletSrcExports.point(xmin, ymin), ContextMenu.leafletSrcExports.point(xmax, ymax)), center = map.options.crs.unproject(bounds.getCenter(true)), maxZoom = extent.zoom.maxZoom, minZoom = extent.zoom.minZoom;
-        map.setView(center, ContextMenu.Util.getMaxZoom(bounds, map, minZoom, maxZoom), {
+        let map = this.getMapEl()._map, xmin = extent.topLeft.pcrs.horizontal, xmax = extent.bottomRight.pcrs.horizontal, ymin = extent.bottomRight.pcrs.vertical, ymax = extent.topLeft.pcrs.vertical, bounds = index.leafletSrcExports.bounds(index.leafletSrcExports.point(xmin, ymin), index.leafletSrcExports.point(xmax, ymax)), center = map.options.crs.unproject(bounds.getCenter(true)), maxZoom = extent.zoom.maxZoom, minZoom = extent.zoom.minZoom;
+        map.setView(center, index.Util.getMaxZoom(bounds, map, minZoom, maxZoom), {
             animate: false
         });
     }
     getMapEl() {
-        return ContextMenu.Util.getClosest(this.el, 'gcds-map');
+        return index.Util.getClosest(this.el, mapElement.MAP_ELEMENT_SELECTOR);
     }
     getLayerEl() {
-        return ContextMenu.Util.getClosest(this.el, 'map-layer,layer-');
+        return index.Util.getClosest(this.el, 'map-layer,layer-');
     }
     async connectedCallback() {
         // Initialize default values and bind handlers
@@ -537,6 +630,7 @@ const GcdsMapExtent = class {
         this.el.getLayerControlHTML = this.getLayerControlHTML.bind(this);
         this.el.zoomTo = this.zoomTo.bind(this);
         this.el._validateDisabled = this._validateDisabled.bind(this);
+        this.el._calculateBounds = this._calculateBounds.bind(this);
         this.el.getMeta = this.getMeta.bind(this);
         this.el.getOuterHTML = this.getOuterHTML.bind(this);
         // this is necessary for true "whenReady" being true because bounds
@@ -620,6 +714,8 @@ const GcdsMapExtent = class {
         this._runMutationObserver(this.el.children);
         // make sure same thing happens when children are added
         this._bindMutationObserver();
+        // the content after it moved up a place
+        calculatePosition.repositionContent(this.parentLayer);
     }
     /*
      * Set up a function to watch additions of child elements of map-extent
@@ -649,21 +745,26 @@ const GcdsMapExtent = class {
         });
     }
     _runMutationObserver(elementsGroup) {
+        // A map placed in a container that is not yet laid out (e.g. a collapsed
+        // <details>, an inactive tab) may never become ready, causing whenReady()
+        // to time out and reject. Swallow those rejections so they don't surface
+        // as unhandled promise rejections that break host pages and tests.
+        const onNotReady = (error) => console.warn('map-extent: element not ready, skipping update: ' + error);
         const _addMetaElement = (_mapMeta) => {
             this.whenReady().then(() => {
                 this._calculateBounds();
                 this._validateDisabled();
-            });
+            }).catch(onNotReady);
         };
         const _addStylesheetLink = (mapLink) => {
             this.whenReady().then(() => {
                 this._extentLayer.renderStyles(mapLink);
-            });
+            }).catch(onNotReady);
         };
         const _addStyleElement = (mapStyle) => {
             this.whenReady().then(() => {
                 this._extentLayer.renderStyles(mapStyle);
-            });
+            }).catch(onNotReady);
         };
         for (let i = 0; i < elementsGroup.length; ++i) {
             let element = elementsGroup[i];
@@ -822,23 +923,29 @@ const GcdsMapExtent = class {
         delete this._extentLayer;
         if (this.parentLayer?._layer)
             delete this.parentLayer._layer.bounds;
+        calculatePosition.repositionContent(this.parentLayer);
     }
     async _waitForTrefLinks() {
-        // Wait only for links with explicit tref attributes to have _templateVars initialized
-        // This is needed because _calculateBounds() calls link.getZoomBounds() and link.getBounds()
-        // which depend on _templateVars being set
-        // Links without tref would create circular dependency if we waited for them
-        const templates = this.el.querySelectorAll('map-link[rel=image][tref],map-link[rel=tile][tref],map-link[rel=features][tref],map-link[rel=query][tref]');
+        // _calculateBounds() calls link.getZoomBounds() and link.getBounds(), which
+        // a <map-link> publishes on its element when its (lazily loaded) component
+        // connects, and which depend on _templateVars for a link with a tref. So
+        // wait for every template link's methods, and for a link with a tref, its
+        // _templateVars too. Both are set at the start of the link's
+        // connectedCallback, before it waits for this extent, so this can't wait
+        // in a circle.
+        const templates = this.el.querySelectorAll('map-link[rel=image],map-link[rel=tile],map-link[rel=features],map-link[rel=query]');
+        const ready = (link) => typeof link.getZoomBounds === 'function' &&
+            (!link.hasAttribute('tref') || link._templateVars);
         const linksVarsReady = [];
         for (let link of Array.from(templates)) {
             // Wait for _templateVars to be set, not for _templatedLayer to be created
             linksVarsReady.push(new Promise((resolve) => {
-                if (link._templateVars) {
+                if (ready(link)) {
                     resolve();
                 }
                 else {
                     const checkInterval = setInterval(() => {
-                        if (link._templateVars) {
+                        if (ready(link)) {
                             clearInterval(checkInterval);
                             resolve();
                         }
@@ -861,15 +968,20 @@ const GcdsMapExtent = class {
         let templates = this.el.querySelectorAll('map-link[rel=image]:not([disabled]),map-link[rel=tile]:not([disabled]),map-link[rel=features]:not([disabled]),map-link[rel=query]:not([disabled])');
         // initialize bounds from this.scope > map-meta
         let bounds = this.el.querySelector(':scope > map-meta[name=extent][content]')
-            ? ContextMenu.Util.getBoundsFromMeta(this.el) // TODO rewrite this pile of doo doo
+            ? index.Util.getBoundsFromMeta(this.el, this.units) // TODO rewrite this pile of doo doo
             : undefined;
         // initialize zoom bounds from this.scope > map-meta
         let zoomBounds = this.el.querySelector(':scope > map-meta[name=zoom][content]')
-            ? ContextMenu.Util.getZoomBoundsFromMeta(this.el) // TODO rewrite this pile of doo doo
+            ? index.Util.getZoomBoundsFromMeta(this.el) // TODO rewrite this pile of doo doo
             : undefined;
         // bounds should be able to be calculated unconditionally, not depend on map-extent.checked
         for (let j = 0; j < templates.length; j++) {
-            const templateZoomBounds = templates[j].getZoomBounds(), templateBounds = templates[j].getBounds();
+            const templateBounds = templates[j].getBounds();
+            // A link without template variables (a tref naming variables no
+            // <map-input> gives) has no extent, and adds nothing to the extent's.
+            if (!templateBounds)
+                continue;
+            const templateZoomBounds = templates[j].getZoomBounds();
             let zoomMax = zoomBounds && zoomBounds.hasOwnProperty('maxZoom')
                 ? zoomBounds.maxZoom
                 : -Infinity, zoomMin = zoomBounds && zoomBounds.hasOwnProperty('minZoom')
@@ -893,7 +1005,7 @@ const GcdsMapExtent = class {
                 zoomBounds.maxNativeZoom = maxNativeZoom;
             }
             if (!bounds) {
-                bounds = ContextMenu.leafletSrcExports.bounds(templateBounds.min, templateBounds.max);
+                bounds = index.leafletSrcExports.bounds(templateBounds.min, templateBounds.max);
             }
             else {
                 bounds.extend(templateBounds);
@@ -903,7 +1015,7 @@ const GcdsMapExtent = class {
             this._extentLayer.bounds = bounds;
         }
         else {
-            this._extentLayer.bounds = ContextMenu.leafletSrcExports.bounds(M[this.units].options.bounds.min, M[this.units].options.bounds.max);
+            this._extentLayer.bounds = index.leafletSrcExports.bounds(M[this.units].options.bounds.min, M[this.units].options.bounds.max);
         }
         if (!zoomBounds)
             zoomBounds = {};
@@ -966,13 +1078,22 @@ const GcdsMapExtent = class {
         return Promise.allSettled(linksReady);
     }
     static get watchers() { return {
-        "units": ["unitsChanged"],
-        "_label": ["labelChanged"],
-        "checked": ["checkedChanged"],
-        "_opacity": ["opacityChanged"],
-        "hidden": ["hiddenChanged"]
+        "units": [{
+                "unitsChanged": 0
+            }],
+        "_label": [{
+                "labelChanged": 0
+            }],
+        "checked": [{
+                "checkedChanged": 0
+            }],
+        "_opacity": [{
+                "opacityChanged": 0
+            }],
+        "hidden": [{
+                "hiddenChanged": 0
+            }]
     }; }
 };
 
 exports.map_extent = GcdsMapExtent;
-//# sourceMappingURL=map-extent.entry.cjs.js.map
