@@ -12,6 +12,7 @@
  * which must be retained in all copies and derivative works.
  */
 import { Component, Prop, Element, Watch } from '@stencil/core';
+import { MAP_ELEMENT_SELECTOR } from '../utils/mapml/mapElement.js';
 
 @Component({
   tag: 'map-style',
@@ -36,7 +37,7 @@ export class MapStyle {
   }
 
   getMapEl() {
-    return (window as any).M?.Util?.getClosest?.(this.el, 'gcds-ext-map') || this.el.closest('gcds-ext-map');
+    return (window as any).M?.Util?.getClosest?.(this.el, MAP_ELEMENT_SELECTOR) || this.el.closest(MAP_ELEMENT_SELECTOR);
   }
 
   private _connect() {

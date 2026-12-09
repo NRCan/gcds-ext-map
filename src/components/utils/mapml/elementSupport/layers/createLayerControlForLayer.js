@@ -12,6 +12,7 @@
  * which must be retained in all copies and derivative works.
  */
 import { DomUtil, SVG, DomEvent, stamp } from 'leaflet';
+import { isMapElement } from '../../mapElement.js';
 export var createLayerControlHTML = async function () {
   var fieldset = DomUtil.create('fieldset', 'mapml-layer-item'),
     input = DomUtil.create('input'),
@@ -86,7 +87,7 @@ export var createLayerControlHTML = async function () {
         elem,
         root;
       root =
-        mapEl.tagName === 'GCDS-EXT-MAP'
+        isMapElement(mapEl)
           ? mapEl.shadowRoot
           : mapEl.querySelector('.mapml-web-map').shadowRoot;
       if (
@@ -241,7 +242,7 @@ export var createLayerControlHTML = async function () {
         let x = moveEvent.clientX,
           y = moveEvent.clientY,
           root =
-            mapEl.tagName === 'GCDS-EXT-MAP'
+            isMapElement(mapEl)
               ? mapEl.shadowRoot
               : mapEl.querySelector('.mapml-web-map').shadowRoot,
           elementAt = root.elementFromPoint(x, y),

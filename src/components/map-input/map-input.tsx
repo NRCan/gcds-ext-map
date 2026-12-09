@@ -13,6 +13,7 @@
  */
 import { Component, Element, Prop, Method } from '@stencil/core';
 import { Util } from '../utils/mapml/Util';
+import { MAP_ELEMENT_SELECTOR } from '../utils/mapml/mapElement.js';
 import { ZoomInput } from '../utils/mapml/elementSupport/inputs/zoomInput';
 import { HiddenInput } from '../utils/mapml/elementSupport/inputs/hiddenInput';
 import { WidthInput } from '../utils/mapml/elementSupport/inputs/widthInput';
@@ -44,7 +45,7 @@ export class MapInput {
   initialValue?: number;
 
   getMapEl() {
-    return Util.getClosest(this.el, 'gcds-ext-map');
+    return Util.getClosest(this.el, MAP_ELEMENT_SELECTOR);
   }
 
   getLayerEl() {

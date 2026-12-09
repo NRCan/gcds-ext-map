@@ -15,6 +15,7 @@ import { Component, Prop, Element, Watch, Method } from '@stencil/core';
 import { bounds as Lbounds, point as Lpoint } from 'leaflet';
 
 import { Util } from '../utils/mapml/Util.js';
+import { MAP_ELEMENT_SELECTOR } from '../utils/mapml/mapElement.js';
 import { mapExtentLayer } from '../utils/mapml/layers/MapExtentLayer.js';
 import { createLayerControlExtentHTML } from '../utils/mapml/elementSupport/extents/createLayerControlForExtent.js';
 import { calculatePosition } from '../utils/mapml/elementSupport/layers/calculatePosition.js';
@@ -245,7 +246,7 @@ export class GcdsMapExtent {
   }
 
   getMapEl() {
-    return Util.getClosest(this.el, 'gcds-ext-map');
+    return Util.getClosest(this.el, MAP_ELEMENT_SELECTOR);
   }
   getLayerEl() {
     return Util.getClosest(this.el, 'map-layer,layer-');

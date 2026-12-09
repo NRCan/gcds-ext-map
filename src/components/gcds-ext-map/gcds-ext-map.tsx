@@ -510,7 +510,7 @@ export class GcdsExtMap {
     
     // Hide all (light DOM) children of the map element (equivalent to hideElementsCSS)
     let hideElementsCSS = document.createElement('style');
-    hideElementsCSS.innerHTML = `gcds-ext-map > * { display: none!important; }`;
+    hideElementsCSS.innerHTML = `${this.el.localName} > * { display: none!important; }`;
     this.el.appendChild(hideElementsCSS);
   }
   _createMap() {

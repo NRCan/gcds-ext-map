@@ -14,6 +14,7 @@
 import { Component, Prop, Element, Watch, Method } from '@stencil/core';
 import { setOptions, DomUtil, bounds, point } from 'leaflet';
 import { Util } from '../utils/mapml/Util.js';
+import { MAP_ELEMENT_SELECTOR } from '../utils/mapml/mapElement.js';
 import * as MapLayerModule from '../utils/mapml/layers/MapLayer.js';
 import { MapTileLayer } from '../utils/mapml/layers/MapTileLayer.js';
 import { MapFeatureLayer } from '../utils/mapml/layers/MapFeatureLayer.js';
@@ -217,7 +218,7 @@ export class GcdsMapLayer {
   }
 
   getMapEl() {
-    return Util.getClosest(this.el, 'gcds-ext-map');
+    return Util.getClosest(this.el, MAP_ELEMENT_SELECTOR);
   }
   // Note: Stencil handles constructor automatically, but we can use componentWillLoad for initialization
   componentWillLoad() {

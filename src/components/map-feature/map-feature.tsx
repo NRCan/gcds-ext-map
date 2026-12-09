@@ -17,6 +17,7 @@ import { bounds, point, extend } from 'leaflet';
 import { MapFeatureLayer } from '../utils/mapml/layers/MapFeatureLayer.js';
 import { featureRenderer } from '../utils/mapml/features/featureRenderer.js';
 import { Util } from '../utils/mapml/Util.js';
+import { MAP_ELEMENT_SELECTOR } from '../utils/mapml/mapElement.js';
 import proj4 from 'proj4';
 import { calculatePosition } from '../utils/mapml/elementSupport/layers/calculatePosition.js';
 
@@ -152,7 +153,7 @@ export class MapFeature {
   }
 
   getMapEl() {
-    return Util.getClosest(this.el, 'gcds-ext-map');
+    return Util.getClosest(this.el, MAP_ELEMENT_SELECTOR);
   }
 
   getLayerEl() {

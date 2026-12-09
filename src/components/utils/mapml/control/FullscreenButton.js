@@ -13,6 +13,7 @@
  */
 import { Control, DomUtil, DomEvent, Map, Util as LeafletUtil } from 'leaflet';
 import { Util } from '../Util.js';
+import { MAP_ELEMENT_SELECTOR } from '../mapElement.js';
 
 export var FullscreenButton = Control.extend({
   options: {
@@ -79,7 +80,7 @@ Map.include({
     // <gcds-ext-map> can contain a shadow root, so return it directly
     var mapEl = Util.getClosest(
       this.getContainer(),
-      'gcds-ext-map'
+      MAP_ELEMENT_SELECTOR
     );
     if (this.isFullscreen()) {
       if (options && options.pseudoFullscreen) {
@@ -129,7 +130,7 @@ Map.include({
     this._isFullscreen = fullscreen;
     var container = Util.getClosest(
       this.getContainer(),
-      'gcds-ext-map'
+      MAP_ELEMENT_SELECTOR
     );
     if (fullscreen) {
       DomUtil.addClass(container, 'mapml-fullscreen-on');
@@ -141,7 +142,7 @@ Map.include({
 
   _onFullscreenChange: function (e) {
     var fullscreenElement = Util.getClosest(this.getContainer(), ':fullscreen'),
-      mapEl = Util.getClosest(this.getContainer(), 'gcds-ext-map');
+      mapEl = Util.getClosest(this.getContainer(), MAP_ELEMENT_SELECTOR);
     if (fullscreenElement === mapEl && !this._isFullscreen) {
       this._setFullscreen(true);
       this.fire('fullscreenchange');

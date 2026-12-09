@@ -13,6 +13,7 @@
  */
 import { DomUtil, SVG, DomEvent, stamp } from 'leaflet';
 import { Util } from '../../Util.js';
+import { isMapElement } from '../../mapElement.js';
 
 export var createLayerControlExtentHTML = function () {
   var extent = DomUtil.create('fieldset', 'mapml-layer-extent'),
@@ -204,7 +205,7 @@ export var createLayerControlExtentHTML = function () {
         let x = moveEvent.clientX,
           y = moveEvent.clientY,
           root =
-            mapEl.tagName === 'GCDS-EXT-MAP'
+            isMapElement(mapEl)
               ? mapEl.shadowRoot
               : mapEl.querySelector('.mapml-web-map').shadowRoot,
           elementAt = root.elementFromPoint(x, y),

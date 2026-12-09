@@ -13,6 +13,7 @@
  */
 import { Component, Prop, Element, Method, Watch } from '@stencil/core';
 import { Util } from '../utils/mapml/Util.js';
+import { MAP_ELEMENT_SELECTOR } from '../utils/mapml/mapElement.js';
 import { mapTileLayer } from '../utils/mapml/layers/MapTileLayer.js';
 import { calculatePosition } from '../utils/mapml/elementSupport/layers/calculatePosition.js';
 
@@ -201,7 +202,7 @@ export class MapTile {
   }
 
   getMapEl() {
-    return Util.getClosest(this.el, 'gcds-ext-map');
+    return Util.getClosest(this.el, MAP_ELEMENT_SELECTOR);
   }
 
   getLayerEl() {

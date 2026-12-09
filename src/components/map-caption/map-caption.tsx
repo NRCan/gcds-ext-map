@@ -12,6 +12,7 @@
  * which must be retained in all copies and derivative works.
  */
 import { Component, Element } from '@stencil/core';
+import { isMapElement } from '../utils/mapml/mapElement.js';
 
 /* 
 implemented for both mapml-viewer and web-map; however web-map does not focus on map element in the browser resulting in NVDA 
@@ -28,7 +29,7 @@ export class MapCaption {
 
   connectedCallback() {
     if (
-      this.el.parentElement.nodeName === 'GCDS-EXT-MAP'
+      isMapElement(this.el.parentElement)
     ) {
       // Wait a tick for Stencil to finish rendering/hydrating the element's content
       setTimeout(() => {

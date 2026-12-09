@@ -20,6 +20,7 @@ import {
   Util as LeafletUtil
 } from 'leaflet';
 import { Util } from '../utils/mapml/Util';
+import { MAP_ELEMENT_SELECTOR } from '../utils/mapml/mapElement.js';
 import { templatedImageLayer } from '../utils/mapml/layers/TemplatedImageLayer';
 import { templatedTileLayer } from '../utils/mapml/layers/TemplatedTileLayer';
 import { templatedFeaturesOrTilesLayer } from '../utils/mapml/layers/TemplatedFeaturesOrTilesLayer';
@@ -154,7 +155,7 @@ export class MapLink {
   }
 
   getMapEl() {
-    return Util.getClosest(this.el, 'gcds-ext-map');
+    return Util.getClosest(this.el, MAP_ELEMENT_SELECTOR);
   }
 
   getLayerEl() {
