@@ -754,6 +754,9 @@ export class GcdsExtMap {
           zoomOutTitle: this.locale.btnZoomOut
         })
         .addTo(this._map);
+      this._zoomControl._container.dataset.testid = 'zoom-control';
+      this._zoomControl._zoomInButton.dataset.testid = 'zoom-in-button';
+      this._zoomControl._zoomOutButton.dataset.testid = 'zoom-out-button';
       // Expose on element for MapML compatibility
       (this.el as any)._zoomControl = this._zoomControl;
     }
