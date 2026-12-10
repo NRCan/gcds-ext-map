@@ -269,6 +269,7 @@ export class GcdsMapExtent {
     (this.el as any).getLayerControlHTML = this.getLayerControlHTML.bind(this);
     (this.el as any).zoomTo = this.zoomTo.bind(this);
     (this.el as any)._validateDisabled = this._validateDisabled.bind(this);
+    (this.el as any)._calculateBounds = this._calculateBounds.bind(this);
     (this.el as any).getMeta = this.getMeta.bind(this);
     (this.el as any).getOuterHTML = this.getOuterHTML.bind(this);
     // this is necessary for true "whenReady" being true because bounds

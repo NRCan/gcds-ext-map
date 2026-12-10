@@ -828,6 +828,11 @@ export class GcdsMapLayer {
     
     const _addMetaElement = (_mapMeta: any) => {
       this.whenReady().then(() => {
+        // a layer's map-meta is the fallback for its map-extents' links, so
+        // their cached bounds are stale too, and the layer unions them
+        root.querySelectorAll(`${pseudo} > map-extent`).forEach((extent: any) => {
+          if (extent._extentLayer) extent._calculateBounds();
+        });
         this._layer._calculateBounds();
         this._validateDisabled();
       }).catch(onNotReady);
