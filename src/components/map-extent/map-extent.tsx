@@ -625,7 +625,7 @@ export class GcdsMapExtent {
 
     // initialize bounds from this.scope > map-meta
     let bounds = this.el.querySelector(':scope > map-meta[name=extent][content]')
-      ? Util.getBoundsFromMeta(this.el) // TODO rewrite this pile of doo doo
+      ? Util.getBoundsFromMeta(this.el, this.units) // TODO rewrite this pile of doo doo
       : undefined;
 
     // initialize zoom bounds from this.scope > map-meta
