@@ -582,23 +582,29 @@ export class GcdsMapExtent {
   }
   
   async _waitForTrefLinks() {
-    // Wait only for links with explicit tref attributes to have _templateVars initialized
-    // This is needed because _calculateBounds() calls link.getZoomBounds() and link.getBounds()
-    // which depend on _templateVars being set
-    // Links without tref would create circular dependency if we waited for them
+    // _calculateBounds() calls link.getZoomBounds() and link.getBounds(), which
+    // a <map-link> publishes on its element when its (lazily loaded) component
+    // connects, and which depend on _templateVars for a link with a tref. So
+    // wait for every template link's methods, and for a link with a tref, its
+    // _templateVars too. Both are set at the start of the link's
+    // connectedCallback, before it waits for this extent, so this can't wait
+    // in a circle.
     const templates = this.el.querySelectorAll(
-      'map-link[rel=image][tref],map-link[rel=tile][tref],map-link[rel=features][tref],map-link[rel=query][tref]'
+      'map-link[rel=image],map-link[rel=tile],map-link[rel=features],map-link[rel=query]'
     );
+    const ready = (link: any) =>
+      typeof link.getZoomBounds === 'function' &&
+      (!link.hasAttribute('tref') || link._templateVars);
     const linksVarsReady = [];
     for (let link of Array.from(templates)) {
       // Wait for _templateVars to be set, not for _templatedLayer to be created
       linksVarsReady.push(
         new Promise<void>((resolve) => {
-          if ((link as any)._templateVars) {
+          if (ready(link)) {
             resolve();
           } else {
             const checkInterval = setInterval(() => {
-              if ((link as any)._templateVars) {
+              if (ready(link)) {
                 clearInterval(checkInterval);
                 resolve();
               }
