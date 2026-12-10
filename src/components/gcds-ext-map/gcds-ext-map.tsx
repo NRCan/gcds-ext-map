@@ -52,6 +52,15 @@ import { staticButton } from '../utils/mapml/control/StaticButton.js';
 import { debugOverlay } from '../utils/mapml/layers/DebugOverlay.js';
 import { crosshair } from '../utils/mapml/layers/Crosshair.js';
 import { featureIndexOverlay } from '../utils/mapml/layers/FeatureIndexOverlay.js';
+// Imported for their side effects: they register Leaflet Map init hooks
+// (attribution, context menu, movement announcements, keyboard, feature
+// index), which must be in place before a map is created. Static imports,
+// so that a map can be created without waiting for the network.
+import '../utils/mapml/control/AttributionButton.js';
+import '../utils/mapml/handlers/ContextMenu.js';
+import '../utils/mapml/handlers/AnnounceMovement.js';
+import '../utils/mapml/handlers/keyboard.js';
+import '../utils/mapml/handlers/FeatureIndex.js';
 
 @Component({
   tag: 'gcds-ext-map',
@@ -328,10 +337,6 @@ export class GcdsExtMap {
         enumerable: true,
         configurable: true
       });
-      
-      // Ensure MapML controls are loaded and their init hooks are registered
-      // BEFORE creating any maps. This is critical for proper attribution control.
-      await this._ensureControlsLoaded();
       
       await this.whenProjectionDefined(this.projection);
       this._setLocale();
@@ -699,24 +704,6 @@ export class GcdsExtMap {
     this._deleteControls();
   }
   // Helper methods that mirror the original
-  async _ensureControlsLoaded() {
-    // Force MapML control modules to load and register their init hooks
-    // This ensures attribution and other controls work properly
-    try {
-      // needed because attributionButton is auto-added via Map.addInitHook and
-      // if it's not referenced by code, the bundler will omit it automatically
-      await import('../utils/mapml/control/AttributionButton.js');
-      // Load ContextMenu handler to register init hooks
-      await import('../utils/mapml/handlers/ContextMenu.js');
-      await import('../utils/mapml/handlers/AnnounceMovement.js');
-      await import('../utils/mapml/handlers/keyboard.js');
-      // Load FeatureIndex handler to register init hooks for keyboard navigation
-      await import('../utils/mapml/handlers/FeatureIndex.js');
-      // TODO: other controls if needed
-    } catch (error) {
-      console.error('Failed to load MapML controls:', error);
-    }
-  }
   // Creates All map controls and adds them to the map, when created.
   _createControls() {
     let mapSize = this._map.getSize().y,
