@@ -1419,3 +1419,34 @@ button.mapml-static-button {
 button.mapml-static-button:hover {
   background: var(--gcds-bg-light, #f2f2f2);
 }
+
+/* Feature index control */
+.mapml-feature-index-control.leaflet-control {
+  margin-inline-end: var(--gcds-spacing-50, 0.25rem);
+}
+button.mapml-feature-index-button {
+  /* WCAG 2.5.5 min touch target */
+  width: var(--gcds-spacing-550, 2.75rem);
+  height: var(--gcds-spacing-550, 2.75rem);
+  line-height: var(--gcds-spacing-550, 2.75rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: var(--gcds-bg-white, #fff);
+  border: none;
+  border-radius: var(--gcds-border-radius-md, 0.375rem);
+  padding: 0;
+  color: var(--gcds-text-primary, #333);
+}
+button.mapml-feature-index-button:hover {
+  background: var(--gcds-bg-light, #f2f2f2);
+}
+/* Greyed (.mapml-button[aria-disabled='true']) on the reload button's
+   disabled background. Disabled only when the user's preference sets the
+   index, which the map can't change. */
+button.mapml-feature-index-button[aria-disabled='true'],
+button.mapml-feature-index-button[aria-disabled='true']:hover {
+  cursor: not-allowed;
+  background: var(--gcds-bg-light, #f2f2f2);
+}

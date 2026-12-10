@@ -10,6 +10,7 @@
 | Property        | Attribute      | Description | Type      | Default     |
 | --------------- | -------------- | ----------- | --------- | ----------- |
 | `_controlslist` | `controlslist` |             | `string`  | `undefined` |
+| `_featureindex` | `featureindex` |             | `string`  | `undefined` |
 | `controls`      | `controls`     |             | `boolean` | `false`     |
 | `lat`           | `lat`          |             | `number`  | `0`         |
 | `locale`        | `locale`       |             | `any`     | `undefined` |

@@ -8,6 +8,7 @@ import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
 export namespace Components {
     interface GcdsExtMap {
         "_controlslist"?: string;
+        "_featureindex"?: string;
         /**
           * @default false
          */
@@ -273,6 +274,7 @@ declare namespace LocalJSX {
 
     interface GcdsExtMap {
         "_controlslist"?: string;
+        "_featureindex"?: string;
         /**
           * @default false
          */
@@ -404,6 +406,7 @@ declare namespace LocalJSX {
         "controls": boolean;
         "static": boolean;
         "_controlslist": string;
+        "_featureindex": string;
         "locale": string;
     }
     interface MapAAttributes {

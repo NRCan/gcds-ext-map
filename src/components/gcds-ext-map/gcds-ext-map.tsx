@@ -51,7 +51,11 @@ import { searchButton } from '../utils/mapml/control/SearchButton.js';
 import { staticButton } from '../utils/mapml/control/StaticButton.js';
 import { debugOverlay } from '../utils/mapml/layers/DebugOverlay.js';
 import { crosshair } from '../utils/mapml/layers/Crosshair.js';
-import { featureIndexOverlay } from '../utils/mapml/layers/FeatureIndexOverlay.js';
+import {
+  featureIndexOverlay,
+  featureIndexPreference
+} from '../utils/mapml/layers/FeatureIndexOverlay.js';
+import { featureIndexControl } from '../utils/mapml/control/FeatureIndexControl.js';
 // Imported for their side effects: they register Leaflet Map init hooks
 // (attribution, context menu, movement announcements, keyboard, feature
 // index), which must be in place before a map is created. Static imports,
@@ -81,6 +85,9 @@ export class GcdsExtMap {
   @Prop({ reflect: true, attribute: 'controls' }) controls: boolean = false;
   @Prop({ reflect: true }) static?: boolean = false;
   @Prop({ reflect: true, attribute: 'controlslist' }) _controlslist?: string;
+  // The featureindex attribute; the element's featureIndex property is
+  // bridged onto it in connectedCallback (it doesn't add the attribute).
+  @Prop({ attribute: 'featureindex' }) _featureindex?: string;
   @Prop({ mutable: true }) locale?: any;
 
   _controlsList: DOMTokenList;
@@ -94,8 +101,9 @@ export class GcdsExtMap {
   // private locale: any; // TODO: Use when implementing locale support
   private _container: HTMLElement;
   private mapCaptionObserver: MutationObserver;
-  // @ts-ignore - Stored for potential cleanup, removed when map is deleted
   private _featureIndexOverlay: any;
+  private _featureIndexActive: boolean;
+  private _relayMapFocus: (e: Event) => void;
 
   private _zoomControl: any;
   private _layerControl: any;
@@ -105,6 +113,7 @@ export class GcdsExtMap {
   private _scaleBar: any;
   private _searchButton: any;
   private _staticButton: any;
+  private _featureIndexControl: any;
   private _sizeStyleSheet: CSSStyleSheet;
   private _isInitialized: boolean = false;
   private _debug: any;
@@ -138,6 +147,28 @@ export class GcdsExtMap {
       if (this._map) {
         this._toggleControls();
       }
+    }
+  }
+
+  @Watch('_featureindex')
+  featureIndexAttributeChanged(newValue: string | null) {
+    if (this._map && featureIndexPreference() === undefined) {
+      this._setFeatureIndex(newValue !== null && newValue !== undefined);
+    }
+  }
+  // Whether the feature index overlay is on. The featureindex attribute turns
+  // it on; setting this property doesn't add the attribute, but setting it to
+  // false removes it. A user's M.options.featureIndexOverlayOption wins over
+  // both.
+  get featureIndex(): boolean {
+    return Boolean(this._featureIndexActive);
+  }
+  set featureIndex(value: boolean) {
+    if (featureIndexPreference() !== undefined) return;
+    const on = Boolean(value);
+    this._setFeatureIndex(on);
+    if (!on && this.el.hasAttribute('featureindex')) {
+      this.el.removeAttribute('featureindex');
     }
   }
 
@@ -354,7 +385,8 @@ export class GcdsExtMap {
           'noscale',
           'geolocation',
           'search',
-          'static'
+          'static',
+          'featureindex'
         ]
       );
 
@@ -563,6 +595,15 @@ export class GcdsExtMap {
       });
       
       // Expose layers getter on element for MapML control compatibility
+      Object.defineProperty(this.el, 'featureIndex', {
+        get: () => this.featureIndex,
+        set: (value: boolean) => {
+          this.featureIndex = value;
+        },
+        configurable: true,
+        enumerable: true
+      });
+
       Object.defineProperty(this.el, 'layers', {
         get: () => this.el.getElementsByTagName('map-layer'),
         configurable: true,
@@ -680,12 +721,18 @@ export class GcdsExtMap {
       (this.el as any)._toggleControls = () => this._toggleControls();
 
       this._addToHistory();
+
+      const preference = featureIndexPreference();
+      this._featureIndexActive =
+        preference === 'on' ||
+        (preference === undefined && this.el.hasAttribute('featureindex'));
+
       this._createControls();
       this._toggleControls();
       this._crosshair = crosshair().addTo(this._map);
-      
-      if ((window as any).M.options.featureIndexOverlayOption)
-        this._featureIndexOverlay = featureIndexOverlay().addTo(this._map);
+
+      this._featureIndexOverlay = featureIndexOverlay().addTo(this._map);
+      if (this._featureIndexActive) this._featureIndexOverlay.enable();
       
       this._setUpEvents();
     }
@@ -701,6 +748,7 @@ export class GcdsExtMap {
     }
 
     delete this._map;
+    delete this._featureIndexOverlay;
     this._deleteControls();
   }
   // Helper methods that mirror the original
@@ -779,10 +827,27 @@ export class GcdsExtMap {
       // Expose on element for MapML compatibility
       (this.el as any)._staticButton = this._staticButton;
     }
+
+    if (!this._featureIndexControl) {
+      this._featureIndexControl = featureIndexControl().addTo(this._map);
+      // Expose on element for MapML compatibility
+      (this.el as any)._featureIndexControl = this._featureIndexControl;
+    }
     
     // Expose locate method on element for MapML compatibility
     (this.el as any).locate = this.locate.bind(this);
   }
+  // Switch the feature index overlay on or off, and tell its control.
+  _setFeatureIndex(on: boolean) {
+    if (on === this.featureIndex) return;
+    this._featureIndexActive = on;
+    if (this._featureIndexOverlay) {
+      if (on) this._featureIndexOverlay.enable();
+      else this._featureIndexOverlay.disable();
+    }
+    this.el.dispatchEvent(new CustomEvent('mapml:featureindexchanged'));
+  }
+
   // Sets controls by hiding/unhiding them based on the map attribute
   _toggleControls() {
     if (this.controls === false) {
@@ -803,6 +868,7 @@ export class GcdsExtMap {
     this._setControlsVisibility('geolocation', true);
     this._setControlsVisibility('scale', true);
     this._setControlsVisibility('static', true);
+    this._setControlsVisibility('featureindex', true);
   }
   _showControls() {
     this._setControlsVisibility('search', true);
@@ -813,6 +879,7 @@ export class GcdsExtMap {
     this._setControlsVisibility('geolocation', true);
     this._setControlsVisibility('scale', false);
     this._setControlsVisibility('static', true);
+    this._setControlsVisibility('featureindex', true);
 
     // prune the controls shown if necessary
     // this logic could be embedded in _showControls
@@ -845,6 +912,9 @@ export class GcdsExtMap {
           case 'static':
             this._setControlsVisibility('static', false);
             break;
+          case 'featureindex':
+            this._setControlsVisibility('featureindex', false);
+            break;
         }
       });
     }
@@ -863,6 +933,7 @@ export class GcdsExtMap {
     delete this._geolocationButton;
     delete this._scaleBar;
     delete this._staticButton;
+    delete this._featureIndexControl;
   }
     // Sets the control's visibility AND all its childrens visibility,
   // for the control element based on the Boolean hide parameter
@@ -909,6 +980,11 @@ export class GcdsExtMap {
           container = this._staticButton._container;
         }
         break;
+      case 'featureindex':
+        if (this._featureIndexControl) {
+          container = this._featureIndexControl._container;
+        }
+        break;
     }
     if (container) {
       if (hide) {
@@ -929,6 +1005,16 @@ export class GcdsExtMap {
   _toggleStatic() {
     // Mirror the original mapml-viewer _toggleStatic behavior
     if (this._map) {
+      // Leaflet's keyboard handler is what fires the map's focus and blur
+      // events, so while it is off, fire them here: a static map can't be
+      // moved, but what happens on focus (the feature index) still should.
+      this._relayMapFocus =
+        this._relayMapFocus ?? ((e) => this._map?.fire(e.type));
+      const container = this._map.getContainer();
+      for (const type of ['focus', 'blur']) {
+        if (this.static) container.addEventListener(type, this._relayMapFocus);
+        else container.removeEventListener(type, this._relayMapFocus);
+      }
       if (this.static) {
         this._map.dragging.disable();
         this._map.touchZoom.disable();
