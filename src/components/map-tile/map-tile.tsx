@@ -32,6 +32,7 @@ export class MapTile {
 
   _parentEl: any;
   _tileLayer: any;
+  _renderedInto: any;
   _extent: any;
   
   // Store initial values to prevent changes after connection
@@ -134,9 +135,12 @@ export class MapTile {
     const imgObj = new Image();
     imgObj.src = this.src || '';
 
+    (this.el as any)._createOrGetTileLayer =
+      this._createOrGetTileLayer.bind(this);
     this._createOrGetTileLayer();
   }
   disconnectedCallback() {
+    delete this._renderedInto;
     if (this._tileLayer) {
       this._tileLayer.removeMapTile(this.el);
       if (this._tileLayer._mapTiles && this._tileLayer._mapTiles.length === 0) {
@@ -246,6 +250,13 @@ export class MapTile {
     if (!this._parentEl?.whenReady) return;
     await this._parentEl.whenReady();
     const parentElement = this._parentEl;
+    const parentLayer = parentElement._templatedLayer?.addLayer
+      ? parentElement._templatedLayer
+      : parentElement._layer;
+    // already rendered into it: the parent layer asks again whenever it is
+    // (re)built (see map-layer.tsx _onAdd)
+    if (parentLayer && this._renderedInto === parentLayer) return;
+    this._renderedInto = parentLayer;
     if (this.isFirst()) {
 
       this._tileLayer = mapTileLayer({

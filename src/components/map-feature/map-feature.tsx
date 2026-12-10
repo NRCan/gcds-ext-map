@@ -39,6 +39,7 @@ export class MapFeature {
   _groupEl: any;
   _observer: MutationObserver;
   _parentEl: any;
+  _renderedInto: any;
   _initialZoom: number;
   _getFeatureExtent: any;
 
@@ -189,6 +190,8 @@ export class MapFeature {
     (this.el as any).addFeature = this.addFeature.bind(this);
     (this.el as any).removeFeature = this.removeFeature.bind(this);
     (this.el as any).reRender = this.reRender.bind(this);
+    (this.el as any)._createOrGetFeatureLayer =
+      this._createOrGetFeatureLayer.bind(this);
 
     Object.defineProperty(this.el, 'zoom', {
         get: () => this.zoomValue,
@@ -258,6 +261,7 @@ export class MapFeature {
     )
       return;
     this._observer?.disconnect();
+    delete this._renderedInto;
     if (this._featureLayer) {
       this.removeFeature(this._featureLayer);
       // If this was the last feature in the layer, clean up the layer
@@ -348,6 +352,10 @@ export class MapFeature {
         const parentLayer = isMapLink
           ? this._parentEl._templatedLayer
           : this._parentEl._layer;
+        // already rendered into it: the parent layer asks again whenever it
+        // is (re)built (see map-layer.tsx _onAdd)
+        if (parentLayer && this._renderedInto === parentLayer) return;
+        this._renderedInto = parentLayer;
 
         const parentElement = this._parentEl;
         if (this.isFirst() && parentLayer) {
