@@ -454,7 +454,13 @@ export class GcdsExtMap {
         let mapcaption = this.el.querySelector('map-caption');
 
         if (mapcaption !== null) {
-          setTimeout(() => {
+          // <map-caption> is lazily loaded, and sets the aria-label a tick
+          // after it connects: wait for it to be ready, so that a map created
+          // sooner doesn't look before it has.
+          customElements
+            .whenDefined('map-caption')
+            .then(() => (mapcaption as any).componentOnReady?.())
+            .then(() => setTimeout(() => {
             let ariaupdate = this.el.getAttribute('aria-label');
 
             if (ariaupdate === mapcaption.innerHTML) {
@@ -468,7 +474,7 @@ export class GcdsExtMap {
                 childList: true
               });
             }
-          }, 0);
+          }, 0));
         }
       };
       
