@@ -56,7 +56,7 @@ test.describe('Queried Feature Tests', () => {
     // shadowRoot contains 1 map-feature and 3 map-meta (cs, zoom, projection)
     expect(elementCount).toEqual(4);
     const property = await page.evaluate(
-      `document.querySelector('gcds-ext-map > map-layer > map-extent > map-link').shadowRoot.querySelector('map-properties').innerText.trim()`
+      `document.querySelector('gcds-ext-map > map-layer > map-extent > map-link').shadowRoot.querySelector('map-properties template').content.textContent.trim()`
     );
     expect(property).toEqual('Alabama');
   });
@@ -90,7 +90,7 @@ test.describe('Queried Feature Tests', () => {
     // shadowRoot contains 1 map-feature and 3 map-meta (cs, zoom, projection)
     expect(elementCount).toEqual(4);
     const property = await page.evaluate(
-      `document.querySelector('gcds-ext-map > map-layer > map-extent > map-link').shadowRoot.querySelector('map-properties').innerText.trim()`
+      `document.querySelector('gcds-ext-map > map-layer > map-extent > map-link').shadowRoot.querySelector('map-properties template').content.textContent.trim()`
     );
     expect(property).toEqual('Arizona');
   });
@@ -126,7 +126,7 @@ test.describe('Queried Feature Tests', () => {
     // shadowRoot contains 1 map-feature and 3 map-meta (cs, zoom, projection)
     expect(elementCount).toEqual(4);
     const property = await page.evaluate(
-      `document.querySelector('gcds-ext-map > map-layer > map-extent > map-link').shadowRoot.querySelector('map-properties').innerText.trim()`
+      `document.querySelector('gcds-ext-map > map-layer > map-extent > map-link').shadowRoot.querySelector('map-properties template').content.textContent.trim()`
     );
     expect(property).toEqual('Alabama');
   });

@@ -19,7 +19,10 @@ import {
   Bounds,
   Util as LeafletUtil
 } from 'leaflet';
-import { MapFeatureLayer } from '../layers/MapFeatureLayer.js';
+import {
+  MapFeatureLayer,
+  queryResultContent
+} from '../layers/MapFeatureLayer.js';
 import { featureRenderer } from '../features/featureRenderer.js';
 import { Util } from '../Util.js';
 
@@ -54,6 +57,19 @@ function _firstCoordinate(json) {
     if (json.geometries.length > 0) return _firstCoordinate(json.geometries[0]);
   }
   return null;
+}
+
+// A query response may come from anyone, so its result's properties are
+// shown only in the popup's sandboxed <iframe>. Everywhere else (the result
+// is grafted into its <map-link>'s shadow root) they are kept in a
+// <template>, whose content never loads or runs: an <img onerror> in a
+// response would otherwise run in the page.
+function _inertProperties(feature) {
+  let properties = feature.querySelector('map-properties');
+  if (!properties) return;
+  let template = document.createElement('template');
+  template.content.append(...properties.childNodes);
+  properties.replaceChildren(template);
 }
 
 export var QueryHandler = Handler.extend({
@@ -324,6 +340,7 @@ export var QueryHandler = Handler.extend({
               features.push(featureDoc.querySelector('map-feature'));
             }
           }
+          features.forEach(_inertProperties);
           return { features: features, template: template };
         })
         .catch((err) => {
@@ -433,7 +450,9 @@ export var QueryHandler = Handler.extend({
       // f is an array of {features[], template}
 
       for (let f of results) {
-        if (f.status === 'fulfilled') {
+        // a link whose request failed resolves to undefined (see the catch
+        // in fetchFeatures) and adds no features
+        if (f.status === 'fulfilled' && f.value) {
           // create connection between queried <map-feature> and its parent <map-link>
           for (let feature of f.value.features) {
             feature._linkEl = f.value.template.linkEl;
@@ -471,7 +490,7 @@ export var QueryHandler = Handler.extend({
       c.style = 'border: none';
       c.srcdoc =
         Util.queryPopupIframeStyle(map.options.mapEl) +
-        features[0].querySelector('map-feature map-properties').innerHTML;
+        queryResultContent(features[0]);
       c.setAttribute('sandbox', 'allow-same-origin allow-forms');
       div.appendChild(c);
       // passing a latlng to the popup is necessary for when there is no

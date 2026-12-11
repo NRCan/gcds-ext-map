@@ -257,6 +257,9 @@ export class GcdsMapLayer {
       lc = this._layerControl;
 
     if (l) {
+      // a query popup is bound to the layer, closed by the 'remove' listener
+      // that bindPopup adds, which off() takes away
+      l.closePopup();
       l.off();
     }
     // if this layer has never been connected, it will not have a _layer

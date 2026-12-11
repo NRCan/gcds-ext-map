@@ -53,7 +53,8 @@ test.describe('GeoJSON Query Response', () => {
       let features = layer._mapmlFeatures;
       // find the feature with properties containing "Test Point with CRS"
       let f = features.find((feat) => {
-        let props = feat.querySelector('map-properties');
+        // a query result's properties are kept in a <template>
+        let props = feat.querySelector('map-properties template');
         return props && props.innerHTML.includes('Test Point with CRS');
       });
       if (f && f.meta) {
@@ -72,7 +73,8 @@ test.describe('GeoJSON Query Response', () => {
       let features = layer._mapmlFeatures;
       // find the feature with properties containing "Test Point projected no CRS"
       let f = features.find((feat) => {
-        let props = feat.querySelector('map-properties');
+        // a query result's properties are kept in a <template>
+        let props = feat.querySelector('map-properties template');
         return props && props.innerHTML.includes('Test Point projected no CRS');
       });
       if (f && f.meta) {
@@ -92,12 +94,13 @@ test.describe('GeoJSON Query Response', () => {
       let features = layer._mapmlFeatures;
       // find the feature with properties containing "PIEN"
       let f = features.find((feat) => {
-        let props = feat.querySelector('map-properties');
+        // a query result's properties are kept in a <template>
+        let props = feat.querySelector('map-properties template');
         return props && props.innerHTML.includes('PIEN');
       });
       if (!f) return { found: false };
       // check that properties are rendered as a table (geojson2mapml default)
-      let props = f.querySelector('map-properties');
+      let props = f.querySelector('map-properties template').content;
       let hasTable = props.querySelector('table') !== null;
       // check that a point geometry was synthesized
       let hasPoint = f.querySelector('map-geometry map-point') !== null;
@@ -116,11 +119,13 @@ test.describe('GeoJSON Query Response', () => {
       let features = layer._mapmlFeatures;
       // geojsonPoint.json has a feature with property "CURRENT_FLAG"
       let f = features.find((feat) => {
-        let props = feat.querySelector('map-properties');
+        // a query result's properties are kept in a <template>
+        let props = feat.querySelector('map-properties template');
         return props && props.innerHTML.includes('CURRENT_FLAG');
       });
       if (!f) return { found: false };
-      let hasTable = f.querySelector('map-properties table') !== null;
+      let hasTable =
+        f.querySelector('map-properties template').content.querySelector('table') !== null;
       let hasPoint = f.querySelector('map-geometry map-point') !== null;
       return { found: true, hasTable: hasTable, hasPoint: hasPoint };
     });

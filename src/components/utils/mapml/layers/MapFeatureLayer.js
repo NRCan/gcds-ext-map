@@ -23,6 +23,14 @@ import { Util } from '../Util.js';
 import { path } from '../features/path.js';
 import { geometry } from '../features/geometry.js';
 
+// The HTML a query result's popup shows: its properties, kept in a
+// <template> by QueryHandler.
+export function queryResultContent(feature) {
+  let properties = feature.querySelector('map-properties');
+  let template = properties?.querySelector('template');
+  return template ? template.innerHTML : properties?.innerHTML ?? '';
+}
+
 /**
  * The equivalent of MapTileLayer and MapExtentLayer, for features.
  * Represents an adjacent sequence of <map-feature> elements on the Leaflet map
@@ -360,7 +368,7 @@ export var MapFeatureLayer = FeatureGroup.extend({
         .setAttribute('sandbox', 'allow-same-origin allow-forms');
       e.popup._content.querySelector('iframe').srcdoc =
         Util.queryPopupIframeStyle(this.options.mapEl) +
-        feature.querySelector('map-properties').innerHTML;
+        queryResultContent(feature);
       // "zoom to here" link need to be re-set for every pagination
       this._map.fire('attachZoomLink', { i: e.i, currFeature: feature });
       this._map.once(
