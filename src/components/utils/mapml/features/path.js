@@ -179,6 +179,10 @@ export var Path = LeafletPath.extend({
     function handleMouse(e) {
       //adds a lot of event handlers
       if (!container.parentElement) return;
+      // the pointer entering the map and the link at once shows the preview:
+      // that event, bubbling to the map, doesn't take it away again
+      if (e.type !== 'click' && (e.target === elem || elem.contains(e.target)))
+        return;
       hovered = false;
       this._map.getContainer().removeChild(container);
     }
