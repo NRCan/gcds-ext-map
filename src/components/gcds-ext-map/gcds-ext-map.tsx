@@ -721,11 +721,7 @@ export class GcdsExtMap {
         configurable: true
       });
 
-      Object.defineProperty(this.el, 'defineCustomProjection', {
-        value: (jsonTemplate: string) => this.defineCustomProjection(jsonTemplate),
-        writable: true,
-        configurable: true
-      });
+      // defineCustomProjection is on the element class (mapml-globals.js).
 
       // Expose internal methods needed by MapML controls and context menu items
       (this.el as any)._toggleFullScreen = () => this._toggleFullScreen();
@@ -1457,24 +1453,32 @@ export class GcdsExtMap {
   }
   @Method()
   async whenProjectionDefined(projection: string) {
-    // Mirror the original whenProjectionDefined logic
-    return new Promise((resolve, reject) => {
+    // As MapML.js: wait (up to 5 seconds) for a projection that a script may
+    // define after the viewer has been parsed.
+    return new Promise<void>((resolve, reject) => {
+      let interval, failureTimer;
       if ((window as any).M[projection]) {
-        resolve((window as any).M[projection]);
+        resolve();
       } else {
-        reject(new Error('Projection ' + projection + ' is not defined'));
+        interval = setInterval(testForProjection, 200, projection);
+        failureTimer = setTimeout(projectionNotDefined, 5000);
+      }
+      function testForProjection(p) {
+        if ((window as any).M[p]) {
+          clearInterval(interval);
+          clearTimeout(failureTimer);
+          resolve();
+        }
+      }
+      function projectionNotDefined() {
+        clearInterval(interval);
+        clearTimeout(failureTimer);
+        reject('Timeout reached waiting for projection to be defined');
       }
     });
   }
   defineCustomProjection(jsonTemplate) {
-    // Delegate to the global M.defineCustomProjection API
-    if ((window as any).M && (window as any).M.defineCustomProjection) {
-      (window as any).M.defineCustomProjection(jsonTemplate);
-      const t = JSON.parse(jsonTemplate);
-      return t.projection;
-    } else {
-      throw new Error('MapML API not loaded');
-    }
+    return (window as any).M.defineCustomProjection(jsonTemplate);
   }
   /**
    * Promise-based method to wait until map is ready

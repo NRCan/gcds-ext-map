@@ -34,7 +34,7 @@ export namespace Components {
           * Promise-based method to wait until all layers are ready Returns a promise that resolves when all child layers are fully initialized
          */
         "whenLayersReady": () => Promise<PromiseSettledResult<void>[]>;
-        "whenProjectionDefined": (projection: string) => Promise<unknown>;
+        "whenProjectionDefined": (projection: string) => Promise<void>;
         /**
           * Promise-based method to wait until map is ready Returns a promise that resolves when the map is fully initialized
          */

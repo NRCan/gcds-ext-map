@@ -965,4 +965,19 @@ export default function() {
       }
     });
   });
+
+  // A viewer's defineCustomProjection, as in MapML.js's mapml-viewer.js. It
+  // is on the element class so that a viewer has it once its element is
+  // defined: its component, which is lazily loaded, only exposes its API once
+  // its map is created, and that waits for the viewer's projection, which a
+  // page may define with this very method.
+  customElements.whenDefined('gcds-ext-map').then((ViewerElement) => {
+    Object.defineProperty(ViewerElement.prototype, 'defineCustomProjection', {
+      value(jsonTemplate) {
+        return window.M.defineCustomProjection(jsonTemplate);
+      },
+      writable: true,
+      configurable: true
+    });
+  });
 }

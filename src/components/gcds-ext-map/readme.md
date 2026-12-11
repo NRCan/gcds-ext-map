@@ -33,7 +33,7 @@ Type: `Promise<PromiseSettledResult<void>[]>`
 
 
 
-### `whenProjectionDefined(projection: string) => Promise<unknown>`
+### `whenProjectionDefined(projection: string) => Promise<void>`
 
 
 
@@ -45,7 +45,7 @@ Type: `Promise<PromiseSettledResult<void>[]>`
 
 #### Returns
 
-Type: `Promise<unknown>`
+Type: `Promise<void>`
 
 
 
