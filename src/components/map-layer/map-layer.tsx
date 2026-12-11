@@ -140,6 +140,7 @@ export class GcdsMapLayer {
 
   private loggedMessages: Set<unknown>;
   private _observer?: MutationObserver;
+  private _contentGeneration?: number;
   private _mql?: MediaQueryList;
   private _changeHandler?: () => void;
   private _boundCreateLayerControlHTML?: () => any;
@@ -250,6 +251,9 @@ export class GcdsMapLayer {
   }
 
   private _onRemove() {
+    // A load still in flight belongs to the layer as it was: _onAdd drops it
+    // (see stale there).
+    this._contentGeneration = (this._contentGeneration ?? 0) + 1;
     if (this._observer) {
       this._observer.disconnect();
     }
@@ -443,6 +447,14 @@ export class GcdsMapLayer {
   }
 
   private _onAdd() {
+    // The layer can be removed and added again while its content loads, e.g.
+    // by a projection change, which re-attaches every layer. The first load
+    // must then stop, or both would graft the layer's document.
+    const generation = this._contentGeneration;
+    const STALE = 'stale layer content';
+    const stale = () => {
+      if (generation !== this._contentGeneration) throw new Error(STALE);
+    };
     new Promise<void>((resolve, reject) => {
       this.el.addEventListener(
         'changestyle',
@@ -486,7 +498,8 @@ export class GcdsMapLayer {
             return content;
           })
           .then((content) => {
-            this._copyRemoteContentToShadowRoot(content.querySelector('mapml-'), (content as any)._sourceUrl);            this._copyRemoteContentToShadowRoot(content.querySelector('mapml-'));
+            stale();
+            this._copyRemoteContentToShadowRoot(content.querySelector('mapml-'), (content as any)._sourceUrl);
             let elements = this.el.shadowRoot.querySelectorAll('*');
             let elementsReady = [];
             for (let i = 0; i < elements.length; i++) {
@@ -500,6 +513,7 @@ export class GcdsMapLayer {
             return Promise.allSettled(elementsReady);
           })
           .then(() => {
+            stale();
             // may throw:
             this._selectAlternateOrChangeProjection();
           })
@@ -543,6 +557,7 @@ export class GcdsMapLayer {
         }
         Promise.allSettled(elementsReady)
           .then(() => {
+            stale();
             // may throw:
             this._selectAlternateOrChangeProjection();
           })
@@ -590,6 +605,7 @@ export class GcdsMapLayer {
           });
       }
     }).catch((e) => {
+      if (e.message === STALE) return;
       if (e.message === 'changeprojection') {
         if (e.cause.href) {
           console.log('Changing layer src to: ' + e.cause.href);
