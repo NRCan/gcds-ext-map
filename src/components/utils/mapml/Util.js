@@ -1394,22 +1394,20 @@ export const Util = {
           let pointConv = proj4.transform(
             source,
             dest,
-            el
-              .querySelector('map-coordinates')
-              .innerHTML.split(/[<>\ ]/g)
-              .map(Number)
+            Util._breakArray(
+              el.querySelector('map-coordinates').innerHTML.split(/[<>\s]/g)
+            )[0]
           );
           j.coordinates = [pointConv.x, pointConv.y];
         } else {
-          j.coordinates = el
-            .querySelector('map-coordinates')
-            .innerHTML.split(/[<>\ ]/g)
-            .map(Number);
+          j.coordinates = Util._breakArray(
+            el.querySelector('map-coordinates').innerHTML.split(/[<>\s]/g)
+          )[0];
         }
         break;
       case 'MAP-LINESTRING':
         j.type = 'LineString';
-        coord = el.querySelector('map-coordinates').innerHTML.split(/[<>\ ]/g);
+        coord = el.querySelector('map-coordinates').innerHTML.split(/[<>\s]/g);
         coord = Util._breakArray(coord);
         if (transform) {
           coord = Util._pcrsToGcrs(coord, source, dest);
@@ -1421,7 +1419,7 @@ export const Util = {
         j.coordinates = [];
         let x = 0;
         el.querySelectorAll('map-coordinates').forEach((coord) => {
-          coord = coord.innerHTML.split(/[<>\ ]/g);
+          coord = coord.innerHTML.split(/[<>\s]/g);
           coord = Util._breakArray(coord);
           if (transform) {
             coord = Util._pcrsToGcrs(coord, source, dest);
@@ -1433,7 +1431,7 @@ export const Util = {
       case 'MAP-MULTIPOINT':
         j.type = 'MultiPoint';
         coord = Util._breakArray(
-          el.querySelector('map-coordinates').innerHTML.split(/[<>\ ]/g)
+          el.querySelector('map-coordinates').innerHTML.split(/[<>\s]/g)
         );
         if (transform) {
           coord = Util._pcrsToGcrs(coord, source, dest);
@@ -1445,7 +1443,7 @@ export const Util = {
         j.coordinates = [];
         let i = 0;
         el.querySelectorAll('map-coordinates').forEach((coord) => {
-          coord = coord.innerHTML.split(/[<>\ ]/g);
+          coord = coord.innerHTML.split(/[<>\s]/g);
           coord = Util._breakArray(coord);
           if (transform) {
             coord = Util._pcrsToGcrs(coord, source, dest);
@@ -1462,7 +1460,7 @@ export const Util = {
           let y = 0;
           j.coordinates.push([]);
           poly.querySelectorAll('map-coordinates').forEach((coord) => {
-            coord = coord.innerHTML.split(/[<>\ ]/g);
+            coord = coord.innerHTML.split(/[<>\s]/g);
             coord = Util._breakArray(coord);
             if (transform) {
               coord = Util._pcrsToGcrs(coord, source, dest);
