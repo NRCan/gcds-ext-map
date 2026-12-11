@@ -42,6 +42,7 @@ export var LayerControl = Control.Layers.extend({
   },
   onAdd: function () {
     this._initLayout();
+    this._layersLink.title = this.options.mapEl.locale.btnLayers;
     this._container.dataset.testid = 'layer-control';
     // Adding event on layer control button
     DomEvent.on(

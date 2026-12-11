@@ -502,7 +502,8 @@ export class GcdsExtMap {
         try {
           const options = JSON.parse(mapOptions.textContent);
           if (options.locale) {
-            this.locale = options.locale;
+            // a message the page's locale lacks keeps its English one
+            this.locale = Object.assign({}, locale, options.locale);
             return;
           }
         } catch (e) {
@@ -547,7 +548,7 @@ export class GcdsExtMap {
     const regionLabel =
       mapCaption && mapCaption.textContent.trim()
         ? mapCaption.textContent.trim()
-        : 'Interactive map';
+        : this.locale.dfMap;
     this._container.setAttribute('role', 'region');
     this._container.setAttribute('aria-label', regionLabel);
     shadowRoot.appendChild(this._container);

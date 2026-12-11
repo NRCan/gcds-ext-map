@@ -410,6 +410,10 @@ export var MapLayer = LayerGroup.extend({
       )[0];
 
     popup._container.setAttribute('role', 'dialog');
+    popup._closeButton?.setAttribute(
+      'aria-label',
+      map.options.mapEl.locale.btnClosePopup
+    );
     content.setAttribute('tabindex', '-1');
     // https://github.com/Maps4HTML/MapML.js/pull/467#issuecomment-844307818
     content.setAttribute('role', 'document');

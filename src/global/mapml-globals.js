@@ -35,8 +35,13 @@ export default function() {
   M.options.localeEn = JSON.parse(JSON.stringify(Options.locale));
   // if there's a locale field in mapOptions.innerHTML, it will overwrite the
   //field of the same name in M.options
-  if (mapOptions)
-    M.options = Object.assign(M.options, JSON.parse(mapOptions.innerHTML));
+  if (mapOptions) {
+    let options = JSON.parse(mapOptions.innerHTML);
+    // a message the page's locale lacks keeps its English one
+    if (options.locale)
+      options.locale = Object.assign({}, M.options.localeEn, options.locale);
+    M.options = Object.assign(M.options, options);
+  }
 
   // see https://leafletjs.com/reference-1.5.0.html#crs-l-crs-base
   // "new classes can't inherit from (CRS), and methods can't be added

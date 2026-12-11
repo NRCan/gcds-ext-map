@@ -331,7 +331,7 @@ export var createLayerControlHTML = async function () {
   this._layerItemSettingsHTML = layerItemSettings;
   this._propertiesGroupAnatomy = extentsFieldset;
   this._styles = styles;
-  extentsFieldset.setAttribute('aria-label', 'Sublayers');
+  extentsFieldset.setAttribute('aria-label', mapEl.locale.lcSublayers);
   extentsFieldset.setAttribute('hidden', '');
   let mapExtents = mapml.querySelectorAll('map-extent:not([hidden])');
   let mapExtentLayerControls = [];

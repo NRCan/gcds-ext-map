@@ -32,7 +32,7 @@ export var ReloadButton = Control.extend({
     link.title = locale.cmReload;
     link.setAttribute('type', 'button');
     link.classList.add('mapml-button');
-    link.setAttribute('aria-label', 'Reload');
+    link.setAttribute('aria-label', locale.cmReload);
 
     DomEvent.disableClickPropagation(link);
     DomEvent.on(link, 'click', DomEvent.stop);
