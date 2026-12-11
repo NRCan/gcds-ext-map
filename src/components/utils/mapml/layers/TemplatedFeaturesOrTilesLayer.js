@@ -212,8 +212,10 @@ export var TemplatedFeaturesOrTilesLayer = LayerGroup.extend({
       }),
       linkEl = this._linkEl,
       getMapML = (url) => {
+        let responseURL;
         return fetch(url, { redirect: 'follow', headers: headers })
           .then(function (response) {
+            responseURL = response.url;
             return response.text();
           })
           .then(function (text) {
@@ -232,6 +234,10 @@ export var TemplatedFeaturesOrTilesLayer = LayerGroup.extend({
             `.trim(); // excludes map-extent
             let elements = mapml.querySelectorAll(legalContentQuery);
             for (let i = 0; i < elements.length; i++) {
+              // a tile's src is relative to the response it came in
+              if (elements[i].localName === 'map-tile') {
+                elements[i]._responseURL = responseURL;
+              }
               frag.appendChild(elements[i]);
             }
             linkEl.shadowRoot.appendChild(frag);

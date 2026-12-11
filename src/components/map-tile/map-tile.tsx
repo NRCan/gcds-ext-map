@@ -136,8 +136,10 @@ export class MapTile {
 
     // Preload image
     const imgObj = new Image();
-    imgObj.src = this.src || '';
+    imgObj.src = this._resolvedSrc() || '';
 
+    (this.el as any).getBase = this.getBase.bind(this);
+    (this.el as any)._resolvedSrc = this._resolvedSrc.bind(this);
     (this.el as any)._createOrGetTileLayer =
       this._createOrGetTileLayer.bind(this);
     // calculatePosition.js repositionContent() moves a tile between runs
@@ -232,6 +234,19 @@ export class MapTile {
 
   getLayerEl() {
     return Util.getClosest(this.el, 'map-layer,layer-');
+  }
+
+  // The URL of the document this tile is in, which a relative src is resolved
+  // against: the <map-link> response it was copied from (_responseURL, set
+  // when it was), a <map-layer src> document, or the page.
+  getBase() {
+    const responseURL = (this.el as any)._responseURL;
+    if (responseURL) return responseURL;
+    const host = (this.el.getRootNode() as ShadowRoot).host as any;
+    return host?.src ? new URL(host.src, host.baseURI).href : this.el.baseURI;
+  }
+  _resolvedSrc() {
+    return this.src && new URL(this.src, this.getBase()).href;
   }
 
   private _getMetaZoomValue(): number | null {

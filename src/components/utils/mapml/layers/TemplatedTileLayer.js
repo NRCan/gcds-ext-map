@@ -168,9 +168,11 @@ export var TemplatedTileLayer = TileLayer.extend({
   _fetchTile: function (coords, tile) {
     let url = this.getTileUrl(coords);
     if (url) {
+      let responseURL;
       fetch(url, { redirect: 'follow' })
         .then(function (response) {
           if (response.status >= 200 && response.status < 300) {
+            responseURL = response.url;
             return Promise.resolve(response);
           } else {
             console.log(
@@ -187,7 +189,7 @@ export var TemplatedTileLayer = TileLayer.extend({
           return parser.parseFromString(text, 'application/xml');
         })
         .then((mapml) => {
-          this._createFeatures(mapml, coords, tile);
+          this._createFeatures(mapml, coords, tile, responseURL);
           this._mapmlTileReady(tile);
         })
         .catch((err) => {
@@ -255,7 +257,7 @@ export var TemplatedTileLayer = TileLayer.extend({
     }
   },
 
-  _createFeatures: function (markup, coords, tile) {
+  _createFeatures: function (markup, coords, tile, responseURL) {
     // TO DO: create a shadow root for the <map-link> that hosts this layer,
     // populate it with map-tile, map-link and map-style elements that are
     // fetched.
@@ -340,7 +342,8 @@ export var TemplatedTileLayer = TileLayer.extend({
         // No need to append to DOM, the browser will cache it
         // observed to be a bit faster than waiting until img is appended to DOM
         const imgObj = new Image();
-        imgObj.src = tile.getAttribute('src');
+        // relative to the tile's document
+        imgObj.src = new URL(tile.getAttribute('src'), responseURL).href;
         let img = SVG.create('image');
         img.setAttribute('href', imgObj.src);
         g.appendChild(img);
