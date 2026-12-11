@@ -1121,18 +1121,12 @@ export class GcdsExtMap {
       this
     );
     
-    // Set up zoom bounds management based on layer extents
+    // Set up zoom bounds management based on layer extents:
+    // whenLayersReady() gives the map its layers' zoom range
     const setMapMinAndMaxZoom = ((e) => {
-      this.whenLayersReady().then(() => {
-        if (e && e.layer._layerEl) {
-          this._map.setMaxZoom(this.extent.zoom.maxZoom);
-          this._map.setMinZoom(this.extent.zoom.minZoom);
-        }
-      });
+      if (e && e.layer._layerEl) this.whenLayersReady();
     }).bind(this);
     this.whenLayersReady().then(() => {
-      this._map.setMaxZoom(this.extent.zoom.maxZoom);
-      this._map.setMinZoom(this.extent.zoom.minZoom);
       this._map.on('layeradd layerremove', setMapMinAndMaxZoom, this);
     });
 
@@ -1531,7 +1525,18 @@ export class GcdsExtMap {
       }
     }
     
-    return Promise.allSettled(layersReady);
+    // The map's zoom range is its layers': set it before whoever waits for
+    // them goes on. Each whenReady() settles on its own, so a page's wait
+    // could otherwise end before the map has the range, and a zoomToExtent()
+    // or zoomTo() then went past the layers' zooms.
+    const results = await Promise.allSettled(layersReady);
+    this._setMapMinAndMaxZoom();
+    return results;
+  }
+  _setMapMinAndMaxZoom() {
+    if (!this._map) return;
+    this._map.setMaxZoom(this.extent.zoom.maxZoom);
+    this._map.setMinZoom(this.extent.zoom.minZoom);
   }
 
   /**
