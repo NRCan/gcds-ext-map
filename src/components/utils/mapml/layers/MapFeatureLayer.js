@@ -320,8 +320,7 @@ export var MapFeatureLayer = FeatureGroup.extend({
   _removeFromFeaturesList: function (feature) {
     for (let zoom in this._features)
       for (let i = 0; i < this._features[zoom].length; ++i) {
-        let feature = this._features[zoom][i];
-        if (feature._leaflet_id === feature._leaflet_id) {
+        if (this._features[zoom][i]._leaflet_id === feature._leaflet_id) {
           this._features[zoom].splice(i, 1);
           break;
         }

@@ -19,7 +19,10 @@ import { featureRenderer } from '../utils/mapml/features/featureRenderer.js';
 import { Util } from '../utils/mapml/Util.js';
 import { MAP_ELEMENT_SELECTOR } from '../utils/mapml/mapElement.js';
 import proj4 from 'proj4';
-import { calculatePosition } from '../utils/mapml/elementSupport/layers/calculatePosition.js';
+import {
+  calculatePosition,
+  repositionContent
+} from '../utils/mapml/elementSupport/layers/calculatePosition.js';
 
 declare const M: any;
 
@@ -225,6 +228,19 @@ export class MapFeature {
     // Expose properties on DOM element for MapML compatibility
     Object.defineProperty(this.el, '_featureLayer', {
       get: () => this._featureLayer,
+      // calculatePosition.js repositionContent() moves a feature between runs
+      set: (layer) => {
+        this._featureLayer = layer;
+      },
+      configurable: true,
+      enumerable: true
+    });
+
+    Object.defineProperty(this.el, '_renderedInto', {
+      get: () => this._renderedInto,
+      set: (layer) => {
+        this._renderedInto = layer;
+      },
       configurable: true,
       enumerable: true
     });
@@ -283,6 +299,7 @@ export class MapFeature {
         this._parentEl._layerRegistry.delete(this.position);
       }
     }
+    repositionContent(this._parentEl);
   }
 
   reRender(layerToRenderOn: any) {
@@ -415,6 +432,7 @@ export class MapFeature {
             this.addFeature(this._featureLayer);
           }
         }
+        repositionContent(this._parentEl);
       })
       .catch((error: any) => {
         console.log('Error waiting for parent layer to be ready:', error);

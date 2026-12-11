@@ -15,7 +15,10 @@ import { Component, Prop, Element, Method, Watch } from '@stencil/core';
 import { Util } from '../utils/mapml/Util.js';
 import { MAP_ELEMENT_SELECTOR } from '../utils/mapml/mapElement.js';
 import { mapTileLayer } from '../utils/mapml/layers/MapTileLayer.js';
-import { calculatePosition } from '../utils/mapml/elementSupport/layers/calculatePosition.js';
+import {
+  calculatePosition,
+  repositionContent
+} from '../utils/mapml/elementSupport/layers/calculatePosition.js';
 
 @Component({
   tag: 'map-tile',
@@ -137,6 +140,23 @@ export class MapTile {
 
     (this.el as any)._createOrGetTileLayer =
       this._createOrGetTileLayer.bind(this);
+    // calculatePosition.js repositionContent() moves a tile between runs
+    Object.defineProperty(this.el, '_tileLayer', {
+      get: () => this._tileLayer,
+      set: (layer) => {
+        this._tileLayer = layer;
+      },
+      configurable: true,
+      enumerable: true
+    });
+    Object.defineProperty(this.el, '_renderedInto', {
+      get: () => this._renderedInto,
+      set: (layer) => {
+        this._renderedInto = layer;
+      },
+      configurable: true,
+      enumerable: true
+    });
     this._createOrGetTileLayer();
   }
   disconnectedCallback() {
@@ -157,6 +177,7 @@ export class MapTile {
         }
       }
     }
+    repositionContent(this._parentEl);
   }
 
   // "Set once" property pattern for row, col, zoom
@@ -273,8 +294,6 @@ export class MapTile {
       } else {
         parentElement._layer?.addLayer?.(this._tileLayer);
       }
-      // Publish _tileLayer on the element for test access
-      (this.el as any)._tileLayer = this._tileLayer;
       // Add this position to the parent's _layerRegistry with layer reference and count = 1
       parentElement._layerRegistry.set(this.position, { layer: this._tileLayer, count: 1 });
     } else {
@@ -287,10 +306,9 @@ export class MapTile {
       }
       if (this._tileLayer) {
         this._tileLayer.addMapTile(this.el);
-        // Publish _tileLayer on the element for test access
-        (this.el as any)._tileLayer = this._tileLayer;
       }
     }
+    repositionContent(parentElement);
   }
 
   private _calculateExtent() {

@@ -18,7 +18,10 @@ import { Util } from '../utils/mapml/Util.js';
 import { MAP_ELEMENT_SELECTOR } from '../utils/mapml/mapElement.js';
 import { mapExtentLayer } from '../utils/mapml/layers/MapExtentLayer.js';
 import { createLayerControlExtentHTML } from '../utils/mapml/elementSupport/extents/createLayerControlForExtent.js';
-import { calculatePosition } from '../utils/mapml/elementSupport/layers/calculatePosition.js';
+import {
+  calculatePosition,
+  repositionContent
+} from '../utils/mapml/elementSupport/layers/calculatePosition.js';
 
 declare const M: any;
 @Component({
@@ -361,6 +364,8 @@ export class GcdsMapExtent {
     this._runMutationObserver(this.el.children);
     // make sure same thing happens when children are added
     this._bindMutationObserver();
+    // the content after it moved up a place
+    repositionContent(this.parentLayer);
   }
   /*
    * Set up a function to watch additions of child elements of map-extent
@@ -580,6 +585,7 @@ export class GcdsMapExtent {
     this._boundsCalculated = false;
     delete this._extentLayer;
     if (this.parentLayer?._layer) delete this.parentLayer._layer.bounds;
+    repositionContent(this.parentLayer);
   }
   
   async _waitForTrefLinks() {
