@@ -27,7 +27,6 @@ test.describe('Multiple Extents Bounds Tests', () => {
 
     // we don't expect the _map.totalBounds to show unless the announceMovement
     // option is enabled on page load, by default it is false.
-    // update: announceMovement is now true by default, so totalBounds will show
     // the bounds expected to show include the "projection center", totalBounds,
     // 4 features, and 3 map-extents =9
     const announceMovement = await map.evaluate((map) => map._map.options.announceMovement);

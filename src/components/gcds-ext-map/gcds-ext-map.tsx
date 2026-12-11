@@ -570,7 +570,7 @@ export class GcdsExtMap {
         projection: this.projection,
         query: true,
         contextMenu: true,
-        announceMovement: true,
+        announceMovement: (window as any).M.options.announceMovement,
         featureIndex: true,
         mapEl: this.el,
         crs: (window as any).M[this.projection],
