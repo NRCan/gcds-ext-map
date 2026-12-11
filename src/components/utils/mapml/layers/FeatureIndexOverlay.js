@@ -223,7 +223,12 @@ export var FeatureIndexOverlay = Layer.extend({
         if (layer._popup) {
           this._map.closePopup();
           layer.openPopup();
-        } else layer.options.group.focus();
+        } else {
+          // a feature without a popup (a linked one) is focused: the open
+          // popup, another feature's, closes
+          this._map.closePopup();
+          layer.options.group.focus();
+        }
       }
     } else if (key === 56) {
       this._newContent(body, -1);
