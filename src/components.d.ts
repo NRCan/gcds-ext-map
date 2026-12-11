@@ -45,10 +45,6 @@ export namespace Components {
         "zoom"?: number;
     }
     interface MapA {
-        "href"?: string;
-        "inplace"?: boolean;
-        "target"?: string;
-        "type"?: string;
     }
     interface MapCaption {
     }
@@ -302,10 +298,6 @@ declare namespace LocalJSX {
         "zoom"?: number;
     }
     interface MapA {
-        "href"?: string;
-        "inplace"?: boolean;
-        "target"?: string;
-        "type"?: string;
     }
     interface MapCaption {
     }
@@ -409,12 +401,6 @@ declare namespace LocalJSX {
         "_featureindex": string;
         "locale": string;
     }
-    interface MapAAttributes {
-        "href": string;
-        "target": string;
-        "type": string;
-        "inplace": boolean;
-    }
     interface MapExtentAttributes {
         "checked": boolean;
         "_label": string;
@@ -482,7 +468,7 @@ declare namespace LocalJSX {
 
     interface IntrinsicElements {
         "gcds-ext-map": Omit<GcdsExtMap, keyof GcdsExtMapAttributes> & { [K in keyof GcdsExtMap & keyof GcdsExtMapAttributes]?: GcdsExtMap[K] } & { [K in keyof GcdsExtMap & keyof GcdsExtMapAttributes as `attr:${K}`]?: GcdsExtMapAttributes[K] } & { [K in keyof GcdsExtMap & keyof GcdsExtMapAttributes as `prop:${K}`]?: GcdsExtMap[K] };
-        "map-a": Omit<MapA, keyof MapAAttributes> & { [K in keyof MapA & keyof MapAAttributes]?: MapA[K] } & { [K in keyof MapA & keyof MapAAttributes as `attr:${K}`]?: MapAAttributes[K] } & { [K in keyof MapA & keyof MapAAttributes as `prop:${K}`]?: MapA[K] };
+        "map-a": MapA;
         "map-caption": MapCaption;
         "map-extent": Omit<MapExtent, keyof MapExtentAttributes> & { [K in keyof MapExtent & keyof MapExtentAttributes]?: MapExtent[K] } & { [K in keyof MapExtent & keyof MapExtentAttributes as `attr:${K}`]?: MapExtentAttributes[K] } & { [K in keyof MapExtent & keyof MapExtentAttributes as `prop:${K}`]?: MapExtent[K] } & OneOf<"units", MapExtent["units"], MapExtentAttributes["units"]>;
         "map-feature": Omit<MapFeature, keyof MapFeatureAttributes> & { [K in keyof MapFeature & keyof MapFeatureAttributes]?: MapFeature[K] } & { [K in keyof MapFeature & keyof MapFeatureAttributes as `attr:${K}`]?: MapFeatureAttributes[K] } & { [K in keyof MapFeature & keyof MapFeatureAttributes as `prop:${K}`]?: MapFeature[K] };

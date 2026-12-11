@@ -11,7 +11,7 @@
  * See the NOTICE file in the root of this distribution for the full notice,
  * which must be retained in all copies and derivative works.
  */
-import { Component, Element, Prop } from '@stencil/core';
+import { Component, Element } from '@stencil/core';
 
 @Component({
   tag: 'map-a',
@@ -20,9 +20,6 @@ import { Component, Element, Prop } from '@stencil/core';
 export class MapA {
   @Element() el: HTMLElement;
 
-  @Prop({ reflect: true }) href?: string;
-  @Prop({ reflect: true }) target?: string;
-  @Prop({ reflect: true }) type?: string;
-  @Prop({ reflect: true }) inplace?: boolean;
-
+  // href, target, type and inplace are attribute-backed accessors defined on
+  // the element class in src/global/mapml-globals.js, as MapML.js's map-a.js
 }

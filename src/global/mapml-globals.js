@@ -931,4 +931,38 @@ export default function() {
     return t.projection;
   }
 })(window, document);
+
+  // <map-a>'s href, target, type and inplace properties read and write its
+  // attributes, as MapML.js's map-a.js does: "" when absent, and set at once.
+  // Stencil @Props would give undefined and reflect only on the next render,
+  // and an element not yet connected (whose component isn't loaded) would
+  // have none, so they are defined on the element class itself.
+  customElements.whenDefined('map-a').then((MapAElement) => {
+    const stringAttribute = (name) => ({
+      get() {
+        return this.hasAttribute(name) ? this.getAttribute(name) : '';
+      },
+      set(value) {
+        this.setAttribute(name, value);
+      },
+      configurable: true,
+      enumerable: true
+    });
+    Object.defineProperties(MapAElement.prototype, {
+      href: stringAttribute('href'),
+      target: stringAttribute('target'),
+      type: stringAttribute('type'),
+      inplace: {
+        get() {
+          return this.hasAttribute('inplace');
+        },
+        set(value) {
+          if (value) this.setAttribute('inplace', '');
+          else this.removeAttribute('inplace');
+        },
+        configurable: true,
+        enumerable: true
+      }
+    });
+  });
 }
