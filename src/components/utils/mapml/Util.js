@@ -785,9 +785,10 @@ export const Util = {
     try {
       // try to process text as a link
       new URL(text);
-      // get the content type of the link
+      // get the content type of the link; its parameters (e.g. charset)
+      // follow the media type
       const response = await fetch(text);
-      const contentType = response.headers.get('Content-Type');
+      const contentType = response.headers.get('Content-Type') || '';
       // get the file extension by removing any query strings that may exist
       let ext = response.url
         .split('?')[0]
@@ -796,8 +797,8 @@ export const Util = {
         .pop()
         .toLowerCase();
       if (
-        contentType === 'application/json' ||
-        contentType === 'application/geo+json' ||
+        contentType.startsWith('application/json') ||
+        contentType.startsWith('application/geo+json') ||
         ext === 'geojson' ||
         ext === 'json'
       ) {
