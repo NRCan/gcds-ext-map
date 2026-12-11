@@ -91,18 +91,26 @@ export var MapFeatureLayer = FeatureGroup.extend({
       return;
     }
 
-    if (this._context === 'query' || this._context === 'static') {
-      // Query and static contexts create their own container
+    if (
+      this._context === 'query' ||
+      this._context === 'static' ||
+      this._context === 'templated'
+    ) {
+      // Each run of features creates its own container, so its zIndex (its
+      // DOM position, calculatePosition.js) orders it among its parent's
+      // other runs. A templated run's pane is its <map-link>'s container.
       this._container = DomUtil.create(
         'div',
         'leaflet-layer',
         this.options.pane
       );
       DomUtil.addClass(this._container, 'leaflet-pane mapml-vector-container');
-    } else {
-      // Templated context uses provided container directly
-      this._container = this.options.pane;
-      DomUtil.addClass(this._container, 'leaflet-pane mapml-vector-container');
+      if (this._context === 'templated') {
+        DomUtil.addClass(
+          this.options.pane,
+          'leaflet-pane mapml-vector-container'
+        );
+      }
     }
     if (this.options.zIndex) {
       this._container.style.zIndex = this.options.zIndex;
@@ -248,7 +256,7 @@ export var MapFeatureLayer = FeatureGroup.extend({
       delete this._queryFeatures;
       DomUtil.remove(this._container);
     }
-    if (this._context === 'static') {
+    if (this._context === 'static' || this._context === 'templated') {
       DomUtil.remove(this._container);
     }
     FeatureGroup.prototype.onRemove.call(this, map);
