@@ -280,8 +280,14 @@ export class MapFeature {
     delete this._renderedInto;
     if (this._featureLayer) {
       this.removeFeature(this._featureLayer);
-      // If this was the last feature in the layer, clean up the layer
-      if (this._featureLayer.getLayers().length === 0) {
+      // If this was the last feature in the layer, clean up the layer; but
+      // not a query's, which QueryHandler owns: paging replaces the result
+      // shown in it, and showPaginationFeature (async here, as it waits for
+      // the next result to be ready) goes on drawing into it
+      if (
+        this._featureLayer.getLayers().length === 0 &&
+        !this._featureLayer.options.query
+      ) {
         if (this._featureLayer.options.renderer) {
           // manually remove the shared renderer
           this._featureLayer.options.renderer.remove();
