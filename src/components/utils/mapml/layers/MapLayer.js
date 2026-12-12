@@ -17,6 +17,7 @@ import {
   DomUtil,
   DomEvent,
   bounds,
+  point,
   latLng,
   latLngBounds
 } from 'leaflet';
@@ -649,6 +650,21 @@ export var MapLayer = LayerGroup.extend({
           latLng(bR.horizontal, bR.vertical)
         ).getCenter(true);
 
+      // where the feature's zoomTo() goes now: a <map-link rel=features>
+      // response is fetched again, replacing the feature, each time the map
+      // moves under the popup
+      let pcrs = featureEl.extent,
+        zoomToCenter = map.options.crs.unproject(
+          bounds(
+            point(pcrs.topLeft.pcrs.horizontal, pcrs.topLeft.pcrs.vertical),
+            point(
+              pcrs.bottomRight.pcrs.horizontal,
+              pcrs.bottomRight.pcrs.vertical
+            )
+          ).getCenter(true)
+        ),
+        zoomToZoom = featureEl.getZoomToZoom();
+
       // construct zoom link
       let zoomLink = document.createElement('a');
       zoomLink.href = `#${featureEl.getZoomToZoom()},${center.lng},${
@@ -661,7 +677,7 @@ export var MapLayer = LayerGroup.extend({
       zoomLink.onclick = zoomLink.onkeydown = function (e) {
         if (!(e instanceof MouseEvent) && e.keyCode !== 13) return;
         e.preventDefault();
-        featureEl.zoomTo();
+        map.setView(zoomToCenter, zoomToZoom, { animate: false });
         map.closePopup();
         map.getContainer().focus();
       };

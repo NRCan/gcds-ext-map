@@ -186,6 +186,21 @@ export var TemplatedFeaturesOrTilesLayer = LayerGroup.extend({
     var url = getUrl(steppedZoom, scaleBounds);
     this._url = url;
 
+    // A feature's popup stays open while the response it is from is
+    // replaced (Leaflet closes the popup of a layer it removes). The popup is
+    // bound to the feature's group, or a path of it, and its _source is the
+    // path.
+    let popup = this._map._popup,
+      source = popup?.isOpen() ? popup._source : null,
+      featureEl = source?._featureEl ?? source?._groupLayer?._featureEl;
+    if (featureEl?._parentEl === this._linkEl) {
+      for (let layer of [source, source._groupLayer]) {
+        if (layer?._popup === popup) {
+          layer.off('remove', layer.closePopup, layer);
+        }
+      }
+    }
+
     // do cleaning up for new request
     this.clearLayers();
     // shadow may has not yet attached to <map-extent> for the first-time rendering

@@ -15,7 +15,6 @@
 
 import { bounds, latLngBounds, point, latLng } from 'leaflet';
 
-import proj4 from 'proj4';
 
 export const Util = {
   /**
@@ -1375,8 +1374,9 @@ export const Util = {
 
   // Converts a geometry element (el) to geojson, helper function
   //    for mapml2geojson, NOTE - el can not be a map-geometrycollection
-  // _geometry2geojson: (child of <map-geometry>), Proj4, Proj4, Bool -> geojson
-  _geometry2geojson: function (el, source, dest, transform) {
+  //    toGcrs converts each coordinate pair, or is null to keep them as written
+  // _geometry2geojson: (child of <map-geometry>), Function|null -> geojson
+  _geometry2geojson: function (el, toGcrs) {
     // remove map-a, map-span elements if the geometry is wrapped in them
     while (
       el.nodeName.toUpperCase() === 'MAP-SPAN' ||
@@ -1391,27 +1391,19 @@ export const Util = {
     switch (elem.toUpperCase()) {
       case 'MAP-POINT':
         j.type = 'Point';
-        if (transform) {
-          let pointConv = proj4.transform(
-            source,
-            dest,
-            Util._breakArray(
-              el.querySelector('map-coordinates').innerHTML.split(/[<>\s]/g)
-            )[0]
-          );
-          j.coordinates = [pointConv.x, pointConv.y];
-        } else {
-          j.coordinates = Util._breakArray(
-            el.querySelector('map-coordinates').innerHTML.split(/[<>\s]/g)
-          )[0];
+        j.coordinates = Util._breakArray(
+          el.querySelector('map-coordinates').innerHTML.split(/[<>\s]/g)
+        )[0];
+        if (toGcrs) {
+          j.coordinates = toGcrs(j.coordinates);
         }
         break;
       case 'MAP-LINESTRING':
         j.type = 'LineString';
         coord = el.querySelector('map-coordinates').innerHTML.split(/[<>\s]/g);
         coord = Util._breakArray(coord);
-        if (transform) {
-          coord = Util._pcrsToGcrs(coord, source, dest);
+        if (toGcrs) {
+          coord = coord.map(toGcrs);
         }
         j.coordinates = coord;
         break;
@@ -1422,8 +1414,8 @@ export const Util = {
         el.querySelectorAll('map-coordinates').forEach((coord) => {
           coord = coord.innerHTML.split(/[<>\s]/g);
           coord = Util._breakArray(coord);
-          if (transform) {
-            coord = Util._pcrsToGcrs(coord, source, dest);
+          if (toGcrs) {
+            coord = coord.map(toGcrs);
           }
           j.coordinates[x] = coord;
           x++;
@@ -1434,8 +1426,8 @@ export const Util = {
         coord = Util._breakArray(
           el.querySelector('map-coordinates').innerHTML.split(/[<>\s]/g)
         );
-        if (transform) {
-          coord = Util._pcrsToGcrs(coord, source, dest);
+        if (toGcrs) {
+          coord = coord.map(toGcrs);
         }
         j.coordinates = coord;
         break;
@@ -1446,8 +1438,8 @@ export const Util = {
         el.querySelectorAll('map-coordinates').forEach((coord) => {
           coord = coord.innerHTML.split(/[<>\s]/g);
           coord = Util._breakArray(coord);
-          if (transform) {
-            coord = Util._pcrsToGcrs(coord, source, dest);
+          if (toGcrs) {
+            coord = coord.map(toGcrs);
           }
           j.coordinates[i] = coord;
           i++;
@@ -1463,8 +1455,8 @@ export const Util = {
           poly.querySelectorAll('map-coordinates').forEach((coord) => {
             coord = coord.innerHTML.split(/[<>\s]/g);
             coord = Util._breakArray(coord);
-            if (transform) {
-              coord = Util._pcrsToGcrs(coord, source, dest);
+            if (toGcrs) {
+              coord = coord.map(toGcrs);
             }
             j.coordinates[p].push([]);
             j.coordinates[p][y] = coord;
@@ -1477,15 +1469,25 @@ export const Util = {
     return j;
   },
 
-  // _pcrsToGcrs: arrof([x,y]) Proj4, Proj4 -> arrof[x,y]
-  _pcrsToGcrs: function (arr, source, dest) {
-    let newArr = [];
-    for (let i = 0; i < arr.length; i++) {
-      let conv = proj4.transform(source, dest, arr[i]);
-      conv = [conv.x, conv.y];
-      newArr.push(conv);
-    }
-    return newArr;
+  // A function converting a feature's coordinates from its cs (at its native
+  //    zoom, for tcrs and tilematrix) to gcrs, helper function for
+  //    mapml2geojson; null for a gcrs feature, whose coordinates are gcrs
+  // _toGcrsFunction: <map-feature>, Leaflet map -> Function|null
+  _toGcrsFunction: function (feature, map) {
+    let cs = (
+      feature.querySelector('map-geometry')?.getAttribute('cs') ||
+      feature._getFallbackCS()
+    ).toUpperCase();
+    if (cs === 'GCRS') return null;
+    let zoom = feature.zoom,
+      projection = map.options.projection,
+      crs = map.options.crs;
+    return ([x, y]) => {
+      let ll = crs.unproject(
+        Util.pointToPCRSPoint(point(x, y), zoom, projection, cs)
+      );
+      return [ll.lng, ll.lat];
+    };
   },
 
   // Takes an <map-layer> element and returns a geojson feature collection object
@@ -1506,19 +1508,7 @@ export const Util = {
     json.title = element.getAttribute('label');
     json.features = [];
 
-    // Transforming Coordinates to gcrs if transformation = true and coordinate is not (EPSG:3857 or EPSG:4326)
-    let source = null;
-    let dest = null;
-    if (options.transform) {
-      source = new proj4.Proj(element.parentElement._map.options.crs.code);
-      dest = new proj4.Proj('EPSG:4326');
-      if (
-        element.parentElement._map.options.crs.code === 'EPSG:3857' ||
-        element.parentElement._map.options.crs.code === 'EPSG:4326'
-      ) {
-        options.transform = false;
-      }
-    }
+    let map = element.parentElement._map;
 
     // Setting all meta settings, if any
     let metas = element.querySelectorAll('map-meta');
@@ -1592,14 +1582,12 @@ export const Util = {
         geom = geom.firstElementChild;
       }
 
-      // Adding Geometry
+      // Adding Geometry, its coordinates transformed from the feature's cs
+      let toGcrs = options.transform
+        ? Util._toGcrsFunction(feature, map)
+        : null;
       if (geom.nodeName.toUpperCase() !== 'MAP-GEOMETRYCOLLECTION') {
-        json.features[num].geometry = Util._geometry2geojson(
-          geom,
-          source,
-          dest,
-          options.transform
-        );
+        json.features[num].geometry = Util._geometry2geojson(geom, toGcrs);
       } else {
         json.features[num].geometry.type = 'GeometryCollection';
         json.features[num].geometry.geometries = [];
@@ -1613,12 +1601,7 @@ export const Util = {
             if (cn === 'MAP-SPAN' || cn === 'MAP-A') {
               collectGeometries(child);
             } else {
-              let geojson = Util._geometry2geojson(
-                child,
-                source,
-                dest,
-                options.transform
-              );
+              let geojson = Util._geometry2geojson(child, toGcrs);
               json.features[num].geometry.geometries.push(geojson);
             }
           });
@@ -1628,7 +1611,7 @@ export const Util = {
           if (n === 'MAP-SPAN' || n === 'MAP-A') {
             collectGeometries(g);
           } else {
-            g = Util._geometry2geojson(g, source, dest, options.transform);
+            g = Util._geometry2geojson(g, toGcrs);
             json.features[num].geometry.geometries.push(g);
           }
         });

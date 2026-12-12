@@ -18,7 +18,6 @@ import { MapFeatureLayer } from '../utils/mapml/layers/MapFeatureLayer.js';
 import { featureRenderer } from '../utils/mapml/features/featureRenderer.js';
 import { Util } from '../utils/mapml/Util.js';
 import { MAP_ELEMENT_SELECTOR } from '../utils/mapml/mapElement.js';
-import proj4 from 'proj4';
 import {
   calculatePosition,
   repositionContent
@@ -193,8 +192,14 @@ export class MapFeature {
     (this.el as any).addFeature = this.addFeature.bind(this);
     (this.el as any).removeFeature = this.removeFeature.bind(this);
     (this.el as any).reRender = this.reRender.bind(this);
+    (this.el as any)._getFallbackCS = this._getFallbackCS.bind(this);
     (this.el as any)._createOrGetFeatureLayer =
       this._createOrGetFeatureLayer.bind(this);
+
+    Object.defineProperty(this.el, '_parentEl', {
+      get: () => this._parentEl,
+      configurable: true
+    });
 
     Object.defineProperty(this.el, 'zoom', {
         get: () => this.zoomValue,
@@ -664,19 +669,11 @@ export class MapFeature {
       };
     }
 
-    let source = null,
-      dest = null,
-      map = this.getMapEl()._map;
-    if (options.transform) {
-      source = new proj4.Proj(map.options.crs.code);
-      dest = new proj4.Proj('EPSG:4326');
-      if (
-        map.options.crs.code === 'EPSG:3857' ||
-        map.options.crs.code === 'EPSG:4326'
-      ) {
-        options.transform = false;
-      }
-    }
+    // transform to gcrs from the feature's cs if options.transform = true
+    // (default)
+    let toGcrs = options.transform
+      ? Util._toGcrsFunction(this.el, this.getMapEl()._map)
+      : null;
 
     let collection = this.el.querySelector('map-geometry')?.querySelector(
         'map-geometrycollection'
@@ -690,18 +687,11 @@ export class MapFeature {
       json.geometry.geometries = [];
       if (shapes) {
         for (let shape of Array.from(shapes)) {
-          json.geometry.geometries.push(
-            Util._geometry2geojson(shape, source, dest, options.transform)
-          );
+          json.geometry.geometries.push(Util._geometry2geojson(shape, toGcrs));
         }
       }
     } else if (shapes && shapes.length > 0) {
-      json.geometry = Util._geometry2geojson(
-        shapes[0],
-        source,
-        dest,
-        options.transform
-      );
+      json.geometry = Util._geometry2geojson(shapes[0], toGcrs);
     }
     return json;
   }
