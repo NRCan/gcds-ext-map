@@ -648,8 +648,11 @@ export class GcdsMapExtent {
 
     // bounds should be able to be calculated unconditionally, not depend on map-extent.checked
     for (let j = 0; j < templates.length; j++) {
-      const templateZoomBounds = (templates[j] as any).getZoomBounds(),
-        templateBounds = (templates[j] as any).getBounds();
+      const templateBounds = (templates[j] as any).getBounds();
+      // A link without template variables (a tref naming variables no
+      // <map-input> gives) has no extent, and adds nothing to the extent's.
+      if (!templateBounds) continue;
+      const templateZoomBounds = (templates[j] as any).getZoomBounds();
       let zoomMax =
           zoomBounds && zoomBounds.hasOwnProperty('maxZoom')
             ? zoomBounds.maxZoom
