@@ -156,6 +156,8 @@ export class GcdsExtMap {
   private _crosshair: any;
   private _boundDropHandler: (event: DragEvent) => void;
   private _boundDragoverHandler: (event: DragEvent) => void;
+  private _boundKeydownHandler: (event: KeyboardEvent) => void;
+  private _boundFullscreenChangeHandler: () => void;
 
 
   // see comments below regarding attributeChangedCallback vs. getter/setter
@@ -1135,6 +1137,16 @@ export class GcdsExtMap {
     if (this._boundDragoverHandler) {
       this.el.removeEventListener('dragover', this._boundDragoverHandler, false);
     }
+    // (a viewer connected again sets them up again)
+    if (this._boundKeydownHandler) {
+      this.el.removeEventListener('keydown', this._boundKeydownHandler);
+    }
+    if (this._boundFullscreenChangeHandler) {
+      this.el.removeEventListener(
+        'fullscreenchange',
+        this._boundFullscreenChangeHandler
+      );
+    }
   }
   _setUpEvents() {
     // Store bound handlers for cleanup
@@ -1210,8 +1222,19 @@ export class GcdsExtMap {
       this._map.on('layeradd layerremove', setMapMinAndMaxZoom, this);
     });
 
+    // As MapML.js: the context menu's fullscreen item says what it will do.
+    this._boundFullscreenChangeHandler = () => {
+      this._map?.contextMenu?.setViewFullScreenInnerHTML(
+        this.el.matches(':fullscreen') ? 'exit' : 'view'
+      );
+    };
+    this.el.addEventListener(
+      'fullscreenchange',
+      this._boundFullscreenChangeHandler
+    );
+
     // Handle Ctrl+V paste for layers, links and geojson
-    this.el.addEventListener('keydown', (e: KeyboardEvent) => {
+    this._boundKeydownHandler = (e: KeyboardEvent) => {
       // As MapML.js: while the map itself has focus, Ctrl+R reloads the map
       // (not the page), and Alt+Right / Alt+Left go forward and back.
       if ((this.el.getRootNode() as any).activeElement === this.el) {
@@ -1238,7 +1261,8 @@ export class GcdsExtMap {
         e.preventDefault();
         this._map.fire('keypress', { originalEvent: e });
       }
-    });
+    };
+    this.el.addEventListener('keydown', this._boundKeydownHandler);
   }
 
   _dropHandler(event: DragEvent) {
