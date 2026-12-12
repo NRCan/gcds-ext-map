@@ -256,6 +256,19 @@ the browser)' */
   color: revert;
 }
 
+.mapml-layer-item-legend-link {
+  display: inline-block;
+  margin-block-start: .25rem;
+}
+
+.mapml-layer-item-legend-image {
+  display: block;
+  max-width: min(100%, 16rem);
+  height: auto;
+  border: 1px solid #e3e3e3;
+  border-radius: 2px;
+}
+
 .leaflet-top .leaflet-control {
   margin-block-start: var(--gcds-spacing-50, 0.25rem);
 }
