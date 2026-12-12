@@ -1161,6 +1161,20 @@ export class GcdsExtMap {
 
     // Handle Ctrl+V paste for layers, links and geojson
     this.el.addEventListener('keydown', (e: KeyboardEvent) => {
+      // As MapML.js: while the map itself has focus, Ctrl+R reloads the map
+      // (not the page), and Alt+Right / Alt+Left go forward and back.
+      if ((this.el.getRootNode() as any).activeElement === this.el) {
+        if (e.ctrlKey && e.keyCode === 82) {
+          e.preventDefault();
+          this.reload();
+        } else if (e.altKey && e.keyCode === 39) {
+          e.preventDefault();
+          this.forward();
+        } else if (e.altKey && e.keyCode === 37) {
+          e.preventDefault();
+          this.back();
+        }
+      }
       if (e.keyCode === 86 && e.ctrlKey) {
         navigator.clipboard.readText().then((layer) => {
           Util._pasteLayer(this.el, layer);
