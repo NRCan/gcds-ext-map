@@ -17,7 +17,6 @@
 | `rel`        | `rel`        |             | `string`  | `undefined` |
 | `tms`        | `tms`        |             | `boolean` | `undefined` |
 | `tref`       | `tref`       |             | `string`  | `undefined` |
-| `type`       | `type`       |             | `string`  | `undefined` |
 
 
 ## Methods

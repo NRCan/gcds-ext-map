@@ -102,7 +102,6 @@ export namespace Components {
         "rel"?: string;
         "tms"?: boolean;
         "tref"?: string;
-        "type"?: string;
         "whenReady": () => Promise<void>;
     }
     interface MapMeta {
@@ -323,7 +322,6 @@ declare namespace LocalJSX {
         "rel"?: string;
         "tms"?: boolean;
         "tref"?: string;
-        "type"?: string;
     }
     interface MapMeta {
     }
@@ -393,7 +391,6 @@ declare namespace LocalJSX {
         "hidden": boolean;
     }
     interface MapLinkAttributes {
-        "type": string;
         "rel": string;
         "href": string;
         "hreflang": string;

@@ -1024,6 +1024,30 @@ export default function() {
     });
   });
 
+  // <map-link>'s type property, as MapML.js's map-link.js: the type
+  // attribute, else image/*; set, it sets the attribute to text/mapml, an
+  // image/ type or application/pmtiles (MapML.js's test of the last never
+  // matches, by a slip in its parentheses). On the element class, as
+  // <map-a>'s above, so that an unconnected link has it.
+  customElements.whenDefined('map-link').then((MapLinkElement) => {
+    Object.defineProperty(MapLinkElement.prototype, 'type', {
+      get() {
+        return this.getAttribute('type') || 'image/*';
+      },
+      set(val) {
+        if (
+          val === 'text/mapml' ||
+          val.startsWith('image/') ||
+          val === 'application/pmtiles'
+        ) {
+          this.setAttribute('type', val);
+        }
+      },
+      configurable: true,
+      enumerable: true
+    });
+  });
+
   // A viewer's defineCustomProjection, as in MapML.js's mapml-viewer.js. It
   // is on the element class so that a viewer has it once its element is
   // defined: its component, which is lazily loaded, only exposes its API once

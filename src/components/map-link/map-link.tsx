@@ -35,10 +35,11 @@ declare const M: any;
 export class MapLink {
   @Element() el: HTMLElement;
   
-  // Core attributes - using getters/setters pattern from MapML
-  @Prop({ reflect: true }) type?: string;
-  
-  // Getter that provides default value without reflecting it to the DOM attribute
+  // type is defined on the element class in mapml-globals.js (as MapML.js:
+  // the type attribute, else image/*), so an unconnected link has it too.
+  get type(): string {
+    return this.el.getAttribute('type');
+  }
   get typeValue(): string {
     return this.type || 'image/*';
   }
@@ -75,13 +76,6 @@ export class MapLink {
   zoomInput: any;
   zIndex: number;
   link: any;
-
-  @Watch('type')
-  typeChanged(newValue: string, oldValue: string) {
-    if (oldValue !== newValue) {
-      // Handle side effects if needed
-    }
-  }
 
   @Watch('rel')
   relChanged(newValue: string, oldValue: string) {
