@@ -174,7 +174,29 @@ export var FeatureRenderer = SVG.extend({
         }
       }
     }
-    c.appendChild(layer.group);
+    // Draw in DOM order. A lazily loaded <map-feature> may render after the
+    // ones that follow it, so its group goes before the first of theirs
+    // drawn here (features rendering in order are simply appended).
+    if (layer.group.parentNode !== c) {
+      const featureEl = layer._groupLayer && layer._groupLayer._featureEl;
+      const last = c.lastElementChild && c.lastElementChild._mapmlFeature;
+      let before = null;
+      if (
+        featureEl &&
+        last &&
+        featureEl.compareDocumentPosition(last) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ) {
+        for (let s = featureEl.nextElementSibling; s; s = s.nextElementSibling) {
+          if (s._groupEl && s._groupEl.parentNode === c) {
+            before = s._groupEl;
+            break;
+          }
+        }
+      }
+      layer.group._mapmlFeature = featureEl;
+      c.insertBefore(layer.group, before);
+    }
   },
 
   /**
