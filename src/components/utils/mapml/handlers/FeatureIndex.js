@@ -13,6 +13,19 @@
  */
 import { Handler } from 'leaflet';
 import { Util } from '../Util.js';
+// Stops nearer the map's centre first; stops as near, in the order they're
+// drawn (features are drawn in DOM order). MapML.js indexes features in DOM
+// order, as its elements render synchronously, and keeps ties in the order
+// indexed; gcds-ext-map's lazily loaded elements are indexed in the order
+// they happen to render.
+function byDistance(a, b) {
+  if (a.dist !== b.dist) return a.dist - b.dist;
+  const position = a.path.compareDocumentPosition(b.path);
+  if (position & Node.DOCUMENT_POSITION_FOLLOWING) return -1;
+  if (position & Node.DOCUMENT_POSITION_PRECEDING) return 1;
+  return 0;
+}
+
 export var FeatureIndex = Handler.extend({
   initialize: function (map) {
     Handler.prototype.initialize.call(this, map);
@@ -60,7 +73,7 @@ export var FeatureIndex = Handler.extend({
     // TODO: this insertion loop has potential to be improved slightly
     for (
       let i = index.length - 1;
-      i > 0 && index[i].dist < index[i - 1].dist;
+      i > 0 && byDistance(index[i], index[i - 1]) < 0;
       i--
     ) {
       let tmp = index[i];
@@ -111,7 +124,7 @@ export var FeatureIndex = Handler.extend({
       let bc = b.center;
       a.dist = Math.sqrt(Math.pow(ac.x - mc.x, 2) + Math.pow(ac.y - mc.y, 2));
       b.dist = Math.sqrt(Math.pow(bc.x - mc.x, 2) + Math.pow(bc.y - mc.y, 2));
-      return a.dist - b.dist;
+      return byDistance(a, b);
     });
     this.inBoundFeatures[0].path.setAttribute('tabindex', 0);
   },
