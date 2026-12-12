@@ -12,6 +12,7 @@
  * which must be retained in all copies and derivative works.
  */
 import { Component, Prop, Element, Method, Watch } from '@stencil/core';
+import { bounds as Lbounds, point as Lpoint } from 'leaflet';
 import { Util } from '../utils/mapml/Util.js';
 import { MAP_ELEMENT_SELECTOR } from '../utils/mapml/mapElement.js';
 import { mapTileLayer } from '../utils/mapml/layers/MapTileLayer.js';
@@ -159,6 +160,12 @@ export class MapTile {
       configurable: true,
       enumerable: true
     });
+    // As MapML.js's map-tile.js extent getter: the tile's cell at its zoom.
+    Object.defineProperty(this.el, 'extent', {
+      get: () => this.extent,
+      configurable: true,
+      enumerable: true
+    });
     this._createOrGetTileLayer();
   }
   disconnectedCallback() {
@@ -235,7 +242,7 @@ export class MapTile {
       xmax = extent.bottomRight.pcrs.horizontal,
       ymin = extent.bottomRight.pcrs.vertical,
       ymax = extent.topLeft.pcrs.vertical,
-      bounds = (window as any).L.bounds((window as any).L.point(xmin, ymin), (window as any).L.point(xmax, ymax)),
+      bounds = Lbounds(Lpoint(xmin, ymin), Lpoint(xmax, ymax)),
       center = map.options.crs.unproject(bounds.getCenter(true)),
       maxZoom = extent.zoom.maxZoom,
       minZoom = extent.zoom.minZoom;
@@ -348,9 +355,9 @@ export class MapTile {
     const tileSize = (window as any).M[projection].options.crs.tile.bounds.max.x;
     const pixelX = this.colValue * tileSize;
     const pixelY = this.rowValue * tileSize;
-    const pixelBounds = (window as any).L.bounds(
-      (window as any).L.point(pixelX, pixelY),
-      (window as any).L.point(pixelX + tileSize, pixelY + tileSize)
+    const pixelBounds = Lbounds(
+      Lpoint(pixelX, pixelY),
+      Lpoint(pixelX + tileSize, pixelY + tileSize)
     );
     const pcrsBounds = Util.pixelToPCRSBounds(pixelBounds, this.zoomValue, projection);
     this._extent = Util._convertAndFormatPCRS(pcrsBounds, map.options.crs, projection);
