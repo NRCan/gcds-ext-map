@@ -92,15 +92,9 @@ export namespace Components {
     interface MapLayer {
         "_opacity"?: number;
         "checked"?: boolean;
-        /**
-          * @default false
-         */
         "hidden": boolean;
         "media"?: string;
-        /**
-          * @default 1
-         */
-        "opacity"?: number;
+        "opacity": number;
         "src"?: string;
         /**
           * Wait for all map-extent and map-feature elements to be ready. Returns a promise that resolves when all are settled.
@@ -333,14 +327,8 @@ declare namespace LocalJSX {
     interface MapLayer {
         "_opacity"?: number;
         "checked"?: boolean;
-        /**
-          * @default false
-         */
         "hidden"?: boolean;
         "media"?: string;
-        /**
-          * @default 1
-         */
         "opacity"?: number;
         "src"?: string;
     }
@@ -417,10 +405,10 @@ declare namespace LocalJSX {
     interface MapLayerAttributes {
         "src": string;
         "checked": boolean;
-        "hidden": boolean;
-        "opacity": number;
         "_opacity": number;
         "media": string;
+        "opacity": number;
+        "hidden": boolean;
     }
     interface MapLinkAttributes {
         "type": string;

@@ -45,6 +45,8 @@ export class GcdsMapExtent {
   private _willLoad = false;
   componentWillLoad() {
     this._willLoad = true;
+    this._hiddenState = this.el.hasAttribute('hidden');
+    this._opacity ??= this.opacity;
   }
 
   @Prop({ mutable: true })
@@ -62,17 +64,21 @@ export class GcdsMapExtent {
     this._opacity = +val;
   }
 
+  // The getters return what was recorded, not the attributes: Stencil only
+  // calls the setter for a changed attribute that differs from the getter.
+  private _hiddenState?: boolean;
   @Prop({ mutable: true })
   get hidden(): boolean {
-    return this.el.hasAttribute('hidden');
+    return this._hiddenState ?? this.el.hasAttribute('hidden');
   }
   set hidden(val: boolean) {
     if (!this._willLoad) return;
-    if (val && !this.el.hasAttribute('hidden')) {
-      this.el.setAttribute('hidden', '');
-    } else if (!val && this.el.hasAttribute('hidden')) {
-      this.el.removeAttribute('hidden');
+    if (!!val !== this.el.hasAttribute('hidden')) {
+      if (val) this.el.setAttribute('hidden', '');
+      else this.el.removeAttribute('hidden');
+      return;
     }
+    this._hiddenState = !!val;
   }
 
   // Internal getter for use within component

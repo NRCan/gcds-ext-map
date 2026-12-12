@@ -1003,6 +1003,27 @@ export default function() {
     });
   });
 
+  // <map-layer>'s label property, as MapML.js's layer.js: the layer's name
+  // once it has one, else the label attribute; set, it sets the attribute.
+  // On the element class, as <map-a>'s above, so that a label set before the
+  // layer is connected isn't lost.
+  customElements.whenDefined('map-layer').then((MapLayerElement) => {
+    Object.defineProperty(MapLayerElement.prototype, 'label', {
+      get() {
+        if (this._layer) return this._layer.getName();
+        return this.hasAttribute('label') ? this.getAttribute('label') : '';
+      },
+      set(val) {
+        if (val) {
+          this.setAttribute('label', val);
+          if (this._layer) this._layer.setName(val);
+        }
+      },
+      configurable: true,
+      enumerable: true
+    });
+  });
+
   // A viewer's defineCustomProjection, as in MapML.js's mapml-viewer.js. It
   // is on the element class so that a viewer has it once its element is
   // defined: its component, which is lazily loaded, only exposes its API once

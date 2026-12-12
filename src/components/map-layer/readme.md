@@ -50,9 +50,9 @@ The `map-layer` component must be used within a `gcds-ext-map` component:
 | ---------- | ---------- | ----------- | --------- | ----------- |
 | `_opacity` | `_opacity` |             | `number`  | `undefined` |
 | `checked`  | `checked`  |             | `boolean` | `undefined` |
-| `hidden`   | `hidden`   |             | `boolean` | `false`     |
+| `hidden`   | `hidden`   |             | `boolean` | `undefined` |
 | `media`    | `media`    |             | `string`  | `undefined` |
-| `opacity`  | `opacity`  |             | `number`  | `1`         |
+| `opacity`  | `opacity`  |             | `number`  | `undefined` |
 | `src`      | `src`      |             | `string`  | `undefined` |
 
 

@@ -40,10 +40,46 @@ export class GcdsMapLayer {
   // Core properties matching BaseLayerElement observedAttributes
   @Prop({ reflect: true, mutable: true }) src?: string;
   @Prop({ reflect: true, mutable: true }) checked?: boolean;
-  @Prop({ reflect: true, mutable: true }) hidden: boolean = false;
-  @Prop({ mutable: true }) opacity?: number = 1;
   @Prop({ mutable: true }) _opacity?: number;
   @Prop({ reflect: true, mutable: true }) media?: string;
+
+  // opacity and hidden read and write their attributes at once, as MapML.js's
+  // layer.js (see map-extent.tsx); a change of either attribute comes back
+  // through the setter. Values Stencil replays from before the component
+  // loaded are ignored: the attributes are read when the layer connects.
+  private _willLoad = false;
+
+  @Prop({ mutable: true })
+  get opacity(): number {
+    // ?? since 0 is falsy
+    return +(this._opacity ?? this.el.getAttribute('opacity') ?? 1);
+  }
+  set opacity(val: number) {
+    if (!this._willLoad) return;
+    if (val === null || val === undefined || +val > 1 || +val < 0) return;
+    if (this.el.getAttribute('opacity') !== String(val)) {
+      this.el.setAttribute('opacity', String(val));
+      return;
+    }
+    this._opacity = +val;
+  }
+
+  // The getters return what was recorded, not the attributes: Stencil only
+  // calls the setter for a changed attribute that differs from the getter.
+  private _hiddenState?: boolean;
+  @Prop({ mutable: true })
+  get hidden(): boolean {
+    return this._hiddenState ?? this.el.hasAttribute('hidden');
+  }
+  set hidden(val: boolean) {
+    if (!this._willLoad) return;
+    if (!!val !== this.el.hasAttribute('hidden')) {
+      if (val) this.el.setAttribute('hidden', '');
+      else this.el.removeAttribute('hidden');
+      return;
+    }
+    this._hiddenState = !!val;
+  }
   
   get opacityValue(): number {
     return this._opacity ?? this.opacity ?? 1.0;
@@ -223,6 +259,9 @@ export class GcdsMapLayer {
   }
   // Note: Stencil handles constructor automatically, but we can use componentWillLoad for initialization
   componentWillLoad() {
+    this._willLoad = true;
+    this._hiddenState = this.el.hasAttribute('hidden');
+    this._opacity ??= this.opacity;
     // Mirror the original constructor logic
     // by keeping track of console.log, we can avoid overwhelming the console
     this.loggedMessages = new Set();
@@ -329,19 +368,6 @@ export class GcdsMapLayer {
       configurable: true,
       enumerable: true
     });
-    // Expose opacity getter/setter on DOM element using the component's opacityValue
-    Object.defineProperty(this.el, 'opacity', {
-      get: () => {
-        return this.opacityValue;
-      },
-      set: (val: number) => {
-        if (+val > 1 || +val < 0) return;
-        this._opacity = val;
-        this._layer?.changeOpacity(val);
-      },
-      configurable: true,
-      enumerable: true
-    });
 
     Object.defineProperty(this.el, 'whenElemsReady', {
       value: () => this.whenElemsReady(),
@@ -391,29 +417,8 @@ export class GcdsMapLayer {
       configurable: true
     });
 
-    // Expose label property on DOM element for MapML compatibility
-    Object.defineProperty(this.el, 'label', {
-      get: () => this.label,
-      set: (val: string) => this.label = val,
-      configurable: true,
-      enumerable: true
-    });
+    // label is defined on the element class in mapml-globals.js.
 
-    // Expose hidden property on DOM element for MapML compatibility
-    // The @Watch('hidden') decorator handles the side effects
-    Object.defineProperty(this.el, 'hidden', {
-      get: () => this.el.hasAttribute('hidden'),
-      set: (val: boolean) => {
-        if (val) {
-          this.el.setAttribute('hidden', '');
-        } else {
-          this.el.removeAttribute('hidden');
-        }
-      },
-      configurable: true,
-      enumerable: true
-    });
-    
     // Expose extent property on DOM element for MapML compatibility
     Object.defineProperty(this.el, 'extent', {
       get: () => this.extent,
