@@ -127,7 +127,10 @@ export class MapLink {
   }
 
   @Watch('disabled')
-  disabledChanged(newValue: boolean) {
+  disabledChanged(newValue: boolean, oldValue: boolean) {
+    // Only a change of state: the prop starts undefined, and a media query
+    // that matches sets it to false, which would render a stylesheet twice.
+    if (!!newValue === !!oldValue) return;
     if (newValue) {
       this._disableLink();
     } else {
