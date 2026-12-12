@@ -59,14 +59,8 @@ export namespace Components {
           * @default false
          */
         "disabled"?: boolean;
-        /**
-          * @default false
-         */
         "hidden": boolean;
-        /**
-          * @default 1
-         */
-        "opacity"?: number;
+        "opacity": number;
         "units": string;
         "whenLinksReady": () => Promise<PromiseSettledResult<any>[]>;
         "whenReady": () => Promise<void>;
@@ -310,13 +304,7 @@ declare namespace LocalJSX {
           * @default false
          */
         "disabled"?: boolean;
-        /**
-          * @default false
-         */
         "hidden"?: boolean;
-        /**
-          * @default 1
-         */
         "opacity"?: number;
         "units": string;
     }
@@ -400,11 +388,11 @@ declare namespace LocalJSX {
     interface MapExtentAttributes {
         "checked": boolean;
         "_label": string;
-        "opacity": number;
         "_opacity": number;
-        "hidden": boolean;
         "units": string;
         "disabled": boolean;
+        "opacity": number;
+        "hidden": boolean;
     }
     interface MapFeatureAttributes {
         "zoom": number;

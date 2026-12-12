@@ -13,8 +13,8 @@
 | `_opacity`           | `_opacity` |             | `number`  | `undefined` |
 | `checked`            | `checked`  |             | `boolean` | `false`     |
 | `disabled`           | `disabled` |             | `boolean` | `false`     |
-| `hidden`             | `hidden`   |             | `boolean` | `false`     |
-| `opacity`            | `opacity`  |             | `number`  | `1`         |
+| `hidden`             | `hidden`   |             | `boolean` | `undefined` |
+| `opacity`            | `opacity`  |             | `number`  | `undefined` |
 | `units` _(required)_ | `units`    |             | `string`  | `undefined` |
 
 

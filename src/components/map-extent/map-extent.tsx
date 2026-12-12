@@ -32,11 +32,48 @@ export class GcdsMapExtent {
     @Element() el: HTMLElement;
   @Prop({ mutable: true, reflect: true }) checked?: boolean = false;
   @Prop({ mutable: true }) _label?: string;
-  @Prop({ mutable: true }) opacity?: number = 1;
   @Prop({ mutable: true }) _opacity?: number;
-  @Prop({ reflect: true, mutable: true }) hidden: boolean = false;
   @Prop({ mutable: false, reflect: true }) units!: string;
   @Prop({ mutable: true, reflect: true }) disabled?: boolean = false;
+
+  // opacity and hidden read and write their attributes at once, as MapML.js's
+  // map-extent.js: a value prop would be reflected only on the next render.
+  // A change of either attribute comes back through the setter. Stencil
+  // replays, just before componentWillLoad, every value set before the
+  // component loaded, stale ones included; connectedCallback has read the
+  // attributes by then, so the setters ignore them.
+  private _willLoad = false;
+  componentWillLoad() {
+    this._willLoad = true;
+  }
+
+  @Prop({ mutable: true })
+  get opacity(): number {
+    // ?? since 0 is falsy
+    return +(this._opacity ?? this.el.getAttribute('opacity') ?? 1);
+  }
+  set opacity(val: number) {
+    if (!this._willLoad) return;
+    if (val === null || val === undefined || +val > 1 || +val < 0) return;
+    if (this.el.getAttribute('opacity') !== String(val)) {
+      this.el.setAttribute('opacity', String(val));
+      return;
+    }
+    this._opacity = +val;
+  }
+
+  @Prop({ mutable: true })
+  get hidden(): boolean {
+    return this.el.hasAttribute('hidden');
+  }
+  set hidden(val: boolean) {
+    if (!this._willLoad) return;
+    if (val && !this.el.hasAttribute('hidden')) {
+      this.el.setAttribute('hidden', '');
+    } else if (!val && this.el.hasAttribute('hidden')) {
+      this.el.removeAttribute('hidden');
+    }
+  }
 
   // Internal getter for use within component
   get label(): string {
