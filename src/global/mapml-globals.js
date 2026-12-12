@@ -966,6 +966,43 @@ export default function() {
     });
   });
 
+  // <map-meta>'s name and content properties read and write its attributes,
+  // as MapML.js's map-meta.js does: null when absent, set at once, name only
+  // to projection, extent, cs or zoom, and a cs meta's content only to a
+  // coordinate system. Defined on the element class, as <map-a>'s above.
+  customElements.whenDefined('map-meta').then((MapMetaElement) => {
+    Object.defineProperties(MapMetaElement.prototype, {
+      name: {
+        get() {
+          return this.getAttribute('name');
+        },
+        set(val) {
+          if (['projection', 'extent', 'cs', 'zoom'].includes(val)) {
+            this.setAttribute('name', val);
+          }
+        },
+        configurable: true,
+        enumerable: true
+      },
+      content: {
+        get() {
+          return this.getAttribute('content');
+        },
+        set(val) {
+          if (
+            this.name === 'cs' &&
+            !['tcrs', 'tilematrix', 'pcrs', 'gcrs', 'map', 'tile'].includes(val)
+          ) {
+            return;
+          }
+          this.setAttribute('content', val);
+        },
+        configurable: true,
+        enumerable: true
+      }
+    });
+  });
+
   // A viewer's defineCustomProjection, as in MapML.js's mapml-viewer.js. It
   // is on the element class so that a viewer has it once its element is
   // defined: its component, which is lazily loaded, only exposes its API once

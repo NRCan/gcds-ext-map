@@ -127,8 +127,6 @@ export namespace Components {
         "whenReady": () => Promise<void>;
     }
     interface MapMeta {
-        "content"?: string;
-        "name"?: string;
     }
     interface MapProperties {
     }
@@ -370,8 +368,6 @@ declare namespace LocalJSX {
         "type"?: string;
     }
     interface MapMeta {
-        "content"?: string;
-        "name"?: string;
     }
     interface MapProperties {
     }
@@ -449,10 +445,6 @@ declare namespace LocalJSX {
         "projection": string;
         "disabled": boolean;
     }
-    interface MapMetaAttributes {
-        "name": string;
-        "content": string;
-    }
     interface MapSelectAttributes {
         "name": string;
     }
@@ -477,7 +469,7 @@ declare namespace LocalJSX {
         "map-input": Omit<MapInput, keyof MapInputAttributes> & { [K in keyof MapInput & keyof MapInputAttributes]?: MapInput[K] } & { [K in keyof MapInput & keyof MapInputAttributes as `attr:${K}`]?: MapInputAttributes[K] } & { [K in keyof MapInput & keyof MapInputAttributes as `prop:${K}`]?: MapInput[K] } & OneOf<"name", MapInput["name"], MapInputAttributes["name"]> & OneOf<"type", MapInput["type"], MapInputAttributes["type"]>;
         "map-layer": Omit<MapLayer, keyof MapLayerAttributes> & { [K in keyof MapLayer & keyof MapLayerAttributes]?: MapLayer[K] } & { [K in keyof MapLayer & keyof MapLayerAttributes as `attr:${K}`]?: MapLayerAttributes[K] } & { [K in keyof MapLayer & keyof MapLayerAttributes as `prop:${K}`]?: MapLayer[K] };
         "map-link": Omit<MapLink, keyof MapLinkAttributes> & { [K in keyof MapLink & keyof MapLinkAttributes]?: MapLink[K] } & { [K in keyof MapLink & keyof MapLinkAttributes as `attr:${K}`]?: MapLinkAttributes[K] } & { [K in keyof MapLink & keyof MapLinkAttributes as `prop:${K}`]?: MapLink[K] };
-        "map-meta": Omit<MapMeta, keyof MapMetaAttributes> & { [K in keyof MapMeta & keyof MapMetaAttributes]?: MapMeta[K] } & { [K in keyof MapMeta & keyof MapMetaAttributes as `attr:${K}`]?: MapMetaAttributes[K] } & { [K in keyof MapMeta & keyof MapMetaAttributes as `prop:${K}`]?: MapMeta[K] };
+        "map-meta": MapMeta;
         "map-properties": MapProperties;
         "map-select": Omit<MapSelect, keyof MapSelectAttributes> & { [K in keyof MapSelect & keyof MapSelectAttributes]?: MapSelect[K] } & { [K in keyof MapSelect & keyof MapSelectAttributes as `attr:${K}`]?: MapSelectAttributes[K] } & { [K in keyof MapSelect & keyof MapSelectAttributes as `prop:${K}`]?: MapSelect[K] };
         "map-span": MapSpan;
