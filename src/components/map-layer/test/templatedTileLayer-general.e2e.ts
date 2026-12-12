@@ -14,6 +14,8 @@ let expectedPCRS = {
       vertical: -270
     }
   },
+  // the gcrs box is the part of the pcrs box on the earth (WGS84's pcrs goes
+  // on past it)
   expectedGCRS = {
     topLeft: {
       horizontal: -180,
@@ -21,7 +23,7 @@ let expectedPCRS = {
     },
     bottomRight: {
       horizontal: 180,
-      vertical: -270
+      vertical: -90
     }
   };
 

@@ -100,21 +100,21 @@ export default function() {
         },
         pcrs: {
           horizontal: {
-            name: 'longitude',
+            name: 'easting',
             get min() {
-              return M.WGS84.options.crs.gcrs.horizontal.min;
+              return M.WGS84.options.bounds.min.x;
             },
             get max() {
-              return M.WGS84.options.crs.gcrs.horizontal.max;
+              return M.WGS84.options.bounds.max.x;
             }
           },
           vertical: {
-            name: 'latitude',
+            name: 'northing',
             get min() {
-              return M.WGS84.options.crs.gcrs.vertical.min;
+              return M.WGS84.options.bounds.min.y;
             },
             get max() {
-              return M.WGS84.options.crs.gcrs.vertical.max;
+              return M.WGS84.options.bounds.max.y;
             }
           },
           get bounds() {

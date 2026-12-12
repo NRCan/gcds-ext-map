@@ -139,6 +139,21 @@ export const Util = {
         vertical: unprojectedMin.lat
       }
     };
+    // WGS84's pcrs goes on past the earth, where its gcrs ends: an extent's
+    // gcrs is the part of its box on the earth, or NaN if none of it is.
+    if (crs.code === 'EPSG:4326') {
+      const onEarth =
+          pcrsBounds.max.x > -180 &&
+          pcrsBounds.min.x < 180 &&
+          pcrsBounds.max.y > -90 &&
+          pcrsBounds.min.y < 90,
+        clamp = (v, limit) =>
+          onEarth ? Math.max(-limit, Math.min(limit, v)) : NaN;
+      for (const corner of [gcrs.topLeft, gcrs.bottomRight]) {
+        corner.horizontal = clamp(corner.horizontal, 180);
+        corner.vertical = clamp(corner.vertical, 90);
+      }
+    }
 
     //formats known pcrs bounds to correct format
     let pcrs = {
