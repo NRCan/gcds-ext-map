@@ -148,6 +148,7 @@ export class GcdsExtMap {
   private _staticButton: any;
   private _featureIndexControl: any;
   private _sizeStyleSheet: CSSStyleSheet;
+  private _hideElementsStyle: HTMLStyleElement;
   private _isInitialized: boolean = false;
   private _debug: any;
   private _restoringProjection: boolean = false;
@@ -626,6 +627,7 @@ export class GcdsExtMap {
     let hideElementsCSS = document.createElement('style');
     hideElementsCSS.innerHTML = `${this.el.localName} > * { display: none!important; }`;
     this.el.appendChild(hideElementsCSS);
+    this._hideElementsStyle = hideElementsCSS;
   }
   _createMap() {
     if (!this._map) {
@@ -819,6 +821,22 @@ export class GcdsExtMap {
       (this.el as any)._attributeObserver.disconnect();
       delete (this.el as any)._attributeObserver;
     }
+
+    // As MapML.js, which empties its shadow root: take out what
+    // _initShadowRoot put in, so that connecting again builds a new map in a
+    // new container (Leaflet won't create a map in the old one).
+    this._container?.remove();
+    this._container = undefined;
+    (this.el as any)._container = undefined;
+    const shadowRoot = this.el.shadowRoot;
+    if (shadowRoot && this._sizeStyleSheet) {
+      shadowRoot.adoptedStyleSheets = shadowRoot.adoptedStyleSheets.filter(
+        (sheet) => sheet !== this._sizeStyleSheet
+      );
+      this._sizeStyleSheet = undefined;
+    }
+    this._hideElementsStyle?.remove();
+    this._hideElementsStyle = undefined;
 
     delete this._map;
     delete this._featureIndexOverlay;
