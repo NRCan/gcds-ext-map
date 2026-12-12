@@ -406,6 +406,25 @@ export var QueryHandler = Handler.extend({
       obj[template.query.tileleft] = tcrs2pcrs(tileBounds.min).x;
       obj[template.query.tiletop] = tcrs2pcrs(tileBounds.min).y;
       obj[template.query.tileright] = tcrs2pcrs(tileBounds.max).x;
+      for (const [box, pcrsBox] of [
+        [
+          'map',
+          new Bounds(
+            tcrs2pcrs(tcrsClickLoc.subtract(map.getSize().divideBy(2))),
+            tcrs2pcrs(tcrsClickLoc.add(map.getSize().divideBy(2)))
+          )
+        ],
+        [
+          'tile',
+          new Bounds(tcrs2pcrs(tileBounds.min), tcrs2pcrs(tileBounds.max))
+        ]
+      ]) {
+        const gcrs = Util.pcrsBoundsToGcrsBounds(pcrsBox, crs);
+        obj[template.query[`gcrs${box}left`]] = gcrs.min.x;
+        obj[template.query[`gcrs${box}right`]] = gcrs.max.x;
+        obj[template.query[`gcrs${box}top`]] = gcrs.max.y;
+        obj[template.query[`gcrs${box}bottom`]] = gcrs.min.y;
+      }
       // add hidden or other variables that may be present into the values to
       // be processed by Util.template below.
       for (var v in template.query) {
@@ -437,7 +456,15 @@ export var QueryHandler = Handler.extend({
             'pixeltop',
             'pixelbottom',
             'pixelleft',
-            'pixelright'
+            'pixelright',
+            'gcrsmapleft',
+            'gcrsmapright',
+            'gcrsmaptop',
+            'gcrsmapbottom',
+            'gcrstileleft',
+            'gcrstileright',
+            'gcrstiletop',
+            'gcrstilebottom'
           ].indexOf(v) < 0
         ) {
           obj[v] = template.query[v];

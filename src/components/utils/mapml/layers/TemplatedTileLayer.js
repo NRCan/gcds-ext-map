@@ -392,6 +392,19 @@ export var TemplatedTileLayer = TileLayer.extend({
       coords,
       'bottom-left'
     ).y;
+    if (this._template.gcrs) {
+      const gcrs = Util.pcrsBoundsToGcrsBounds(
+        bounds(
+          this._tileMatrixToPCRSPosition(coords, 'bottom-left'),
+          this._tileMatrixToPCRSPosition(coords, 'top-right')
+        ),
+        this._map.options.crs
+      );
+      obj[this._template.gcrs.longitude.left] = gcrs.min.x;
+      obj[this._template.gcrs.longitude.right] = gcrs.max.x;
+      obj[this._template.gcrs.latitude.top] = gcrs.max.y;
+      obj[this._template.gcrs.latitude.bottom] = gcrs.min.y;
+    }
     for (var v in this._template.tile) {
       if (
         ['row', 'col', 'zoom', 'left', 'right', 'top', 'bottom'].indexOf(v) < 0
@@ -491,6 +504,8 @@ export var TemplatedTileLayer = TileLayer.extend({
       zoom,
       east,
       north,
+      lon,
+      lat,
       row,
       col;
 
@@ -533,6 +548,23 @@ export var TemplatedTileLayer = TileLayer.extend({
             }
             break;
           case 'longitude':
+            // an axis names its coordinate system: a tile's corner and the
+            // min and max of a longitude or latitude input are in degrees
+            lon = lon || {};
+            if (!isNaN(Number.parseFloat(min))) {
+              lon.min = Number.parseFloat(min);
+            }
+            if (!isNaN(Number.parseFloat(max))) {
+              lon.max = Number.parseFloat(max);
+            }
+            if (position) {
+              if (position.match(/.*?-left/i)) {
+                lon.left = name;
+              } else if (position.match(/.*?-right/i)) {
+                lon.right = name;
+              }
+            }
+            break;
           case 'easting':
             if (!east) {
               east = {
@@ -555,6 +587,21 @@ export var TemplatedTileLayer = TileLayer.extend({
             }
             break;
           case 'latitude':
+            lat = lat || {};
+            if (!isNaN(Number.parseFloat(min))) {
+              lat.min = Number.parseFloat(min);
+            }
+            if (!isNaN(Number.parseFloat(max))) {
+              lat.max = Number.parseFloat(max);
+            }
+            if (position) {
+              if (position.match(/top-.*?/i)) {
+                lat.top = name;
+              } else if (position.match(/bottom-.*?/i)) {
+                lat.bottom = name;
+              }
+            }
+            break;
           case 'northing':
             if (!north) {
               north = {
@@ -614,6 +661,23 @@ export var TemplatedTileLayer = TileLayer.extend({
       );
       template.pcrs.easting = east;
       template.pcrs.northing = north;
+    } else if (lon && lat) {
+      template.pcrs = {};
+      template.pcrs.bounds = [lon.min, lon.max, lat.min, lat.max].every(
+        Number.isFinite
+      )
+        ? Util.boundsToPCRSBounds(
+            bounds(point(lon.min, lat.min), point(lon.max, lat.max)),
+            0,
+            this.options.crs,
+            'gcrs'
+          )
+        : bounds(
+            [crs.crs.pcrs.horizontal.min, crs.crs.pcrs.vertical.min],
+            [crs.crs.pcrs.horizontal.max, crs.crs.pcrs.vertical.max]
+          );
+      template.pcrs.easting = '';
+      template.pcrs.northing = '';
     } else if (col && row && !isNaN(template.zoom.initialValue)) {
       // convert the tile bounds at this zoom to a pcrs bounds, then
       // go through the zoom min/max and create a tile-based bounds
@@ -637,6 +701,9 @@ export var TemplatedTileLayer = TileLayer.extend({
       template.tilematrix.row = row;
     }
 
+    if (lon || lat) {
+      template.gcrs = { longitude: lon || {}, latitude: lat || {} };
+    }
     if (!template.tilematrix) {
       template.tilematrix = {};
       template.tilematrix.col = {};

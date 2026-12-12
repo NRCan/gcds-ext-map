@@ -546,6 +546,9 @@ export class MapLink {
       } else if (type === 'height') {
         queryVarNames.query.height = name;
       } else if (type === 'location') {
+        // the axis names the coordinate system: a map or tile box's longitude
+        // and latitude corners are filled from its gcrs box
+        const cs = axis === 'longitude' || axis === 'latitude' ? 'gcrs' : '';
         switch (axis) {
           case 'x':
           case 'y':
@@ -560,17 +563,17 @@ export class MapLink {
                 if (rel === 'pixel') {
                   queryVarNames.query.pixelleft = name;
                 } else if (rel === 'tile') {
-                  queryVarNames.query.tileleft = name;
+                  queryVarNames.query[cs + 'tileleft'] = name;
                 } else {
-                  queryVarNames.query.mapleft = name;
+                  queryVarNames.query[cs + 'mapleft'] = name;
                 }
               } else if (position.match(/.*?-right/i)) {
                 if (rel === 'pixel') {
                   queryVarNames.query.pixelright = name;
                 } else if (rel === 'tile') {
-                  queryVarNames.query.tileright = name;
+                  queryVarNames.query[cs + 'tileright'] = name;
                 } else {
-                  queryVarNames.query.mapright = name;
+                  queryVarNames.query[cs + 'mapright'] = name;
                 }
               }
             } else {
@@ -584,17 +587,17 @@ export class MapLink {
                 if (rel === 'pixel') {
                   queryVarNames.query.pixeltop = name;
                 } else if (rel === 'tile') {
-                  queryVarNames.query.tiletop = name;
+                  queryVarNames.query[cs + 'tiletop'] = name;
                 } else {
-                  queryVarNames.query.maptop = name;
+                  queryVarNames.query[cs + 'maptop'] = name;
                 }
               } else if (position.match(/bottom-.*?/i)) {
                 if (rel === 'pixel') {
                   queryVarNames.query.pixelbottom = name;
                 } else if (rel === 'tile') {
-                  queryVarNames.query.tilebottom = name;
+                  queryVarNames.query[cs + 'tilebottom'] = name;
                 } else {
-                  queryVarNames.query.mapbottom = name;
+                  queryVarNames.query[cs + 'mapbottom'] = name;
                 }
               }
             } else {

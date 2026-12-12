@@ -187,6 +187,80 @@ export const Util = {
     }
     return extent;
   },
+  // The longitude/latitude box covering a pcrs box, for location inputs whose
+  // axis is longitude or latitude. In OSMTILE and WGS84 it is the box's
+  // corners, not limited to the earth; elsewhere the box round its edges,
+  // which in a conic or azimuthal projection peak in latitude nearest a pole,
+  // taken right round when it holds a pole or crosses the antimeridian.
+  // pcrsBoundsToGcrsBounds: Bounds, crs -> Bounds (x longitude, y latitude)
+  pcrsBoundsToGcrsBounds: function (pcrsBounds, crs) {
+    const { min, max } = pcrsBounds;
+    if (crs.code === 'EPSG:3857' || crs.code === 'EPSG:4326') {
+      const sw = crs.unproject(min),
+        ne = crs.unproject(max);
+      return bounds(point(sw.lng, sw.lat), point(ne.lng, ne.lat));
+    }
+    let west = Infinity,
+      south = Infinity,
+      east = -Infinity,
+      north = -Infinity;
+    let roundTheWorld = false;
+    const add = (x, y) => {
+      const ll = crs.unproject(point(x, y));
+      west = Math.min(west, ll.lng);
+      east = Math.max(east, ll.lng);
+      south = Math.min(south, ll.lat);
+      north = Math.max(north, ll.lat);
+      return ll.lng;
+    };
+    const poles = [90, -90]
+      .map((lat) => crs.project(latLng(lat, 0)))
+      .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+    const edges = [
+      [min.x, min.y, max.x, min.y],
+      [max.x, min.y, max.x, max.y],
+      [max.x, max.y, min.x, max.y],
+      [min.x, max.y, min.x, min.y]
+    ];
+    const SAMPLES = 16;
+    for (const [x0, y0, x1, y1] of edges) {
+      let previous;
+      for (let i = 0; i <= SAMPLES; i++) {
+        const t = i / SAMPLES,
+          lng = add(x0 + t * (x1 - x0), y0 + t * (y1 - y0));
+        // a jump of more than half the world is the antimeridian
+        if (previous !== undefined && Math.abs(lng - previous) > 180) {
+          roundTheWorld = true;
+        }
+        previous = lng;
+      }
+      const dx = x1 - x0,
+        dy = y1 - y0,
+        length2 = dx * dx + dy * dy;
+      for (const p of poles) {
+        const t = length2
+          ? Math.max(
+              0,
+              Math.min(1, ((p.x - x0) * dx + (p.y - y0) * dy) / length2)
+            )
+          : 0;
+        add(x0 + t * dx, y0 + t * dy);
+      }
+    }
+    for (const p of poles) {
+      if (p.x >= min.x && p.x <= max.x && p.y >= min.y && p.y <= max.y) {
+        const lat = crs.unproject(p).lat;
+        if (lat > 0) north = 90;
+        else south = -90;
+        roundTheWorld = true;
+      }
+    }
+    if (roundTheWorld) {
+      west = -180;
+      east = 180;
+    }
+    return bounds(point(west, south), point(east, north));
+  },
   // extentToBounds: returns bounds in gcrs, pcrs. Used for setting bounds for the map (map.totalLayerBounds).
   // extentToBounds: {...}, crs -> Bounds / LatlngBounds
   extentToBounds(extent, crs) {

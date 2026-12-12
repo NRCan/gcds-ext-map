@@ -16,6 +16,7 @@ import {
   DomUtil,
   extend,
   setOptions,
+  bounds as pcrsBounds,
   Util as LeafletUtil
 } from 'leaflet';
 import { Util } from '../Util.js';
@@ -171,12 +172,33 @@ export var TemplatedFeaturesOrTilesLayer = LayerGroup.extend({
       if (this.options.param.right) {
         obj[this.options.param.right] = _TCRSToPCRS(bounds.max, zoom).x;
       }
+      const gcrs = Util.pcrsBoundsToGcrsBounds(
+        pcrsBounds(
+          _TCRSToPCRS(bounds.min, zoom),
+          _TCRSToPCRS(bounds.max, zoom)
+        ),
+        this._map.options.crs
+      );
+      obj[this.options.param.gcrsleft] = gcrs.min.x;
+      obj[this.options.param.gcrsright] = gcrs.max.x;
+      obj[this.options.param.gcrstop] = gcrs.max.y;
+      obj[this.options.param.gcrsbottom] = gcrs.min.y;
       // hidden and other variables that may be associated
       for (var v in this.options.param) {
         if (
-          ['width', 'height', 'left', 'right', 'top', 'bottom', 'zoom'].indexOf(
-            v
-          ) < 0
+          [
+            'width',
+            'height',
+            'left',
+            'right',
+            'top',
+            'bottom',
+            'gcrsleft',
+            'gcrsright',
+            'gcrstop',
+            'gcrsbottom',
+            'zoom'
+          ].indexOf(v) < 0
         ) {
           obj[v] = this.options.param[v];
         }
@@ -331,15 +353,19 @@ export var TemplatedFeaturesOrTilesLayer = LayerGroup.extend({
         (units === 'pcrs' || units === 'gcrs')
       ) {
         //<input name="..." units="pcrs" type="location" position="top|bottom-left|right" axis="northing|easting">
+        // the axis names the coordinate system: longitude and latitude are
+        // filled from the gcrs box of the view, easting and northing from its
+        // pcrs box
+        const cs = axis === 'longitude' || axis === 'latitude' ? 'gcrs' : '';
         switch (axis) {
           case 'x':
           case 'longitude':
           case 'easting':
             if (position) {
               if (position.match(/.*?-left/i)) {
-                templateVarNames.param.left = name;
+                templateVarNames.param[cs + 'left'] = name;
               } else if (position.match(/.*?-right/i)) {
-                templateVarNames.param.right = name;
+                templateVarNames.param[cs + 'right'] = name;
               }
             }
             break;
@@ -348,9 +374,9 @@ export var TemplatedFeaturesOrTilesLayer = LayerGroup.extend({
           case 'northing':
             if (position) {
               if (position.match(/top-.*?/i)) {
-                templateVarNames.param.top = name;
+                templateVarNames.param[cs + 'top'] = name;
               } else if (position.match(/bottom-.*?/i)) {
-                templateVarNames.param.bottom = name;
+                templateVarNames.param[cs + 'bottom'] = name;
               }
             }
             break;
