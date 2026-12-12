@@ -1246,6 +1246,12 @@ label.mapml-layer-item-toggle {
   border-style: inset; /* no GCDS border-style token */
 }
 
+/* No border, as an iframe's frameborder="0" (MapML.js). Unlayered, as the
+   defaults above are, which a layered rule can't override. */
+:host([frameborder='0']) {
+  border-width: 0;
+}
+
 /* Ensure white background persists in fullscreen */
 :host(.mapml-fullscreen-on) {
   background-color: var(--gcds-bg-white, #fff);
@@ -1279,10 +1285,6 @@ label.mapml-layer-item-toggle {
   }
 
   /* Attribute-based styling */
-  :host([frameborder='0']) {
-    border-width: 0;
-  }
-
   :host([hidden]) {
     display: none !important;
   }
