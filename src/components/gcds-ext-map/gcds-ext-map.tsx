@@ -1205,9 +1205,7 @@ export class GcdsExtMap {
       'locationerror',
       function (e: any) {
         this.el.dispatchEvent(
-          new CustomEvent('maplocationerror', {
-            detail: { message: e.message, code: e.code }
-          })
+          new CustomEvent('locationerror', { detail: { error: e.message } })
         );
       },
       this
