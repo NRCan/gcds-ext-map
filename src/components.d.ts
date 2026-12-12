@@ -13,15 +13,9 @@ export namespace Components {
           * @default false
          */
         "controls": boolean;
-        /**
-          * @default 0
-         */
-        "lat"?: number;
+        "lat": number;
         "locale"?: any;
-        /**
-          * @default 0
-         */
-        "lon"?: number;
+        "lon": number;
         /**
           * @default 'OSMTILE'
          */
@@ -39,10 +33,7 @@ export namespace Components {
           * Promise-based method to wait until map is ready Returns a promise that resolves when the map is fully initialized
          */
         "whenReady": () => Promise<void>;
-        /**
-          * @default 0
-         */
-        "zoom"?: number;
+        "zoom": number;
     }
     interface MapA {
     }
@@ -261,14 +252,8 @@ declare namespace LocalJSX {
           * @default false
          */
         "controls"?: boolean;
-        /**
-          * @default 0
-         */
         "lat"?: number;
         "locale"?: any;
-        /**
-          * @default 0
-         */
         "lon"?: number;
         /**
           * @default 'OSMTILE'
@@ -278,9 +263,6 @@ declare namespace LocalJSX {
           * @default false
          */
         "static"?: boolean;
-        /**
-          * @default 0
-         */
         "zoom"?: number;
     }
     interface MapA {

@@ -75,9 +75,42 @@ export class GcdsExtMap {
   @Element() el: HTMLElement;
 
   // Mirror the observedAttributes as Stencil props
-  @Prop({ mutable: true }) lat?: number = 0;
-  @Prop({ mutable: true }) lon?: number = 0;
-  @Prop({ mutable: true }) zoom?: number = 0;
+  // lat, lon and zoom are numbers read from their attributes, which setting
+  // them writes at once, as MapML.js's mapml-viewer.js (accessor props, as
+  // map-layer's opacity). Neither moves the map: zoomTo() does.
+  @Prop({ mutable: true })
+  get lat(): number {
+    return +(this.el.hasAttribute('lat') ? this.el.getAttribute('lat') : 0);
+  }
+  set lat(val: number) {
+    if (val && this.el.getAttribute('lat') !== String(val)) {
+      this.el.setAttribute('lat', String(val));
+    }
+  }
+  @Prop({ mutable: true })
+  get lon(): number {
+    return +(this.el.hasAttribute('lon') ? this.el.getAttribute('lon') : 0);
+  }
+  set lon(val: number) {
+    if (val && this.el.getAttribute('lon') !== String(val)) {
+      this.el.setAttribute('lon', String(val));
+    }
+  }
+  @Prop({ mutable: true })
+  get zoom(): number {
+    return +(this.el.hasAttribute('zoom') ? this.el.getAttribute('zoom') : 0);
+  }
+  set zoom(val: number) {
+    const parsed = parseInt(String(val), 10);
+    if (
+      !isNaN(parsed) &&
+      parsed >= 0 &&
+      parsed <= 25 &&
+      this.el.getAttribute('zoom') !== String(parsed)
+    ) {
+      this.el.setAttribute('zoom', String(parsed));
+    }
+  }
   @Prop({ reflect: false, mutable: true }) projection?: string = 'OSMTILE';
   // Note: width/height are NOT Stencil props - they're managed via custom properties and MutationObserver
   // @Prop() width?: string;
@@ -1262,18 +1295,13 @@ export class GcdsExtMap {
   }
   
   _updateMapCenter() {
-    // Update component props to match map state and sync to DOM attributes
-    // Note: Stencil mutable props don't automatically reflect changes back to DOM attributes
+    // The attributes follow the map once it moves (lat, lon and zoom read
+    // them).
     if (this._map) {
       const center = this._map.getCenter();
-      this.lat = center.lat;
-      this.lon = center.lng;
-      this.zoom = this._map.getZoom();
-      
-      // Manually sync the props back to DOM attributes
-      this.el.setAttribute('lat', this.lat.toString());
-      this.el.setAttribute('lon', this.lon.toString());
-      this.el.setAttribute('zoom', this.zoom.toString());
+      this.el.setAttribute('lat', String(center.lat));
+      this.el.setAttribute('lon', String(center.lng));
+      this.el.setAttribute('zoom', String(this._map.getZoom()));
     }
   }
   _resetHistory() {

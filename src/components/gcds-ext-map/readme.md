@@ -12,12 +12,12 @@
 | `_controlslist` | `controlslist` |             | `string`  | `undefined` |
 | `_featureindex` | `featureindex` |             | `string`  | `undefined` |
 | `controls`      | `controls`     |             | `boolean` | `false`     |
-| `lat`           | `lat`          |             | `number`  | `0`         |
+| `lat`           | `lat`          |             | `number`  | `undefined` |
 | `locale`        | `locale`       |             | `any`     | `undefined` |
-| `lon`           | `lon`          |             | `number`  | `0`         |
+| `lon`           | `lon`          |             | `number`  | `undefined` |
 | `projection`    | `projection`   |             | `string`  | `'OSMTILE'` |
 | `static`        | `static`       |             | `boolean` | `false`     |
-| `zoom`          | `zoom`         |             | `number`  | `0`         |
+| `zoom`          | `zoom`         |             | `number`  | `undefined` |
 
 
 ## Methods
