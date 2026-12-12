@@ -144,7 +144,9 @@ export var FeatureIndexOverlay = Layer.extend({
       let layers = features[i].layer._layers;
       let b = bounds();
 
-      if (layers) {
+      if (features[i].bounds) {
+        b = features[i].bounds;
+      } else if (layers) {
         let keys = Object.keys(layers);
         keys.forEach((j) => {
           if (!b)
@@ -171,7 +173,8 @@ export var FeatureIndexOverlay = Layer.extend({
         body.allFeatures[Math.floor((index - 1) / 7)].push({
           label,
           index,
-          layer
+          layer,
+          path: features[i].path
         });
         if (body.allFeatures[1] && body.allFeatures[1].length === 1) {
           body.appendChild(this._updateOutput('More results', 0, 9));
@@ -227,7 +230,8 @@ export var FeatureIndexOverlay = Layer.extend({
           // a feature without a popup (a linked one) is focused: the open
           // popup, another feature's, closes
           this._map.closePopup();
-          layer.options.group.focus();
+          // an area has no group: its stop is its path
+          (layer.options.group ?? feature.path).focus();
         }
       }
     } else if (key === 56) {
