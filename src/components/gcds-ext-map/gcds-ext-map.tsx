@@ -117,6 +117,7 @@ export class GcdsExtMap {
   private _sizeStyleSheet: CSSStyleSheet;
   private _isInitialized: boolean = false;
   private _debug: any;
+  private _restoringProjection: boolean = false;
   // @ts-ignore 
   private _crosshair: any;
   private _boundDropHandler: (event: DragEvent) => void;
@@ -197,6 +198,25 @@ export class GcdsExtMap {
   // updated by map events to reflect the current state for external observers.
   @Watch('projection')
   async projectionChanged(newValue: string, oldValue: string) {
+    if (this._restoringProjection) return;
+    // As MapML.js's projection setter: the projection only changes, and is
+    // reflected to the attribute, once it is defined; until then the
+    // property keeps its value, and a name that is never defined throws.
+    if (newValue && !(window as any).M[newValue]) {
+      this._restoringProjection = true;
+      this.projection = oldValue;
+      this._restoringProjection = false;
+      try {
+        await this.whenProjectionDefined(newValue);
+      } catch {
+        throw new Error('Undefined projection: ' + newValue);
+      }
+      this.projection = newValue;
+      return;
+    }
+    if (newValue && this.el.getAttribute('projection') !== newValue) {
+      this.el.setAttribute('projection', newValue);
+    }
     if (newValue && this._map && this._map.options.projection !== newValue) {
       const reconnectLayers = () => {
         // save map location, and the zoom in the new CRS that keeps the scale
@@ -373,6 +393,16 @@ export class GcdsExtMap {
         configurable: true
       });
       
+      // As MapML.js, whose projection property reads the attribute: the map
+      // starts in the attribute's projection, and a property set before the
+      // viewer loaded changes it (keeping the scale) once the map exists.
+      const requestedProjection = this.projection;
+      const initialProjection = this.el.getAttribute('projection') || 'OSMTILE';
+      if (requestedProjection !== initialProjection) {
+        this._restoringProjection = true;
+        this.projection = initialProjection;
+        this._restoringProjection = false;
+      }
       await this.whenProjectionDefined(this.projection);
       this._setLocale();
       this._initShadowRoot();
@@ -420,6 +450,9 @@ export class GcdsExtMap {
 
         // Mark as initialized so watchers can now run
         this._isInitialized = true;
+        if (requestedProjection !== this.projection) {
+          this.projection = requestedProjection;
+        }
         
         // Watch for attribute changes to width/height after initialization
         // This handles setAttribute() calls which don't trigger custom property setters
