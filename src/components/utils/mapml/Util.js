@@ -125,7 +125,10 @@ export const Util = {
       });
     }
 
-    //converts the gcrs, I believe it can take any number values from -inf to +inf
+    // gcrs: the longitude and latitude of the bottom-left and top-right
+    // corners, which outside OSMTILE and WGS84 aren't a box's (the top-right
+    // can be south of the bottom-left); a gcrs map-meta extent is read back
+    // the same way (getBoundsFromMeta)
     let unprojectedMin = crs.unproject(pcrsBounds.min),
       unprojectedMax = crs.unproject(pcrsBounds.max);
 
@@ -712,14 +715,19 @@ export const Util = {
           'map-meta[name=extent] zoom= parameter not provided for tcrs,tile or tilematrix bounds'
         );
       let axes = Util.csToAxes(cs);
+      // its bottom-left and top-right corners as given, not sorted into a
+      // box: in gcrs they needn't be one (see _convertAndFormatPCRS)
       return Util.boundsToPCRSBounds(
-        bounds(
-          point(+meta[`top-left-${axes[0]}`], +meta[`top-left-${axes[1]}`]),
-          point(
-            +meta[`bottom-right-${axes[0]}`],
+        {
+          min: point(
+            +meta[`top-left-${axes[0]}`],
             +meta[`bottom-right-${axes[1]}`]
+          ),
+          max: point(
+            +meta[`bottom-right-${axes[0]}`],
+            +meta[`top-left-${axes[1]}`]
           )
-        ),
+        },
         zoom,
         projection,
         cs

@@ -853,17 +853,19 @@ export class MapLink {
       }
       
       const axes = Util.csToAxes(cs);
+      // its bottom-left and top-right corners as given (see
+      // Util.getBoundsFromMeta)
       bnds = Util.boundsToPCRSBounds(
-        bounds(
-          point(
+        {
+          min: point(
             +content[`top-left-${axes[0]}`],
-            +content[`top-left-${axes[1]}`]
-          ),
-          point(
-            +content[`bottom-right-${axes[0]}`],
             +content[`bottom-right-${axes[1]}`]
+          ),
+          max: point(
+            +content[`bottom-right-${axes[0]}`],
+            +content[`top-left-${axes[1]}`]
           )
-        ),
+        },
         zoom,
         projection,
         cs
