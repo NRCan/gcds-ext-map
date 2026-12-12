@@ -69,8 +69,8 @@ export namespace Components {
     }
     interface MapInput {
         "axis"?: string;
-        "max"?: string;
-        "min"?: string;
+        "max": string;
+        "min": string;
         "name": string;
         "position"?: string;
         "rel"?: string;

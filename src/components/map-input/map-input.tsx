@@ -35,8 +35,42 @@ export class MapInput {
   @Prop({ reflect: true }) units?: string;
   @Prop({ reflect: true }) position?: string;
   @Prop({ reflect: true }) rel?: string;
-  @Prop({ reflect: true }) min?: string;
-  @Prop({ reflect: true }) max?: string;
+  // As MapML.js's map-input.js: a zoom input's min and max are its
+  // attributes, else those of the zoom <map-meta> beside it, else its
+  // layer's extent's zoom range; another input's aren't given. Setting one
+  // sets the attribute.
+  @Prop({ mutable: true })
+  get min(): string {
+    return this._zoomLimit('min');
+  }
+  set min(val: string) {
+    // (an unchanged attribute isn't written again: for a location input the
+    // getter is undefined, so its attribute change comes back here)
+    if (val && this.el.getAttribute('min') !== String(val)) {
+      this.el.setAttribute('min', String(val));
+    }
+  }
+  @Prop({ mutable: true })
+  get max(): string {
+    return this._zoomLimit('max');
+  }
+  set max(val: string) {
+    // (an unchanged attribute isn't written again: for a location input the
+    // getter is undefined, so its attribute change comes back here)
+    if (val && this.el.getAttribute('max') !== String(val)) {
+      this.el.setAttribute('max', String(val));
+    }
+  }
+  private _zoomLimit(which: 'min' | 'max'): string {
+    if (this.type !== 'zoom') return undefined;
+    if (this.el.hasAttribute(which)) return this.el.getAttribute(which);
+    const meta = this.el.parentElement?.querySelector('map-meta[name=zoom]');
+    if (meta) {
+      return Util._metaContentToObject(meta.getAttribute('content'))[which];
+    }
+    const zoom = (this.getLayerEl() as any)?.extent?.zoom;
+    return zoom?.[which === 'min' ? 'minZoom' : 'maxZoom']?.toString();
+  }
   @Prop({ reflect: true }) step?: string;
 
   // Internal state
@@ -85,8 +119,8 @@ export class MapInput {
             this.position,
             this.axis,
             this.units,
-            this.min,
-            this.max,
+            this.el.getAttribute('min'),
+            this.el.getAttribute('max'),
             this.rel,
             this._layer
           );
