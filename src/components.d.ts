@@ -84,7 +84,7 @@ export namespace Components {
         "_opacity"?: number;
         "checked"?: boolean;
         "hidden": boolean;
-        "media"?: string;
+        "media": string;
         "opacity": number;
         "src"?: string;
         /**
@@ -386,9 +386,9 @@ declare namespace LocalJSX {
         "src": string;
         "checked": boolean;
         "_opacity": number;
-        "media": string;
         "opacity": number;
         "hidden": boolean;
+        "media": string;
     }
     interface MapLinkAttributes {
         "rel": string;

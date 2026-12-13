@@ -41,7 +41,6 @@ export class GcdsMapLayer {
   @Prop({ reflect: true, mutable: true }) src?: string;
   @Prop({ reflect: true, mutable: true }) checked?: boolean;
   @Prop({ mutable: true }) _opacity?: number;
-  @Prop({ reflect: true, mutable: true }) media?: string;
 
   // opacity and hidden read and write their attributes at once, as MapML.js's
   // layer.js (see map-extent.tsx); a change of either attribute comes back
@@ -79,6 +78,28 @@ export class GcdsMapLayer {
       return;
     }
     this._hiddenState = !!val;
+  }
+
+  // media sets its attribute at once too. As a reflected prop it was written
+  // on the next render, so a removeAttribute('media') before then removed
+  // nothing and the render put the query back.
+  private _mediaState: string | null = null;
+  @Prop({ mutable: true })
+  get media(): string {
+    return this._willLoad ? this._mediaState : this.el.getAttribute('media');
+  }
+  set media(val: string) {
+    if (!this._willLoad) return;
+    val = val ?? null;
+    if (val !== this.el.getAttribute('media')) {
+      if (val === null) this.el.removeAttribute('media');
+      else this.el.setAttribute('media', val);
+      return;
+    }
+    if (val !== this._mediaState) {
+      this._mediaState = val;
+      this._registerMediaQuery(val);
+    }
   }
   
   get opacityValue(): number {
@@ -144,12 +165,6 @@ export class GcdsMapLayer {
       if (this._opacitySlider) {
         this._opacitySlider.value = newValue.toString();
       }
-    }
-  }
-  @Watch('media')
-  mediaChanged(newValue: string, oldValue: string) {
-    if (oldValue !== newValue) {
-      this._registerMediaQuery(newValue);
     }
   }
   @Watch('hidden')
@@ -261,6 +276,7 @@ export class GcdsMapLayer {
   componentWillLoad() {
     this._willLoad = true;
     this._hiddenState = this.el.hasAttribute('hidden');
+    this._mediaState = this.el.getAttribute('media');
     this._opacity ??= this.opacity;
     // Mirror the original constructor logic
     // by keeping track of console.log, we can avoid overwhelming the console
