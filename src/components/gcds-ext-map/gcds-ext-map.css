@@ -805,6 +805,8 @@ summary {
   inset-block-start: 50%;
   position: absolute;
   z-index: 10000;
+  /* Drawn over the controls: it must not take their clicks. */
+  pointer-events: none;
 }
 
 .mapml-popup-button {
