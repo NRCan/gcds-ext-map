@@ -2,7 +2,6 @@ const eleventyNavigationPlugin = require('@11ty/eleventy-navigation');
 const syntaxHighlight = require('@11ty/eleventy-plugin-syntaxhighlight');
 const sitemap = require('@quasibit/eleventy-plugin-sitemap');
 const moment = require('moment');
-const chroma = require('chroma-js');
 const markdownIt = require('markdown-it');
 const svgContents = require('eleventy-plugin-svg-contents');
 const codeClipboard = require('eleventy-plugin-code-clipboard');
@@ -10,12 +9,10 @@ const { getLatestCdnVersion } = require('./utils/cdn-info');
 const { DateTime } = require('luxon');
 
 const contextMenu = require('./utils/context-menu');
-const displayTokens = require('./utils/display-tokens');
 const markdownAnchor = require('./utils/anchor');
 const slugify = require('./utils/slugify');
 const { encode } = require('html-entities');
 
-const { downloadTemplates } = require('./scripts/templates');
 const { execSync } = require('child_process');
 const fs = require('fs');
 
@@ -33,15 +30,9 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy('./src/scripts/code-copy.js');
   eleventyConfig.addPassthroughCopy('./src/scripts/general.js');
   eleventyConfig.addPassthroughCopy('./src/scripts/component-preview.js');
-  eleventyConfig.addPassthroughCopy('./src/scripts/table-preview.js');
   eleventyConfig.addPassthroughCopy('./src/scripts/prism.min.js');
   eleventyConfig.addPassthroughCopy('./src/scripts/geolocator-api-handler.js');
-  eleventyConfig.addPassthroughCopy(
-    './src/scripts/component-preview-iframe.js',
-  );
-  eleventyConfig.addPassthroughCopy('./src/scripts/sanitize-contact-form.js');
   eleventyConfig.addPassthroughCopy('./src/favicon.ico');
-  eleventyConfig.addPassthroughCopy({ './src/variables/': 'variables' });
   eleventyConfig.addPassthroughCopy({
     './node_modules/@gcds-core/components/': 'components',
   });
@@ -58,13 +49,6 @@ module.exports = function (eleventyConfig) {
     './node_modules/@gcds-core/css-shortcuts/dist/gcds-css-shortcuts.min.css':
       'gcds-css-shortcuts.min.css',
   });
-  eleventyConfig.addPassthroughCopy({
-    './node_modules/@cdssnc/sanitize-pii/dist/umd/sanitize-pii.min.js':
-      './scripts/sanitize-pii.min.js',
-  });
-  eleventyConfig.addPassthroughCopy({
-    './src/.well-known/security.txt': '.well-known/security.txt',
-  });
   // MapML document files used in component documentation examples
   eleventyConfig.addPassthroughCopy('./src/**/*.mapml');
   // JSON assets co-located with component documentation examples
@@ -75,9 +59,6 @@ module.exports = function (eleventyConfig) {
   // MapMLify application scripts and capabilities presets
   eleventyConfig.addPassthroughCopy({ './src/scripts/mapmlify/': 'scripts/mapmlify/' });
   eleventyConfig.addPassthroughCopy('./src/styles/mapmlify.css');
-
-  // Add copy fo a11y testing
-  eleventyConfig.addPassthroughCopy('./.pa11yci.json');
 
   // Plugins
 
@@ -141,74 +122,6 @@ module.exports = function (eleventyConfig) {
   /* Format last modified date */
   eleventyConfig.addFilter('dateLastModified', function (date) {
     return moment(date).format('YYYY-MM-DD');
-  });
-
-  // Token filters
-  eleventyConfig.addFilter('contrast', function (value, b = '#FFF') {
-    let contrast = chroma.contrast(value, b);
-    return Math.floor(contrast * 100) / 100;
-  });
-
-  eleventyConfig.addFilter('border', function (value, b = '#FFF') {
-    let contrast = chroma.contrast(value, b);
-    return contrast > 3 ? b : 'black';
-  });
-
-  eleventyConfig.addFilter('hexTo', function (value, mode = 'hsl') {
-    return chroma(value).css(mode);
-  });
-
-  eleventyConfig.addFilter('fixTokenName', function (value) {
-    let fixName = '';
-    function onlyCapitalLetters(str) {
-      return str.replace(/[^A-Z]+/g, '');
-    }
-
-    if (onlyCapitalLetters(value)) {
-      fixName = value.replace(
-        onlyCapitalLetters(value),
-        `-${onlyCapitalLetters(value).toLowerCase()}`,
-      );
-    } else {
-      fixName = value;
-    }
-    return fixName;
-  });
-
-  eleventyConfig.addFilter('dig', function (value, object) {
-    let bottom = object;
-    value.forEach(element => {
-      bottom = bottom[element];
-    });
-    return bottom;
-  });
-
-  /*
-   * Reformat single colour token into expected format for token_table partial
-   */
-  eleventyConfig.addFilter('reformatColourToken', function (obj) {
-    if (!obj || typeof obj !== 'object') return {};
-
-    return {
-      '': obj,
-    };
-  });
-
-  eleventyConfig.addFilter('colourFromValue', function (value, tokens) {
-    let colourName = '';
-    Object.keys(tokens).forEach(colour => {
-      Object.keys(tokens[colour]).forEach(weightValue => {
-        if (tokens[colour][weightValue]['value'] === value) {
-          colourName = `${colour}-${weightValue}`;
-        }
-      });
-
-      if (tokens[colour]['value'] && tokens[colour]['value'] === value) {
-        colourName = `${colour.replace(/-([a-z])/g, (_, char) => char.toUpperCase())}-`;
-      }
-    });
-
-    return colourName;
   });
 
   eleventyConfig.addFilter('encode-html', data => {
@@ -770,13 +683,6 @@ ${title}
   };
 
   /*
-   * Display tokens in tables based on passed name
-   */
-  eleventyConfig.addShortcode('displayTokens', (token, subCategory, locale) => {
-    return displayTokens(token, subCategory, locale);
-  });
-
-  /*
    * Convert string from camelCase to kebab-case
    */
   eleventyConfig.addFilter('camelToKebab', function (str) {
@@ -860,14 +766,6 @@ ${title}
         date: item.date,
       };
     });
-  });
-
-  // Pull templates from github into partials
-  eleventyConfig.on('eleventy.before', async ({ runMode }) => {
-    // Only download templates in build mode
-    if (runMode === 'build') {
-      await downloadTemplates();
-    }
   });
 
   eleventyConfig.on('eleventy.after', () => {

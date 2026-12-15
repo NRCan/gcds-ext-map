@@ -1,144 +1,135 @@
-[La version française suit.](#documentation-de-système-de-design-gc)
-<br/>
-<br/>
+# GC Design System Map Extension documentation site
 
-# GC Design System Docs
+The user documentation for `<gcds-ext-map>`, `<map-layer>` and the other components of
+[@gcds-extensions/map](../README.md), in English and French, published with the repository's
+Storybook at https://nrcan.github.io/gcds-ext-map/en/ (https://gcds-extensions.github.io/map/en/
+once the repository moves to the gcds-extensions organization).
 
-GC Design System Docs is a documentation website for GC Design System. You can find the full documentation on [https://design-system.canada.ca/](https://design-system.canada.ca/).
-<br/>
-<br/>
+It is an [Eleventy](https://www.11ty.dev/) site derived from the GC Design System documentation
+site, [cds-snc/gcds-docs](https://github.com/cds-snc/gcds-docs), and uses the GC Design System
+components, `@gcds-core/components`, for its page chrome.
 
-## Tools
+## Building and running
 
-We are using [11ty](https://www.11ty.dev/docs/) to build our documentation website.
-<br/>
-<br/>
+The map components are not installed from npm: the site copies them from the repository's own
+`dist/gcds-ext-map/`, so build them first (the site's build stops if they aren't built). From the
+repository root:
 
-## Installation
+```bash
+npm run build                  # build the components into dist/
+npm --prefix gcds-docs ci      # once, to install the site's dependencies
+npm run docs:start             # eleventy --serve, with live reload, at http://localhost:8080/en/
+npm run docs:build             # or build it into gcds-docs/_site/
+npm run docs:check-stencil     # check gcds-ext-map and @gcds-core/components share a Stencil version
+```
 
-- Clone the repo `git clone https://github.com/cds-snc/gcds-docs`.
-- Run `npm install` to install all Node.js dependencies.
-- Run `npm run build` to initiate the Eleventy build process.
-- Run `npm start` to start a hot-reloading local web server.
-- The site will be accessible on http://localhost:8080/en or http://localhost:8080/fr. You have to append the `/en` and `/fr` as there is no page available at the base url
-  <br/>
+Rebuilding the components while `docs:start` is running doesn't update the site's copy of them:
+restart it.
 
-## Adding new pages
+## Deployment
 
-### Components
+`npm run deploy`, on the main branch of the repository, builds the components, Storybook and this
+site, and assembles them into the `docs/` folder of the `gh-pages` branch, which it squashes into
+a single commit before offering to force-push it to the upstream remote. GitHub Pages publishes
+that folder at `https://<org>.github.io/<repo>/`, so the script builds the site with
+`PATH_PREFIX=/<repo>`, the name of the upstream remote's repository; set `PATH_PREFIX` to override
+it.
 
-To add a new component page, run the command `npm run create-component-page`. A prompt for English name and French name of the component will appear, continue by entering the name of the component in both languages. This will generate the directories `/src/en/components/<english-name>/` and `/src/fr/composants/<french-name>/` with `base.md`, `use-case.md`, `design.md` and `code.md` files in them.
+## Building with a path prefix
 
-The component created by `create-component-page` will be placed in the coming soon section of the site by default. This can be updated by updating the `state` to `published` in `use-case.md` and `case-usage.md` files.
+By default, `npm run build` produces a `_site/` folder for serving from `/`.
 
-The author will also need to manually add `"componentName": "url"` to `src/en/en.json` and `src/fr/fr.json`. Coming soon components will link to the coming soon page.
+For local testing, serve `_site/` and navigate to `/en/` or `/fr/` (do not serve `_site/en`
+as the root).
 
-### Frontmatter
+To build for a subdirectory (e.g. GitHub Pages at `https://<org>.github.io/gcds-ext-map/`):
 
-Each page has [Frontmatter](https://www.scribendi.com/academy/articles/front_matter.en.html#:~:text=Front%20matter%20is%20the%20first,a%20preface%2C%20and%20much%20more.) placed at the top of the file to help format the placement, template and navigational elements of the page.
+```bash
+PATH_PREFIX=/gcds-ext-map npm run build
+```
 
-The frontmatter listed below will need to be updated when creating a component page.
+This prefixes all internal URLs, asset paths, and image references with `/gcds-ext-map`.
 
-#### base.md
+## Where the content is
 
-- `github`: GitHub link to component on main branch
-- `figma`: Figma link to component page
+- `src/en/pages/index.md`, `src/fr/pages/index.md`: the home pages, which list the map components.
+- `src/en/components/map/`, `src/fr/composants/map/`: the `<gcds-ext-map>` documentation, with the
+  `<map-layer>` documentation in `layer/` and `couche/`. Each component has a use-case, design and
+  code page (and `<map-layer>` a data page, with the MapMLify application), under a header shared
+  by the tabs in `base.md`, with the folder's data in `map.json` / `layer.json`. The navigation is
+  built from their `eleventyNavigation` front matter, under `mapComponentsEN` / `mapComponentsFR`.
+- `src/en/how-to-install/`, `src/fr/comment-installer/`, `src/en/contact/`, `src/fr/contactez/`:
+  installation and contact pages.
+- `src/en/en.json`, `src/fr/fr.json`: the site's strings and links, as `links.*` etc.
+- `src/scripts/mapmlify/`, `src/styles/mapmlify.css`: the MapMLify application.
 
-#### use-case.md / cas-dutilisation.md
+## History
 
-- `eleventyNavigation`: Object to render navigation for component
-  - `otherNames`: For overview page
-  - `description`: For overview page
-  - `thumbnail`: Thumbnail image path for overview page
-  - `alt`: Image alt text for overview page
-  - `state`: Defaults to `coming-soon`, will need to be switched to `published` if publishing component guidance
-- `date`: Commented out by default, uncomment after first commit or when ready to publish
+This site was the gcds-map branch of the fork https://github.com/prushforth/gcds-docs, where the
+map documentation was written to be merged into the GC Design System documentation; its history
+stays in that fork. Since the map is documented here instead, the GC Design System's own pages
+(its other components, CSS shortcuts, page templates, styles, and so on) and the files that only
+served them were removed when it moved into this repository.
 
-#### design.md / code.md
+Besides the map documentation, it differs from gcds-docs in being buildable for a path other than
+the root (`PATH_PREFIX`): `.eleventy.js`, `src/_data/eleventyComputed.js` and the layouts and partials
+prefix their URLs with Eleventy's `url` filter, `src/scripts/search.js.njk` is a template so that
+the search index's URL is prefixed, and `scripts/fix-image-paths.js` prefixes image paths in the
+built pages.
 
-- `date`: Commented out by default, uncomment after first commit or when ready to publish
+## MapMLify Responsive Layout
 
-<br/>
+The `<mapmlify-layer>` custom element has a responsive layout managed by CSS Grid
+and a container query. The relevant styles are in `src/styles/mapmlify.css`.
 
-## How to contribute
+### DOM structure (rendered by `mapmlify-layer.js #render()`)
 
-If you are interested in contributing to GC Design System Utility, please read our [contributing guidelines](https://github.com/cds-snc/gcds-docs/blob/main/CONTRIBUTING.md).
-<br/>
-<br/>
+Each `<mapmlify-layer>` (`.layer-item`) contains these direct children in DOM order:
 
-## License
+1. `.layer-controls` — checkbox, layer name, projection selector, code-showcase
+   buttons (Show Code / Copy Code), and raster props if applicable
+2. `.layer-viewer-container` — holds the `<gcds-ext-map>` preview
+3. `.source-code-display` — `<pre><code>` block toggled by Show Code button
+4. `.layer-abstract` — `<gcds-details>` with the layer abstract
+5. `.layer-options` — `<gcds-details>` with bounds, query, style, format, dimension controls
 
-Code released under the [MIT License](https://github.com/cds-snc/gcds-docs/blob/main/LICENSE).
-<br/>
-<br/>
+### Layout strategy
 
-# --------------------------------------------------------
+- `.layers-list` has `container-type: inline-size` so child `.layer-item` elements
+  respond to the actual container width, not the viewport.
+- `.layer-item` uses `display: grid` (not flexbox) to prevent items from
+  overlapping — grid cells never visually overlay each other.
 
-<br/>
+**Narrow layout** (container < 650px): Single column (`grid-template-columns: 1fr`).
+CSS `order` values control the visual stacking:
 
-# Documentation de Système de design GC
+| order | element                | notes                              |
+|-------|------------------------|------------------------------------|
+| 1     | `.layer-controls`      | always first                       |
+| 2     | `.source-code-display` | immediately below Show Code button |
+| 3     | `.layer-viewer-container` | map preview                     |
+| 4     | `.layer-abstract`      | gcds-details                       |
+| 5     | `.layer-options`       | gcds-details                       |
 
-Docs de Système de design GC est un site Web contenant de la documentation portant sur Système de design GC. Toute la documentation est accessible à [https://systeme-design.canada.ca/](https://systeme-design.canada.ca/).
+**Wide layout** (`@container (min-width: 650px)`): Two columns
+(`grid-template-columns: 300px 1fr`). Controls and viewer sit side-by-side in
+row 1. Source code, abstract, and options each span both columns
+(`grid-column: 1 / -1`) in subsequent rows. All `order` values are unset so
+natural DOM order applies.
 
-## Outils
+### Key constraints and gotchas
 
-Nous utilisons [11ty](https://www.11ty.dev/docs/) pour construire notre site Web de documentation.
-<br/>
-<br/>
-
-## Installation
-
-- Copiez le référentiel `git clone https://github.com/cds-snc/gcds-docs`.
-- Exécutez ensuite `npm install` pour installer toutes les dépendances Node.js.
-- Exécutez `npm run build` pour lancer le processus de développement Eleventy.
-- Exécutez `npm start` pour démarrer un serveur Web avec rechargement à chaud.
-- Le site sera accessible sur http://localhost:8080/fr or http://localhost:8080/en. Vous devrez ajouter `/fr` ou `/en` en suffixe car il n'y a pas de page disponible à l'URL de base.
-
-  <br/>
-
-## Ajouter de nouvelles pages
-
-### Composants
-
-Pour ajouter une nouvelle page de composant, exécutez la commande `npm run create-component-page`. Lorsque cela vous sera demandé, indiquez le nom du composant en anglais et en français. Cela générera les répertoires `/src/en/components/<nom anglais>/` et `/src/fr/composants/<nom français>/` comprenant les fichiers `base.md`, `use-case.md`, `design.md` et `code.md`.
-
-Par défaut, le composant créé par `create-component-page` sera placé dans la section du site consacrée aux éléments à venir. Vous pouvez modifier cela en choisissant `published` pour `state` dans les fichiers `use-case.md` et `case-usage.md`.
-
-L’auteur·rice devra également ajouter manuellement "componentName": "url" à `src/en/en.json` et à `src/fr/fr.json`. Les composants à venir offrent un lien vers la page des éléments à venir.
-
-### Frontmatter
-
-Chaque page contient des [liminaires](https://www.scribendi.com/academy/articles/front_matter.en.html#:~:text=Front%20matter%20is%20the%20first,a%20preface%2C%20and%20much%20more.) placés au haut du document afin d’aider à formater le positionnement, le modèle et les éléments de navigation de la page.
-
-Le « frontmatter » répertorié ci-dessous devra être mis à jour lors de la création d'une page de composant.
-
-#### base.md
-
-- `github` : Lien GitHub pour le composant sur la branche principale
-- `figma`: Lien Figma vers la page du composant
-
-#### use-case.md / cas-dutilisation.md
-
-- `eleventyNavigation` : Objet pour afficher la navigation pour le composant
-  - `otherNames` : Pour la page de survol
-  - `description`: Pour la page de survol
-  - `thumbnail` : Chemin en image miniature pour la page de survol
-  - `alt` : Texte de remplacement d’image pour la page de survol.
-  - `state` : `coming-soon` par défaut. En cas de publication des lignes directrices sur le composant, il sera nécessaire de passer à `published`.
-- `date` : Code mis en commentaire par défaut. Modifiez cela après la première validation ou lorsque vous êtes sur le point de publier.
-
-#### design.md / code.md
-
-- `date` : Code mis en commentaire par défaut. Modifiez cela après la première validation ou lorsque vous êtes sur le point de publier.
-
-  <br/>
-  <br/>
-
-## Apportez votre contribution
-
-Si vous souhaitez contribuer à la documentation de Système de design GC, veuillez lire nos [lignes directrices sur la contribution](https://github.com/cds-snc/gcds-docs/blob/main/CONTRIBUTING.md).
-<br/>
-
-## Licence
-
-Code publié en vertu de la [licence MIT](https://github.com/cds-snc/gcds-docs/blob/main/LICENSE).
+- **`gcds-ext-map` uses `contain: layout size`** in its shadow DOM `:host` styles.
+  This creates a stacking context. Earlier flexbox `flex-wrap` layouts caused the
+  map to visually overlay siblings when wrapping — grid avoids this entirely.
+- **`gcds-ext-map` default host size is 300×150px** (via `:host { width: 300px; height: 150px }`).
+  The layer-viewer-container styles (`width: 100%; height: 300px`) on the nested
+  `gcds-ext-map` override this.
+- **`.source-code-display`** must have `max-width: 100%; min-width: 0` to prevent
+  `<pre>` content from blowing out the container width. The old `width: 0;
+  min-width: 100%` flex trick breaks in grid/column layouts.
+- **No `max-height` on `.layers-list`** — a fixed max-height clips stacked content
+  when items are in single-column layout.
+- **Status**: The current responsive design is functional but not perfect. Known
+  areas for improvement include the visual order of the gcds-details widgets
+  relative to the code showcase on narrow screens.

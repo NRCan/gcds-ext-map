@@ -107,7 +107,7 @@ npm run docs:start             # serve it with live reload, at http://localhost:
 ```
 
 `npm run docs:build` builds it into `gcds-docs/_site/`, and `npm run deploy` publishes it, with
-Storybook, to GitHub Pages. See [gcds-docs/README-GCDS-MAP.md](./gcds-docs/README-GCDS-MAP.md).
+Storybook, to GitHub Pages. See [gcds-docs/README.md](./gcds-docs/README.md).
 
 ## License
 

@@ -7,7 +7,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const glob = require('glob');
 
 const pathPrefix = process.env.PATH_PREFIX || '/';
 const siteDir = './_site';
@@ -20,7 +19,10 @@ if (pathPrefix === '/') {
 console.log(`Fixing image paths with prefix: ${pathPrefix}`);
 
 // Find all HTML files
-const htmlFiles = glob.sync(`${siteDir}/**/*.html`);
+const htmlFiles = fs
+  .readdirSync(siteDir, { recursive: true })
+  .filter(file => file.endsWith('.html'))
+  .map(file => path.join(siteDir, file));
 
 let totalReplacements = 0;
 
