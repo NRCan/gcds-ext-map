@@ -90,7 +90,7 @@ Utilisez ensuite le composant dans votre balisage (utilisez CSS pour définir sa
 </gcds-ext-map>
 ```
 
-Consultez la [documentation des composants cartographiques](/fr/composants/map/) pour d'autres exemples d'utilisation.
+Consultez la [documentation des composants cartographiques]({{ '/fr/composants/map/' | url }}) pour d'autres exemples d'utilisation.
 
 <hr class="my-600" />
 

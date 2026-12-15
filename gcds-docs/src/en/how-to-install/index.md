@@ -90,7 +90,7 @@ Then use the component in your markup (use CSS to define the width and height, s
 </gcds-ext-map>
 ```
 
-See the [map components documentation](/en/components/map/) for further usage examples.
+See the [map components documentation]({{ '/en/components/map/' | url }}) for further usage examples.
 
 <hr class="my-600" />
 
