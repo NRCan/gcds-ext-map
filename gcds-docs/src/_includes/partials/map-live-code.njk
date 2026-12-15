@@ -1,0 +1,189 @@
+<script>
+  // ── Live code showcase: serialize actual gcds-ext-map DOM into code blocks ──
+  // For each <gcds-ext-map> followed by a code block, this script replaces the static
+  // example markup with a live serialization of the map's DOM. The code block
+  // updates whenever the user pans or zooms.
+  (function() {
+    var INDENT = '  ';
+    // Attributes added by Stencil runtime that should be stripped
+    var STRIP_ATTRS = ['s-id', 'c-id', 'class', 'role'];
+    // Elements injected by Stencil runtime
+    var STRIP_TAGS = ['STYLE'];
+
+    function shouldSkip(node) {
+      if (node.nodeType === Node.ELEMENT_NODE && STRIP_TAGS.indexOf(node.tagName) >= 0) return true;
+      // Skip comment nodes
+      if (node.nodeType === Node.COMMENT_NODE) return true;
+      return false;
+    }
+
+    function prettyPrint(node, depth) {
+      depth = depth || 0;
+      var pad = '';
+      for (var i = 0; i < depth; i++) pad += INDENT;
+
+      if (node.nodeType === Node.TEXT_NODE) {
+        var text = node.textContent.trim();
+        return text ? pad + text + '\n' : '';
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return '';
+      if (shouldSkip(node)) return '';
+
+      var tag = node.tagName.toLowerCase();
+      var attrs = '';
+      // <map-caption> generates the map's aria-label; authors don't write it themselves.
+      var skipAriaLabel = tag === 'gcds-ext-map' && !!node.querySelector('map-caption');
+      for (var a = 0; a < node.attributes.length; a++) {
+        var attr = node.attributes[a];
+        if (STRIP_ATTRS.indexOf(attr.name) >= 0) continue;
+        if (skipAriaLabel && attr.name === 'aria-label') continue;
+        // Skip the page-specific inline style on gcds-ext-map
+        if (tag === 'gcds-ext-map' && attr.name === 'style') continue;
+        if (attr.value === '') {
+          attrs += ' ' + attr.name;
+        } else {
+          attrs += ' ' + attr.name + '="' + attr.value + '"';
+        }
+      }
+
+      // Collect non-empty children
+      var childOutput = '';
+      for (var c = 0; c < node.childNodes.length; c++) {
+        childOutput += prettyPrint(node.childNodes[c], depth + 1);
+      }
+
+      if (!childOutput) return pad + '<' + tag + attrs + '></' + tag + '>\n';
+
+      // Single-line text content
+      if (node.childNodes.length === 1 && node.firstChild.nodeType === Node.TEXT_NODE) {
+        var t = node.firstChild.textContent.trim();
+        if (t) return pad + '<' + tag + attrs + '>' + t + '</' + tag + '>\n';
+      }
+
+      return pad + '<' + tag + attrs + '>\n' + childOutput + pad + '</' + tag + '>\n';
+    }
+
+    function serializeMap(mapEl) {
+      // Clone into a new document to avoid touching the live DOM
+      var html = mapEl.outerHTML;
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var clone = doc.body.firstElementChild;
+      // Sync live view state
+      clone.setAttribute('lat', mapEl.getAttribute('lat'));
+      clone.setAttribute('lon', mapEl.getAttribute('lon'));
+      clone.setAttribute('zoom', mapEl.getAttribute('zoom'));
+      return prettyPrint(clone).replace(/\n$/, '');
+    }
+
+    function findCodeContainer(mapEl) {
+      // If the map is wrapped in an overlay container (e.g. position:relative div
+      // hosting an overlay <gcds-button>), step out of the wrapper to look for the
+      // sibling code block.
+      var startNode = mapEl;
+      var parent = mapEl.parentElement;
+      if (
+        parent &&
+        parent.tagName === 'DIV' &&
+        parent !== document.body &&
+        !parent.querySelector('pre')
+      ) {
+        startNode = parent;
+      }
+      var next = startNode.nextElementSibling;
+      if (!next) return null;
+      // The clipboard plugin wraps <pre> in <div style="position: relative">
+      if (next.tagName === 'DIV' && next.querySelector('pre')) {
+        return { wrapper: next, code: next.querySelector('code'), preceding: startNode };
+      }
+      if (next.tagName === 'PRE') {
+        return { wrapper: next, code: next.querySelector('code'), preceding: startNode };
+      }
+      return null;
+    }
+
+    function updateCode(mapEl, codeEl) {
+      var text = serializeMap(mapEl);
+      codeEl.textContent = text;
+      if (typeof Prism !== 'undefined') Prism.highlightElement(codeEl);
+    }
+
+    customElements.whenDefined('gcds-ext-map').then(function() {
+      document.querySelectorAll('gcds-ext-map').forEach(function(mapEl) {
+        var target = findCodeContainer(mapEl);
+        if (!target) return;
+
+        // Style for flush appearance
+        mapEl.classList.add('map-preview');
+        target.wrapper.classList.add('map-preview-code');
+        // If the map sits inside an overlay wrapper, mark it so CSS can remove the gap.
+        if (target.preceding !== mapEl) {
+          target.preceding.classList.add('map-preview-wrapper');
+        }
+
+        // Opt-out: examples that build the map at runtime (e.g. by injecting a
+        // large generated <map-layer>) can keep the flush styling but suppress
+        // the live serializer by adding data-static-code on <gcds-ext-map>.
+        if (mapEl.hasAttribute('data-static-code')) return;
+
+        // Initial serialize: replace static example code with live DOM
+        updateCode(mapEl, target.code);
+
+        // Update code on map move
+        mapEl.addEventListener('map-moveend', function() {
+          updateCode(mapEl, target.code);
+        });
+
+        // Update code on attribute changes (e.g., projection toggled by overlay buttons)
+        var attrObserver = new MutationObserver(function() {
+          updateCode(mapEl, target.code);
+        });
+        attrObserver.observe(mapEl, { attributes: true });
+      });
+    });
+  })();
+</script>
+
+<style>
+  /* Flush map + code block: no gap, shared border */
+  gcds-ext-map[style] + div[id^="code-container"] {
+    margin-top: 0 !important;
+  }
+  gcds-ext-map[style] + div[id^="code-container"] > pre {
+    margin: 0 !important;
+  }
+  gcds-ext-map.map-preview {
+    display: block;
+    margin-bottom: 0 !important;
+    border: var(--gcds-border-width-md) solid currentColor;
+    border-bottom: none;
+    border-radius: var(--gcds-border-radius-md) var(--gcds-border-radius-md) 0 0;
+    overflow: hidden;
+  }
+  /* When the map is wrapped in an overlay container, the wrapper takes over the
+     flush-with-code styling and the inner gcds-ext-map drops its own border. */
+  .map-preview-wrapper {
+    margin-bottom: 0 !important;
+    border: var(--gcds-border-width-md) solid currentColor;
+    border-bottom: none;
+    border-radius: var(--gcds-border-radius-md) var(--gcds-border-radius-md) 0 0;
+    overflow: hidden;
+  }
+  .map-preview-wrapper > gcds-ext-map.map-preview {
+    border: none;
+    border-radius: 0;
+  }
+  .map-preview-wrapper + div[id^="code-container"],
+  .map-preview-wrapper + pre {
+    margin-top: 0 !important;
+  }
+  .map-preview-code {
+    margin-top: 0 !important;
+    border: var(--gcds-border-width-md) solid currentColor;
+    border-top: none;
+    border-radius: 0 0 var(--gcds-border-radius-md) var(--gcds-border-radius-md) !important;
+  }
+  .map-preview-code pre {
+    margin: 0 !important;
+    border-radius: 0 0 var(--gcds-border-radius-md) var(--gcds-border-radius-md) !important;
+  }
+</style>

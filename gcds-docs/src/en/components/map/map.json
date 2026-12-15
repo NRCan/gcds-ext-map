@@ -1,0 +1,8 @@
+{
+  "nocrawl": false,
+  "loadGcdsMap": true,
+  "loadGeolocatorApiHandler": true,
+  "linkOverrides": {
+    "githubCompsIssues": "https://github.com/gcds-extensions/map/issues"
+  }
+}
