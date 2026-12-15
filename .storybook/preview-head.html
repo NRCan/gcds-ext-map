@@ -82,7 +82,7 @@
     padding-block-end: var(--gcds-spacing-600);
   }
 
-  .docs-story .css-25bv1u,
+  .docs-story div:has(> .docblock-code-toggle),
   .css-3s4ai0 .css-111a2cx {
     right: auto !important;
     left: 0 !important;
@@ -681,9 +681,10 @@
 
   // ----- Custom copy code buttons -----
 
-  // Add custom copy code buttons to code preview
+  // Add custom copy code buttons to code preview, in the bar that holds the
+  // toggle code button (its parent: Storybook's own class names are generated)
   function createCopyBtn(toggleCode, startString, endString, textEn, textFr) {
-    const toggleCodeBtnParent = toggleCode.closest('.css-25bv1u');
+    const toggleCodeBtnParent = toggleCode.parentElement;
 
     if (toggleCodeBtnParent && toggleCodeBtnParent.querySelectorAll('.copy-code-btn').length < 1) {
       const copyBtn = document.createElement('button');
@@ -755,7 +756,7 @@
       createCopyBtn(toggleCode, '', '', 'code', 'code');
     } else {
       // If not expanded, remove existing copy buttons
-      const copyBtns = toggleCode.closest('.css-25bv1u').querySelectorAll('.copy-code-btn');
+      const copyBtns = toggleCode.parentElement.querySelectorAll('.copy-code-btn');
       copyBtns.forEach(btn => btn.remove());
     }
   }
