@@ -17,6 +17,7 @@ const { encode } = require('html-entities');
 
 const { downloadTemplates } = require('./scripts/templates');
 const { execSync } = require('child_process');
+const fs = require('fs');
 
 const demoDates = require('./src/_data/registerdemos.js');
 
@@ -44,8 +45,14 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({
     './node_modules/@gcds-core/components/': 'components',
   });
+  // The map components come from this repository's own build, in ../dist
+  if (!fs.existsSync('../dist/gcds-ext-map/gcds-ext-map.esm.js')) {
+    throw new Error(
+      'gcds-ext-map is not built: run `npm run build` in the repository root first.',
+    );
+  }
   eleventyConfig.addPassthroughCopy({
-    './node_modules/@gcds-extensions/map/dist/gcds-ext-map/': 'components/gcds-ext-map/dist/gcds-ext-map',
+    '../dist/gcds-ext-map/': 'components/gcds-ext-map/dist/gcds-ext-map',
   });
   eleventyConfig.addPassthroughCopy({
     './node_modules/@gcds-core/css-shortcuts/dist/gcds-css-shortcuts.min.css':

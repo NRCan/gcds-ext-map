@@ -91,14 +91,34 @@ To Do (2026-02-03)
 
 - use gcds components on gcds-ext-map pages
 
-## Deployment
+## Building and deployment
 
-### Automatic deployment 
+This site lives in the `gcds-docs/` folder of the gcds-ext-map repository. It was the gcds-map
+branch of the fork https://github.com/prushforth/gcds-docs, whose history stays there.
 
-This branch (gcds-ext-map) of this fork (prushforth/gcds-docs) can be automatically deployed to
-https://nrcan.github.io/gcds-ext-map via the `npm run deploy` script in the main branch of the 
-sibling clone of https://github.com/nrcan/gcds-ext-map.git repo. See that project's readme for
-more info.
+The map components are not installed from npm: the site copies them from the repository's own
+`dist/gcds-ext-map/`, so build them first (the site's build stops if they aren't built). From the
+repository root:
+
+```bash
+npm run build                  # build the components into dist/
+npm --prefix gcds-docs ci      # once, to install the site's dependencies
+npm run docs:start             # eleventy --serve, with live reload, at http://localhost:8080/en/
+npm run docs:build             # or build it into gcds-docs/_site/
+npm run docs:check-stencil     # check gcds-ext-map and @gcds-core/components share a Stencil version
+```
+
+Rebuilding the components while `docs:start` is running doesn't update the site's copy of them:
+restart it.
+
+### Automatic deployment
+
+`npm run deploy`, on the main branch of the repository, builds the components, Storybook and this
+site, and assembles them into the `docs/` folder of the `gh-pages` branch, which it squashes into
+a single commit before offering to force-push it to the upstream remote. GitHub Pages publishes
+that folder at `https://<org>.github.io/<repo>/`, so the script builds the site with
+`PATH_PREFIX=/<repo>`, the name of the upstream remote's repository; set `PATH_PREFIX` to override
+it.
 
 ### Building with a path prefix
 
@@ -114,30 +134,6 @@ PATH_PREFIX=/gcds-ext-map npm run build
 ```
 
 This prefixes all internal URLs, asset paths, and image references with `/gcds-ext-map`.
-
-### Manual deployment to GitHub Pages (of the https://github.com/nrcan/gcds-ext-map.git repo)
-
-After building with the prefix, copy the `_site/` contents to the `gh-pages` branch of the
-target repository:
-
-```bash
-# 1. Build with prefix
-PATH_PREFIX=/gcds-ext-map npm run build
-
-# 2. In the target repo (e.g. gcds-ext-map), switch to gh-pages branch
-cd /path/to/gcds-ext-map
-git checkout gh-pages
-
-# 3. Remove old content (preserve .git, .nojekyll, CNAME)
-find . -maxdepth 1 ! -name '.git' ! -name '.nojekyll' ! -name 'CNAME' ! -name '.' -exec rm -rf {} +
-
-# 4. Copy built site
-cd /path/to/gcds-ext-map/docs (now on the gh-pages branch)
-cp -r /path/to/gcds-docs/_site/* .
-
-# 5. Commit (amend) and force push to keep gh-pages branch small
-git add -A && git commit --amend -m "Update docs" && git push --force
-```
 
 ## MapMLify Responsive Layout
 

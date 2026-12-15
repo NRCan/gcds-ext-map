@@ -94,6 +94,21 @@ The `<gcds-ext-map>` component includes several accessibility features:
 
 If you notice things that could be improved, please [open an issue](https://github.com/gcds-extensions/map/issues/new).
 
+## Documentation site
+
+The [user documentation](https://nrcan.github.io/gcds-ext-map/en/) is an Eleventy site in the
+[`gcds-docs/`](./gcds-docs/) folder of this repository, built against this repository's own build.
+To run it locally:
+
+```bash
+npm run build                  # build the components into dist/
+npm --prefix gcds-docs ci      # once, to install the site's dependencies
+npm run docs:start             # serve it with live reload, at http://localhost:8080/en/
+```
+
+`npm run docs:build` builds it into `gcds-docs/_site/`, and `npm run deploy` publishes it, with
+Storybook, to GitHub Pages. See [gcds-docs/README-GCDS-MAP.md](./gcds-docs/README-GCDS-MAP.md).
+
 ## License
 
 The original portions of `@gcds-extensions/map` are licensed under the [MIT License](./LICENSE).

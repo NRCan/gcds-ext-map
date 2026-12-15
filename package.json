@@ -41,6 +41,9 @@
     "storybook": "STORYBOOK_DISABLE_TELEMETRY=1 storybook dev -p 6006",
     "build-storybook": "STORYBOOK_DISABLE_TELEMETRY=1 storybook build -o ./docs",
     "deploy": "bash scripts/deploy-gh-pages.sh",
+    "docs:start": "npm --prefix gcds-docs start",
+    "docs:build": "npm --prefix gcds-docs run build",
+    "docs:check-stencil": "bash scripts/check-stencil-alignment.sh",
     "sync-skills": "node scripts/sync-skills.js",
     "license-headers": "node scripts/add-license-headers.js",
     "prepack": "node scripts/sync-skills.js"

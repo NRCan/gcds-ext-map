@@ -176,6 +176,24 @@ must be retained alongside the installed skills.
 
 
 =============================================================================
+PART 1D -- MATERIAL DERIVED FROM THE GC DESIGN SYSTEM DOCUMENTATION SITE
+=============================================================================
+
+The documentation site in the repository's `gcds-docs/` folder -- which is
+not part of the published package -- is derived from the GC Design System
+documentation site, gcds-docs <https://github.com/cds-snc/gcds-docs>, by way
+of the gcds-map branch of the fork <https://github.com/prushforth/gcds-docs>.
+
+That material is licensed under the MIT License, whose text, with its
+copyright notice, is retained in `gcds-docs/LICENSE`.
+
+Changes and modifications made by Natural Resources Canada include, but are
+not limited to, the documentation of `<gcds-ext-map>` and its related
+elements, the MapMLify application, and support for serving the site from a
+path other than the root.
+
+
+=============================================================================
 PART 2 -- THIRD-PARTY SOFTWARE REDISTRIBUTED IN THE BUILT OUTPUT
 =============================================================================
 

@@ -2,13 +2,16 @@
 #
 # deploy-gh-pages.sh
 #
-# Builds gcds-ext-map (Stencil + Storybook) and gcds-docs (Eleventy), then
-# assembles the artifacts into the gh-pages branch's docs/ folder.
+# Builds gcds-ext-map (Stencil + Storybook) and the gcds-docs/ site (Eleventy),
+# then assembles the artifacts into the gh-pages branch's docs/ folder.
 #
 # Prerequisites:
 #   - Run from the gcds-ext-map repo root, on the main branch
-#   - ../gcds-docs sibling repo must exist
-#   - npm dependencies installed in both repos
+#   - npm dependencies installed in the root (gcds-docs/'s are installed if missing)
+#
+# The site is built for https://<org>.github.io/<repo>/, so its URLs are
+# prefixed with /<repo>, the name of the upstream remote's repository. Set
+# PATH_PREFIX to override it.
 #
 # Usage:
 #   npm run deploy          # or: bash scripts/deploy-gh-pages.sh
@@ -18,7 +21,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-GCDS_DOCS_DIR="$(cd "$REPO_ROOT/../gcds-docs" 2>/dev/null && pwd || echo "")"
+GCDS_DOCS_DIR="$REPO_ROOT/gcds-docs"
 WORKTREE_DIR="/tmp/gcds-ext-map-gh-pages"
 STORYBOOK_TMP="/tmp/gcds-ext-map-storybook-build"
 SKIP_BUILD=false
@@ -60,8 +63,14 @@ if [ "$CURRENT_BRANCH" != "main" ]; then
   error "Must be on the 'main' branch (currently on '$CURRENT_BRANCH')"
 fi
 
-if [ -z "$GCDS_DOCS_DIR" ] || [ ! -d "$GCDS_DOCS_DIR" ]; then
-  error "Sibling repo ../gcds-docs not found. Expected at: $REPO_ROOT/../gcds-docs"
+if [ ! -d "$GCDS_DOCS_DIR" ]; then
+  error "The gcds-docs/ site folder was not found at $GCDS_DOCS_DIR"
+fi
+
+if [ -z "${PATH_PREFIX:-}" ]; then
+  UPSTREAM_URL="$(git remote get-url upstream 2>/dev/null)" \
+    || error "No upstream remote to name the Pages site's path: set PATH_PREFIX"
+  PATH_PREFIX="/$(basename "$UPSTREAM_URL" .git)"
 fi
 
 if ! git diff --quiet || ! git diff --cached --quiet; then
@@ -77,7 +86,7 @@ fi
 
 info "Preflight checks passed."
 info "  gcds-ext-map:  $REPO_ROOT (branch: main)"
-info "  gcds-docs: $GCDS_DOCS_DIR"
+info "  gcds-docs:     $GCDS_DOCS_DIR (PATH_PREFIX=$PATH_PREFIX)"
 
 # ---------------------------------------------------------------------------
 # Phase 1: Build gcds-ext-map (Stencil + Storybook)
@@ -102,19 +111,18 @@ cp -a "$REPO_ROOT/docs" "$STORYBOOK_TMP"
 # Phase 2: Build gcds-docs with PATH_PREFIX
 # ---------------------------------------------------------------------------
 if [ "$SKIP_BUILD" = false ]; then
-  info "Building gcds-docs (PATH_PREFIX=/gcds-ext-map)..."
+  info "Building gcds-docs (PATH_PREFIX=$PATH_PREFIX)..."
   cd "$GCDS_DOCS_DIR"
 
-  # Force gcds-docs to use the just-built gcds-ext-map dist from the local repo,
-  # not a stale cached version from GitHub. Remove old copy and reinstall.
-  info "Updating gcds-ext-map in gcds-docs to match local build..."
-  rm -rf node_modules/@gcds-extensions/map
-  npm install
-  # Overwrite the npm-installed gcds-ext-map dist with our local build
-  rm -rf node_modules/@gcds-extensions/map/dist
-  cp -a "$REPO_ROOT/dist" node_modules/@gcds-extensions/map/dist
+  if [ ! -d node_modules ]; then
+    info "Installing gcds-docs dependencies (npm ci)..."
+    npm ci
+  fi
 
-  PATH_PREFIX=/gcds-ext-map npm run build
+  # The site copies the map components from ../dist, built in Phase 1.
+  bash "$SCRIPT_DIR/check-stencil-alignment.sh" || info "Proceeding despite Stencil mismatch."
+
+  PATH_PREFIX="$PATH_PREFIX" npm run build
 fi
 
 cd "$REPO_ROOT"
