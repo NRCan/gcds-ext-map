@@ -158,6 +158,8 @@ export class GcdsExtMap {
   private _boundDragoverHandler: (event: DragEvent) => void;
   private _boundKeydownHandler: (event: KeyboardEvent) => void;
   private _boundFullscreenChangeHandler: () => void;
+  // Whether the map was static when it entered fullscreen; unset outside it.
+  private _staticBeforeFullscreen?: boolean;
 
 
   // see comments below regarding attributeChangedCallback vs. getter/setter
@@ -843,6 +845,8 @@ export class GcdsExtMap {
     delete this._map;
     delete this._featureIndexOverlay;
     this._deleteControls();
+    // removed while fullscreen, which the browser then exits
+    this._staticForFullscreen();
   }
   // Helper methods that mirror the original
   // Creates All map controls and adds them to the map, when created.
@@ -1127,6 +1131,21 @@ export class GcdsExtMap {
       }
     }
   }
+  // Fullscreen is for using the map, so a static map isn't static while it
+  // is fullscreen. Leaving fullscreen brings back the state from before.
+  // Written through the element, as StaticButton does: `static` is not a
+  // mutable @Prop.
+  _staticForFullscreen() {
+    const el = this.el as any;
+    if (this._map?.isFullscreen()) {
+      if (this._staticBeforeFullscreen === undefined)
+        this._staticBeforeFullscreen = el.static;
+      el.static = false;
+    } else if (this._staticBeforeFullscreen !== undefined) {
+      el.static = this._staticBeforeFullscreen;
+      this._staticBeforeFullscreen = undefined;
+    }
+  }
   _removeEvents() {
     if (this._map) {
       this._map.off();
@@ -1220,6 +1239,11 @@ export class GcdsExtMap {
       this._map.on('layeradd layerremove', setMapMinAndMaxZoom, this);
     });
 
+    // Leaflet's fullscreenchange, not the DOM's: it fires for pseudo-fullscreen
+    // too, and after Leaflet has updated isFullscreen() (the DOM event reaches
+    // this element before Leaflet's listener on document), right after the
+    // fullscreen button's title changes.
+    this._map.on('fullscreenchange', this._staticForFullscreen, this);
     // As MapML.js: the context menu's fullscreen item says what it will do.
     this._boundFullscreenChangeHandler = () => {
       this._map?.contextMenu?.setViewFullScreenInnerHTML(

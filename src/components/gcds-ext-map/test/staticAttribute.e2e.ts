@@ -150,4 +150,42 @@ test.describe('Adding Static Attribute to gcds-ext-map', () => {
     );
     expect(drag).toEqual(true);
   });
+
+  test('A static map is not static while fullscreen, and is static again afterwards', async ({
+    page
+  }) => {
+    const viewer = page.locator('body > gcds-ext-map');
+    const button = viewer.getByTestId('fullscreen-control').getByRole('button');
+    // Fullscreen has settled, and the viewer handled it, once the button's
+    // title says so (document.fullscreenElement changes a frame earlier).
+    const expectFullscreen = async (on: boolean) => {
+      await expect
+        .poll(() => viewer.evaluate((v) => document.fullscreenElement === v))
+        .toBe(on);
+      await expect(button).toHaveAttribute(
+        'title',
+        on ? 'Exit fullscreen' : 'View fullscreen'
+      );
+    };
+    const dragging = () =>
+      viewer.evaluate((v: any) => v._map.dragging._enabled);
+    const zoomDisabled = () =>
+      viewer.evaluate((v: any) => v._zoomControl && v._zoomControl._disabled);
+
+    await viewer.evaluate((v: any) => (v.static = true));
+    await expect(viewer).toHaveAttribute('static');
+    await button.click();
+    await expectFullscreen(true);
+    await expect(viewer).not.toHaveAttribute('static');
+    expect(await viewer.evaluate((v: any) => v.static)).toEqual(false);
+    expect(await dragging()).toEqual(true);
+    expect(await zoomDisabled()).toEqual(false);
+
+    await button.click();
+    await expectFullscreen(false);
+    await expect(viewer).toHaveAttribute('static');
+    expect(await viewer.evaluate((v: any) => v.static)).toEqual(true);
+    expect(await dragging()).toEqual(false);
+    expect(await zoomDisabled()).toEqual(true);
+  });
 });
