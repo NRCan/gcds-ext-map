@@ -29,11 +29,12 @@ function generateLocaleFile() {
       }, {});
     };
 
-    // Generate locale objects. The default locale's language is unknown
-    // (mapml-globals.js gives localeEn, its copy, 'en'); French knows its
-    // own, which an extension catalogue may not say (yet).
+    // Generate locale objects. Each catalogue says its language (lang), but
+    // the default locale's is unknown: mapml-globals.js gives localeEn, its
+    // copy, 'en'.
     const locale = transformMessages(enMessages);
-    const localeFr = { lang: 'fr', ...transformMessages(frMessages) };
+    delete locale.lang;
+    const localeFr = transformMessages(frMessages);
 
     // Generate TypeScript file content
     const tsContent = `// Generated file - do not edit manually

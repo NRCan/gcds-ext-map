@@ -75,7 +75,7 @@
     "express": "^5.2.1",
     "leaflet": "^1.9.4",
     "leaflet.locatecontrol": "^0.90.0",
-    "mapml-extension": "git+https://github.com/Maps4HTML/mapml-extension.git#3b838e8809ae77cdfc551f7b7f80ac134a0ddb4f",
+    "mapml-extension": "git+https://github.com/Maps4HTML/mapml-extension.git#18f247896bd7090eee196acaab35abffbd6c8e59",
     "media-query-parser": "file:vendor/media-query-parser",
     "media-query-solver": "file:vendor/media-query-solver",
     "postcss-import": "^16.1.1",
