@@ -20,6 +20,9 @@ import { MapTileLayer } from '../utils/mapml/layers/MapTileLayer.js';
 import { MapFeatureLayer } from '../utils/mapml/layers/MapFeatureLayer.js';
 import { createLayerControlHTML } from '../utils/mapml/elementSupport/layers/createLayerControlForLayer.js';
 
+// an hreflang value as Util.selectHreflang returns them
+const languageTag = (tag: string | null) => (tag || '').trim().toLowerCase();
+
 @Component({
   tag: 'map-layer',
   shadow: true
@@ -668,44 +671,113 @@ export class GcdsMapLayer {
     const mapEl = this.getMapEl();
     
     if (!mapml || !mapEl) return;
-    
-    const selectedAlternate = 
-      this.getProjection() !== (mapEl as any).projection &&
-      mapml.querySelector(
-        'map-link[rel=alternate][projection=' +
-          (mapEl as any).projection +
-          '][href]'
-      );
 
-    if (selectedAlternate) {
-      // Use the same base resolution logic as map-link.getBase()
-      // Check for map-base element first, then fall back to layer src
-      let baseUrl: string;
-      const mapBase = mapml.querySelector('map-base[href]');
-      if (mapBase) {
-        baseUrl = mapBase.getAttribute('href')!;
-      } else if (this.src) {
-        // Fallback to resolving layer's src against document base
-        baseUrl = new URL(this.src, this.el.baseURI || document.baseURI).href;
-      } else {
-        baseUrl = this.el.baseURI || document.baseURI;
-      }
-      
-      const url = new URL(selectedAlternate.getAttribute('href')!, baseUrl).href;
-      throw new Error('changeprojection', {
-        cause: { href: url }
-      });
-    }
-    
+    const mapProjection = (mapEl as any).projection;
+    const language = Util.getOperatingLanguage(mapEl);
     const contentProjection = this.getProjection();
-    if (
-      contentProjection !== (mapEl as any).projection &&
-      (mapEl as any).layers?.length === 1
-    ) {
-      throw new Error('changeprojection', {
-        cause: { mapprojection: contentProjection }
-      });
+    if (contentProjection !== mapProjection) {
+      const alternates = Array.from(
+        mapml.querySelectorAll(
+          'map-link[rel=alternate][projection=' + mapProjection + '][href]'
+        )
+      );
+      // of several, the one in the language that best suits the viewer's
+      const lang = Util.selectHreflang(
+        alternates.map((link) => link.getAttribute('hreflang')),
+        language
+      );
+      const selectedAlternate = alternates.find(
+        (link) => !lang || languageTag(link.getAttribute('hreflang')) === lang
+      );
+      if (selectedAlternate) {
+        throw new Error('changeprojection', {
+          cause: { href: this._alternateUrl(mapml, selectedAlternate) }
+        });
+      }
+      if ((mapEl as any).layers?.length === 1) {
+        throw new Error('changeprojection', {
+          cause: { mapprojection: contentProjection }
+        });
+      }
+      return;
     }
+    this._selectAlternateLanguage(mapml, mapProjection, language);
+  }
+
+  // The URL of a rel=alternate link, resolved as map-link.getBase() does:
+  // against a map-base, else the layer's src, else the document.
+  private _alternateUrl(mapml: ParentNode, link: Element): string {
+    let baseUrl: string;
+    const mapBase = mapml.querySelector('map-base[href]');
+    if (mapBase) {
+      baseUrl = mapBase.getAttribute('href')!;
+    } else if (this.src) {
+      // Fallback to resolving layer's src against document base
+      baseUrl = new URL(this.src, this.el.baseURI || document.baseURI).href;
+    } else {
+      baseUrl = this.el.baseURI || document.baseURI;
+    }
+    return new URL(link.getAttribute('href')!, baseUrl).href;
+  }
+
+  // documents that don't link to themselves can lead back to one another
+  private _visitedAlternates?: Set<string>;
+
+  // Load the rel=alternate document in the language that best suits the
+  // viewer's, if the content isn't in it. The content's language is that of
+  // the alternate that links to it or, inline, the layer's lang attribute.
+  private _selectAlternateLanguage(
+    mapml: ParentNode,
+    mapProjection: string,
+    language: string
+  ) {
+    const alternates = Array.from(
+      mapml.querySelectorAll('map-link[rel=alternate][hreflang][href]')
+    ).filter(
+      (link) =>
+        !link.hasAttribute('projection') ||
+        link.getAttribute('projection') === mapProjection
+    );
+    const url = (link: Element) => this._alternateUrl(mapml, link);
+    const contentUrl = this.src
+      ? new URL(this.src, this.el.baseURI || document.baseURI).href
+      : null;
+    const self = alternates.find((link) => url(link) === contentUrl);
+    const contentLang = self
+      ? self.getAttribute('hreflang')
+      : this.src
+        ? null
+        : this.el.getAttribute('lang');
+    // fall back on x-default or English, but not on just any language
+    const lang = Util.selectHreflang(
+      [contentLang, ...alternates.map((link) => link.getAttribute('hreflang'))],
+      language,
+      false
+    );
+    // content in an unknown language may be the default: only leave it for
+    // an alternate in the viewer's language
+    const inLanguage =
+      lang && lang.split('-')[0] === languageTag(language).split('-')[0];
+    const visited = this._visitedAlternates ?? new Set<string>();
+    if (contentUrl) visited.add(contentUrl);
+    const selected =
+      lang &&
+      (contentLang || inLanguage) &&
+      languageTag(contentLang) !== lang &&
+      alternates.find(
+        (link) =>
+          languageTag(link.getAttribute('hreflang')) === lang &&
+          !visited.has(url(link))
+      );
+    if (!selected) {
+      delete this._visitedAlternates;
+      return;
+    }
+    this._visitedAlternates = visited;
+    // the same change of src as for an alternate in the map's projection
+    throw new Error('changeprojection', {
+      cause: { href: url(selected) }
+    });
   }
 
   private _copyRemoteContentToShadowRoot(mapml: any, sourceUrl?: string) {
