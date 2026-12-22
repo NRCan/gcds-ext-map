@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // sync-skills.js - Mirror .github/skills into a publishable top-level skills/ folder.
-// Run automatically on `prepack` so the published tarball ships the skills, while
-// .github/skills remains the single editable source of truth.
+// Run automatically on `prebuild` (Stencil's production build fails if a "files" entry
+// such as skills/ is missing) and on `prepack` so the published tarball ships the skills,
+// while .github/skills remains the single editable source of truth.
 const fs = require('fs');
 const path = require('path');
 

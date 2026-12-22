@@ -30,7 +30,7 @@
     "!dist/**/*.map"
   ],
   "scripts": {
-    "prebuild": "node scripts/generate-locale.js",
+    "prebuild": "node scripts/generate-locale.js && node scripts/sync-skills.js",
     "build": "stencil build",
     "prestart": "node scripts/generate-locale.js",
     "start": "concurrently \"npm run start:stencil\" \"npm run start:express\"",
