@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>GCDS map extension has moved | L'extension de carte du Système de design GC a déménagé</title>
+  <link rel="canonical" href="https://gcds-extensions.github.io/map/en/">
+  <script>
+    (function () {
+      var oldBase = '/gcds-ext-map';
+      var newBase = 'https://gcds-extensions.github.io/map';
+      var path = location.pathname;
+      if (path.indexOf(oldBase) === 0) path = path.slice(oldBase.length);
+      if (path === '' || path === '/' || path === '/index.html') path = '/en/';
+      location.replace(newBase + path + location.search + location.hash);
+    })();
+  </script>
+  <noscript>
+    <meta http-equiv="refresh" content="0; url=https://gcds-extensions.github.io/map/en/">
+  </noscript>
+</head>
+<body>
+  <main>
+    <p>This site has moved to
+      <a href="https://gcds-extensions.github.io/map/en/">https://gcds-extensions.github.io/map/en/</a>.</p>
+    <p lang="fr">Ce site a déménagé à
+      <a href="https://gcds-extensions.github.io/map/fr/">https://gcds-extensions.github.io/map/fr/</a>.</p>
+  </main>
+</body>
+</html>
